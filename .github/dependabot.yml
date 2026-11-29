@@ -1,6 +1,8 @@
 # Keeps dependencies patched. Security updates for known vulnerabilities are opened as soon as an advisory is
 # published (enable "Dependabot security updates" in the repository settings); the weekly runs below keep
-# everything else current. Review and merge these pull requests promptly, then tag a new release.
+# everything else current, seven days after a version is published (cooldown; security updates are not delayed), so a
+# hijacked release is usually pulled before it reaches this repository. Review and merge these pull requests promptly,
+# then tag a new release.
 version: 2
 updates:
   - package-ecosystem: "nuget"
@@ -8,6 +10,8 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     # One pull request a week for every NuGet update: separate pull requests all touch the same lock files and conflict
     # once one is merged. dependabot-lock-files.yml refreshes the lock files on it and starts the build.
@@ -22,6 +26,8 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]

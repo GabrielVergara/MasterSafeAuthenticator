@@ -81,6 +81,7 @@ public static class ProgramFiles
         bool? signed;
         try
         {
+            // nosemgrep: csharp.lang.security.filesystem.unsafe-path-combine.unsafe-path-combine -- the program folder joined with a fixed file name, so the path stays in the folder.
             signed = await checker.ConfirmInstalledFilesAsync(await File.ReadAllBytesAsync(path)).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or InvalidDataException or System.Text.Json.JsonException)

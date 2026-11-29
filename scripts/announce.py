@@ -8,10 +8,12 @@
 #   announce.py <version> [--dry-run] [--only all|bluesky|mastodon]
 # A service is skipped when its secrets are missing. Secrets (environment): MASTODON_URL (for example https://mastodon.social),
 # MASTODON_TOKEN (scope write:statuses), BLUESKY_HANDLE, BLUESKY_APP_PASSWORD (an app password, never the account password).
+import http.client
 import json
 import os
+import ssl
 import sys
-import urllib.request
+import urllib.parse
 
 REPO = "GabrielVergara/MasterSafeAuthenticator"
 
@@ -25,9 +27,23 @@ def message(version):
 
 
 def post(url, payload, headers):
-    request = urllib.request.Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json", **headers})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+    """Posts JSON over https only, with the certificate checked (no other scheme can be reached), and fails on any status other than 2xx."""
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme != "https" or not parts.hostname:
+        raise SystemExit(f"Refusing to post to a non-https address: {parts.scheme}://{parts.hostname}")
+    # Python 3 with the default SSL context checks the certificate and the host name.
+    # nosemgrep: python.lang.security.audit.httpsconnection-detected.httpsconnection-detected
+    connection = http.client.HTTPSConnection(parts.hostname, parts.port, timeout=30, context=ssl.create_default_context())
+    try:
+        connection.request("POST", parts.path + (f"?{parts.query}" if parts.query else ""), json.dumps(payload).encode(),
+                           {"Content-Type": "application/json", **headers})
+        response = connection.getresponse()
+        body = response.read()
+        if not 200 <= response.status < 300:
+            raise SystemExit(f"{parts.hostname}{parts.path}: HTTP {response.status} {response.reason}")
+        return json.loads(body)
+    finally:
+        connection.close()
 
 
 def mastodon(text, dry):
@@ -35,6 +51,8 @@ def mastodon(text, dry):
     if not base or not token:
         print("Mastodon: MASTODON_URL or MASTODON_TOKEN is not set, skipped.")
         return
+    if not base.startswith("https://"):
+        raise SystemExit("Mastodon: MASTODON_URL must start with https://.")
     if dry:
         print(f"Mastodon (dry run) -> {base}/api/v1/statuses\n{text}\n")
         return

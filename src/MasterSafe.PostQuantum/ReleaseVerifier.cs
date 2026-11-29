@@ -126,9 +126,11 @@ public static class ReleaseVerifier
             return "the release has no signed manifest";
         }
 
+        // nosemgrep: csharp.lang.security.filesystem.unsafe-path-combine.unsafe-path-combine -- the release folder joined with a fixed file name, so the path stays in the folder.
         var bytes = File.ReadAllBytes(path);
         try
         {
+            // nosemgrep: csharp.lang.security.filesystem.unsafe-path-combine.unsafe-path-combine -- the release folder joined with a fixed file name, so the path stays in the folder.
             if (!ReleaseSigner.Verify(bytes, Convert.FromBase64String(File.ReadAllText(path + ".sig").Trim()), publicKey))
             {
                 return "the manifest signature is not valid";
@@ -154,6 +156,7 @@ public static class ReleaseVerifier
                 return $"{file.Name} is listed in the manifest but missing";
             }
 
+            // nosemgrep: csharp.lang.security.filesystem.unsafe-path-combine.unsafe-path-combine -- the file name went through Path.GetFileName, so the path stays in the folder.
             if (!string.Equals(file.Sha256, Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(target))), StringComparison.OrdinalIgnoreCase))
             {
                 return $"{file.Name} differs from the manifest";
