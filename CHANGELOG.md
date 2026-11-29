@@ -2,6 +2,18 @@
 
 All notable changes to MasterSafe Authenticator. The newest version is first. Dates are when the version was built.
 
+## Unreleased
+
+### Security
+- CodeQL now also checks the GitHub workflows, for example for script injection. A one-off Semgrep scan
+  (2026-11-29, 288 files) found nothing in the app code; it led to the fixes below and now reports 0 findings.
+- The Dependabot lock-file workflow passes the branch name to its commands through an environment variable.
+- Dependabot waits seven days after a version is published before proposing it (security updates are not delayed).
+- The announcement script only posts over https, through `http.client` with the default certificate checks (urllib also
+  opens `file://` addresses), and stops on an error status.
+- Five `Path.Combine` calls that Semgrep flagged join a folder with a fixed name or a `Path.GetFileName` result, so they
+  cannot leave the folder; they are marked `nosemgrep` with the reason.
+
 ## 1.8.2 (2026-11-23)
 
 ### Added

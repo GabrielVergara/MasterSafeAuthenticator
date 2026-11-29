@@ -33,6 +33,8 @@ jobs:
         run: ./scripts/update-lock-files.ps1
 
       - name: Commit them to the pull request
+        env:
+          HEAD_REF: ${{ github.head_ref }}
         shell: bash
         run: |
           if git diff --quiet -- '*.lock.json'; then
@@ -43,10 +45,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- '*.lock.json'
           git commit -m "deps: refresh the lock files"
-          git push origin "HEAD:${{ github.head_ref }}"
+          git push origin "HEAD:$HEAD_REF"
 
       - name: Start the build for the pull request
         env:
           GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.head_ref }}
         shell: bash
-        run: gh workflow run build.yml -R "$GITHUB_REPOSITORY" --ref "${{ github.head_ref }}"
+        run: gh workflow run build.yml -R "$GITHUB_REPOSITORY" --ref "$HEAD_REF"

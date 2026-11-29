@@ -112,6 +112,7 @@ public static class InstalledFiles
     public static InstalledFilesReport Check(string folder)
     {
         var listPath = Path.Combine(folder, FileName);
+        // nosemgrep: csharp.lang.security.filesystem.unsafe-path-combine.unsafe-path-combine -- the folder to check joined with a fixed file name, so the path stays in the folder.
         if (!File.Exists(listPath) || new FileInfo(listPath).Length > MaxBytes || Parse(File.ReadAllBytes(listPath)) is not { } list)
         {
             return InstalledFilesReport.NotAvailable;
