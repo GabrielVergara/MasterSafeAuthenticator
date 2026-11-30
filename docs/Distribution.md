@@ -4,7 +4,7 @@ MasterSafe is offered through free stores besides the GitHub releases:
 
 | Store | How to get it | Package id | Files here |
 | --- | --- | --- | --- |
-| Microsoft Store (published 2026-11-26) | Search for MasterSafe Authenticator, or <https://apps.microsoft.com/detail/9PBQMTB6GJT0> | Store ID `9PBQMTB6GJT0`, package `GabrielVergaraEzcurdia.MasterSafeAuthenticator` | `installer/windows/msix/`, `installer/build-msix.ps1` |
+| Microsoft Store (published 2026-11-26) | Search for MasterSafe Authenticator, open <https://apps.microsoft.com/detail/9PBQMTB6GJT0>, or run `winget install 9PBQMTB6GJT0` (winget's `msstore` source) | Store ID `9PBQMTB6GJT0`, package `GabrielVergaraEzcurdia.MasterSafeAuthenticator` | `installer/windows/msix/`, `installer/build-msix.ps1` |
 | Windows Package Manager (in review) | `winget install mastersafe` once accepted | `GabrielVergara.MasterSafeAuthenticator` | `packaging/winget/<version>/` |
 | Flathub (on hold) | `flatpak install flathub io.github.GabrielVergara.MasterSafeAuthenticator` once accepted | `io.github.GabrielVergara.MasterSafeAuthenticator` | `packaging/flatpak/` |
 
