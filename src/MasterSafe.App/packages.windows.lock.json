@@ -189,16 +189,16 @@
       },
       "SkiaSharp": {
         "type": "Transitive",
-        "resolved": "4.156.1",
-        "contentHash": "DFlbYk/Rxnqm+UM/EaynxLlucc07+fuWzT84KsyT8aCDAT1PZOPlp5eATD7eYczTgV771bnxQKSrLbNmUCaSLQ==",
+        "resolved": "4.157.0",
+        "contentHash": "C0PYSs8z0OGihExuIPaCEJnoEmDwiVRTFmDI2TZ44rWr2u7UiQX4rZyEwfVSHEiV5Zn/FYh1WbcO9uMPRxAsbw==",
         "dependencies": {
-          "SkiaSharp.NativeAssets.Win32": "4.156.1"
+          "SkiaSharp.NativeAssets.Win32": "4.157.0"
         }
       },
       "SkiaSharp.NativeAssets.Linux": {
         "type": "Transitive",
-        "resolved": "4.156.1",
-        "contentHash": "l9GWuJzlDd+xZ4gXahlsoDYI0oZkhmibA9ZxMOxJO1uKmDYGlQA3DFkUfLH1ksobGhuVLD4cUbQff3G43XcD1g=="
+        "resolved": "4.157.0",
+        "contentHash": "1+xcqjIcXWYJgOh6gLj2noeJRicrqRYt2Y5CPVDH74X/uqHeCpnM1gR+CvUpHKNlfvBsD9WVxqw2zPU01MxCCg=="
       },
       "SkiaSharp.NativeAssets.WebAssembly": {
         "type": "Transitive",
@@ -207,8 +207,8 @@
       },
       "SkiaSharp.NativeAssets.Win32": {
         "type": "Transitive",
-        "resolved": "4.156.1",
-        "contentHash": "BFSUQxmxG9KI2UV7MW1Xb4XhCLSB7Rwsg9E94KelNi8L6ptGXnHIOm3yqU/y3djwg4ZNiBWhOB8XAGUVaF9LuA=="
+        "resolved": "4.157.0",
+        "contentHash": "tP54cTnPqGrzf2pBcyupMZWdIUjV34ELdKuh3/c329kRQF4UCVLZvilQZrDMqPJ9P/+AUJC8kDRMBgT/jBvYug=="
       },
       "Tmds.DBus.Protocol": {
         "type": "Transitive",
@@ -223,9 +223,9 @@
       "mastersafe.backup": {
         "type": "Project",
         "dependencies": {
-          "MasterSafe.Core": "[1.7.2, )",
-          "MasterSafe.Crypto": "[1.7.2, )",
-          "MasterSafe.PostQuantum": "[1.7.2, )"
+          "MasterSafe.Core": "[1.8.2, )",
+          "MasterSafe.Crypto": "[1.8.2, )",
+          "MasterSafe.PostQuantum": "[1.8.2, )"
         }
       },
       "mastersafe.core": {
@@ -235,13 +235,13 @@
         "type": "Project",
         "dependencies": {
           "Konscious.Security.Cryptography.Argon2": "[1.3.1, )",
-          "MasterSafe.Core": "[1.7.2, )"
+          "MasterSafe.Core": "[1.8.2, )"
         }
       },
       "mastersafe.platform": {
         "type": "Project",
         "dependencies": {
-          "MasterSafe.Crypto": "[1.7.2, )",
+          "MasterSafe.Crypto": "[1.8.2, )",
           "Microsoft.Win32.SystemEvents": "[10.0.0, )"
         }
       },
@@ -254,9 +254,9 @@
       "mastersafe.qr": {
         "type": "Project",
         "dependencies": {
-          "MasterSafe.Core": "[1.7.2, )",
-          "SkiaSharp": "[4.156.1, )",
-          "SkiaSharp.NativeAssets.Linux": "[4.156.1, )",
+          "MasterSafe.Core": "[1.8.2, )",
+          "SkiaSharp": "[4.157.0, )",
+          "SkiaSharp.NativeAssets.Linux": "[4.157.0, )",
           "ZXing.Net": "[0.16.11, )"
         }
       }
