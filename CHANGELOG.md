@@ -2,9 +2,12 @@
 
 All notable changes to MasterSafe Authenticator. The newest version is first. Dates are when the version was built.
 
-## Unreleased
+## 1.8.3 (2026-12-09)
 
 ### Security
+- Built with .NET 10.0.16 (published 2026-12-08), the security release that fixes 23 vulnerabilities in the runtime
+  that 1.8.2 carried inside its installer and packages (.NET 10.0.15). No package in the lock files has a known
+  vulnerability.
 - CodeQL now also checks the GitHub workflows, for example for script injection. A one-off Semgrep scan
   (2026-11-29, 288 files) found nothing in the app code; it led to the fixes below and now reports 0 findings.
 - The Dependabot lock-file workflow passes the branch name to its commands through an environment variable.
