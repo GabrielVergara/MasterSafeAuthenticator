@@ -73,6 +73,12 @@
     <control>pointing</control>
   </supports>
   <releases>
+    <release version="1.8.3" date="2026-12-09">
+      <url type="details">https://github.com/GabrielVergara/MasterSafeAuthenticator/releases/tag/v1.8.3</url>
+      <description>
+        <p>Security update: built with .NET 10.0.16, which fixes 23 vulnerabilities in the runtime.</p>
+      </description>
+    </release>
     <release version="1.8.2" date="2026-11-23">
       <url type="details">https://github.com/GabrielVergara/MasterSafeAuthenticator/releases/tag/v1.8.2</url>
       <description>
