@@ -2,7 +2,7 @@
 
 All notable changes to MasterSafe Authenticator. The newest version is first. Dates are when the version was built.
 
-## Unreleased
+## 1.9.0 (2026-12-12)
 
 ### Security
 - First step to keep secrets out of .NET strings: `SecretText` holds a secret encrypted under a random key for this run of

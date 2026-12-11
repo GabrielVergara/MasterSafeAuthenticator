@@ -73,6 +73,12 @@
     <control>pointing</control>
   </supports>
   <releases>
+    <release version="1.9.0" date="2026-12-12">
+      <url type="details">https://github.com/GabrielVergara/MasterSafeAuthenticator/releases/tag/v1.9.0</url>
+      <description>
+        <p>Passwords, authenticator keys and the master password are kept encrypted in memory and become unreadable when the vault locks. Copying on Windows goes straight from a wiped buffer to the clipboard.</p>
+      </description>
+    </release>
     <release version="1.8.3" date="2026-12-09">
       <url type="details">https://github.com/GabrielVergara/MasterSafeAuthenticator/releases/tag/v1.8.3</url>
       <description>
