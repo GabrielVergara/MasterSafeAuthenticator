@@ -143,7 +143,7 @@ public sealed partial class LoginViewModel : ViewModelBase
     private string? _lockoutMessage;
 
     /// <summary>Raised with the entered password when the user requests unlock.</summary>
-    public event EventHandler<string>? UnlockRequested;
+    public event EventHandler<SecretText>? UnlockRequested;
 
     private bool CanUnlock => !IsBusy && !IsLockedOut && MasterPassword.Length >= 1;
 
@@ -172,7 +172,7 @@ public sealed partial class LoginViewModel : ViewModelBase
             }
         }
 
-        UnlockRequested?.Invoke(this, MasterPassword);
+        UnlockRequested?.Invoke(this, SecretText.From(MasterPassword));
     }
 }
 

@@ -33,10 +33,14 @@ public static class KdbxWriter
     private static readonly byte[] Argon2idKdf = Convert.FromHexString("9E298B1956DB4773B23DFC3EC6F0A1E6");
 
     /// <summary>Writes <paramref name="contents"/> as a database protected by <paramref name="password"/>.</summary>
-    public static byte[] Write(VaultContents contents, string password, Argon2Parameters? kdf = null)
+    public static byte[] Write(VaultContents contents, SecretText password, Argon2Parameters? kdf = null)
     {
         ArgumentNullException.ThrowIfNull(contents);
-        ArgumentException.ThrowIfNullOrEmpty(password);
+        ArgumentNullException.ThrowIfNull(password);
+        if (password.IsEmpty)
+        {
+            throw new ArgumentException("The password is empty.", nameof(password));
+        }
 
         var parameters = kdf ?? Argon2Parameters.Default;
         var masterSeed = RandomNumberGenerator.GetBytes(32);
@@ -65,7 +69,18 @@ public static class KdbxWriter
         return output.ToArray();
     }
 
-    private static byte[] CompositeKey(string password) => SHA256.HashData(SHA256.HashData(Encoding.UTF8.GetBytes(password)));
+    private static byte[] CompositeKey(SecretText password)
+    {
+        var bytes = password.ToUtf8();
+        try
+        {
+            return SHA256.HashData(SHA256.HashData(bytes));
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(bytes);
+        }
+    }
 
     private static byte[] Argon2Raw(byte[] key, byte[] salt, Argon2Parameters p)
     {

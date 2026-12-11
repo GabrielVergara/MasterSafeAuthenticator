@@ -15,7 +15,7 @@ public sealed class MasterPasswordGateTests
     {
         var login = new LoginViewModel { IsCreateMode = true, MasterPassword = password, ConfirmPassword = password };
         string? accepted = null;
-        login.UnlockRequested += (_, p) => accepted = p;
+        login.UnlockRequested += (_, p) => accepted = p.Reveal();
 
         login.UnlockCommand.Execute(null);
 
@@ -46,7 +46,7 @@ public sealed class MasterPasswordGateTests
     {
         var login = new LoginViewModel { IsCreateMode = false, MasterPassword = "x" };
         string? passed = null;
-        login.UnlockRequested += (_, p) => passed = p;
+        login.UnlockRequested += (_, p) => passed = p.Reveal();
 
         login.UnlockCommand.Execute(null);
 

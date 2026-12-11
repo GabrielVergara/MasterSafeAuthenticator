@@ -155,7 +155,7 @@ public sealed class ManagementTests : IDisposable
     {
         var login = new LoginViewModel { IsCreateMode = true };
         string? requested = null;
-        login.UnlockRequested += (_, password) => requested = password;
+        login.UnlockRequested += (_, password) => requested = password.Reveal();
 
         login.MasterPassword = "elevenchars";
         login.ConfirmPassword = "elevenchars";

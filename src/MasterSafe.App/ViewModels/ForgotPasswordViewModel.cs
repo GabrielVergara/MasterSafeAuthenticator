@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MasterSafe.App.Services;
 using MasterSafe.Backup;
+using MasterSafe.Core;
 using MasterSafe.Crypto;
 
 namespace MasterSafe.App.ViewModels;
@@ -162,7 +163,7 @@ public sealed partial class ForgotPasswordViewModel : ViewModelBase
     public bool IsAvailable => _services is not null && _vault is not null;
 
     /// <summary>Unlocks the vault with the new master password after a restore.</summary>
-    public Func<string, Task>? Restored { get; set; }
+    public Func<SecretText, Task>? Restored { get; set; }
 
     /// <summary>Raised after the active vault changed so the shell reloads the login screen.</summary>
     public Func<Task>? ActiveVaultChanged { get; set; }
@@ -302,7 +303,7 @@ public sealed partial class ForgotPasswordViewModel : ViewModelBase
             var keyFile = !string.IsNullOrWhiteSpace(KeyFilePath) ? await File.ReadAllBytesAsync(BackupFileGuard(KeyFilePath))
                 : HasPaperKey ? PaperKeyBytes()
                 : KeySplitter.Combine(_keyParts.Values);
-            privateKey = _services.RecoveryKeys.OpenPrivateKey(keyFile, KeyPassphrase);
+            privateKey = _services.RecoveryKeys.OpenPrivateKey(keyFile, SecretText.From(KeyPassphrase));
 
             var folder = Path.GetDirectoryName(Path.GetFullPath(BackupFilePath))!;
             var contents = await _services.RecoveryBackups.ImportContentsAsync(
@@ -310,9 +311,9 @@ public sealed partial class ForgotPasswordViewModel : ViewModelBase
 
             // Only now, with the data in hand, move the old vault aside and create the new one.
             _services.Catalog.StartNewVault();
-            await _vault.SaveContentsAsync(NewPassword, contents);
+            var password = SecretText.From(NewPassword);
+            await _vault.SaveContentsAsync(password, contents);
 
-            var password = NewPassword;
             Reset();
             if (Restored is not null)
             {

@@ -367,7 +367,7 @@ public sealed partial class RecoveryViewModel : ViewModelBase
         IsBusy = true;
         try
         {
-            var created = await Task.Run(() => _services.RecoveryKeys.Create(Passphrase));
+            var created = await Task.Run(() => _services.RecoveryKeys.Create(MasterSafe.Core.SecretText.From(Passphrase)));
 
             // The key file must be saved before the app starts relying on it, otherwise nothing could open the backups.
             var suggested = $"MasterSafe-recovery-key-{DateTime.Now.ToString("yyyyMMdd", CultureInfo.InvariantCulture)}";

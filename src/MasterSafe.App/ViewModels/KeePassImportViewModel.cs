@@ -101,7 +101,7 @@ public sealed partial class KeePassImportViewModel : ViewModelBase
         IsOpening = true;
         Status = "Opening the KeePass database. This can take a few seconds.";
         var path = FilePath;
-        var password = DatabasePassword;
+        var password = SecretText.From(DatabasePassword);
         DatabasePassword = string.Empty;
         try
         {

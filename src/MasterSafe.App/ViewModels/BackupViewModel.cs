@@ -107,7 +107,7 @@ public sealed partial class BackupViewModel : ViewModelBase
 
         try
         {
-            var location = await _backupService.ExportContentsAsync(ContentsProvider(), MasterPassword, provider!);
+            var location = await _backupService.ExportContentsAsync(ContentsProvider(), SecretText.From(MasterPassword), provider!);
             await RefreshAsync(provider);
             Status = $"Backup saved: {System.IO.Path.GetFileName(location)}";
             return true;
@@ -150,7 +150,7 @@ public sealed partial class BackupViewModel : ViewModelBase
         try
         {
             var contents = ContentsProvider();
-            var password = MasterPassword;
+            var password = SecretText.From(MasterPassword);
             await File.WriteAllBytesAsync(path, await Task.Run(() => KdbxWriter.Write(contents, password)));
             Exported?.Invoke("KeePass database");
             Status = $"Saved {System.IO.Path.GetFileName(path)}. It opens in KeePass and KeePassXC with the password you typed. Recycle bin items and earlier versions are not included.";
@@ -192,7 +192,7 @@ public sealed partial class BackupViewModel : ViewModelBase
 
         try
         {
-            var location = await _backupService.ExportAsync(accounts, MasterPassword, provider!).ConfigureAwait(false);
+            var location = await _backupService.ExportAsync(accounts, SecretText.From(MasterPassword), provider!).ConfigureAwait(false);
             Dispatcher.UIThread.Post(() => Exported?.Invoke("encrypted backup"));
             await RefreshAsync(provider).ConfigureAwait(false);
             Status = $"Backup saved: {System.IO.Path.GetFileName(location)}";
@@ -247,7 +247,7 @@ public sealed partial class BackupViewModel : ViewModelBase
         try
         {
             var accounts = await _backupService
-                .ImportAsync(SelectedBackup!, MasterPassword, provider!)
+                .ImportAsync(SelectedBackup!, SecretText.From(MasterPassword), provider!)
                 .ConfigureAwait(false);
             Status = $"Imported {accounts.Count} account(s) from {SelectedBackup}.";
             return accounts;
@@ -299,7 +299,7 @@ public sealed partial class BackupViewModel : ViewModelBase
 
         try
         {
-            var contents = await _backupService.ImportContentsAsync(SelectedBackup!, MasterPassword, provider!);
+            var contents = await _backupService.ImportContentsAsync(SelectedBackup!, SecretText.From(MasterPassword), provider!);
             Status = await MergeRequested(contents);
         }
         catch (InvalidPasswordException)

@@ -35,7 +35,7 @@ Legend: **Met** = implemented and covered by tests or CI. **Partial** = implemen
 | V6 | 6.2 Nonce handling | Partial | Random 96-bit nonces. Safe for far more saves than a person will ever make with one data key |
 | V6 | 6.3 Secure random numbers | Met | `RandomNumberGenerator` everywhere |
 | V6 | 6.4 Key management | Met | Random data key wrapped per unlock method; no key stored on disk in the clear; keys zeroed after use |
-| V6 | 6.4 Keys in memory | Partial | Byte arrays are wiped. Strings typed by the user (the master password) cannot be wiped in .NET |
+| V6 | 6.4 Keys in memory | Partial | Byte arrays are wiped. Secrets are `SecretText` (encrypted in memory, unreadable after lock); the master password reaches Argon2id through a wiped pinned buffer. The text box holds a string while typing, which .NET cannot wipe |
 | V7 Errors, logging | 7.1 No sensitive data in logs or errors | Met | The app writes no log files. Error messages never contain secrets |
 | V7 | 7.2 Security event logging | N/A | Deliberately absent: an offline privacy tool keeps no activity record |
 | V8 Data protection | 8.2 Client-side data | Met | Clipboard cleared 30 s, 1 or 2 min after the last copy (setting), kept out of the Windows clipboard history and cloud clipboard; nothing cached to disk; screens clear on lock |
@@ -119,5 +119,5 @@ CI also runs CodeQL, Gitleaks, dependency review and the vulnerable-package gate
 3. Move the assessment to ASVS 5.0.
 4. Independent security review.
 5. A review pack is ready in [SecurityReview.md](SecurityReview.md); the review itself has not happened.
-6. Secrets are .NET strings while the vault is unlocked and cannot be wiped; see the hardening ideas in
-   [Roadmap.md](Roadmap.md).
+6. Text boxes hold a .NET string while a secret is typed or shown, which cannot be wiped; stored secrets are
+   `SecretText`. See [Roadmap.md](Roadmap.md).

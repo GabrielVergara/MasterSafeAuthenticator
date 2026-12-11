@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.Input;
 using MasterSafe.App.Services;
+using MasterSafe.Core;
 using MasterSafe.Crypto;
 
 namespace MasterSafe.App.ViewModels;
@@ -78,7 +79,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
     /// Performs the change (current, new) and returns null on success or an error message.
     /// Supplied by the main view model; null in design/test mode.
     /// </summary>
-    public Func<string, string, Task<string?>>? ChangePasswordHandler { get; set; }
+    public Func<SecretText, SecretText, Task<string?>>? ChangePasswordHandler { get; set; }
 
     /// <summary>The vault's recent security events; set by the shell.</summary>
     public SecurityEventsViewModel? Events { get; set; }
@@ -347,7 +348,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
     private bool _isStrengthening;
 
     /// <summary>Re-encrypts the vault under settings tuned to this computer; given the master password, returns an error or null.</summary>
-    public Func<string, Task<string>>? StrengthenHandler { get; set; }
+    public Func<SecretText, Task<string>>? StrengthenHandler { get; set; }
 
     private bool CanStrengthen => !IsStrengthening && StrengthenHandler is not null;
 
@@ -364,7 +365,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         StrengthenStatus = "Testing how strong the settings can be on this computer. This takes a few seconds...";
         try
         {
-            StrengthenStatus = await StrengthenHandler(StrengthenPassword);
+            StrengthenStatus = await StrengthenHandler(SecretText.From(StrengthenPassword));
         }
         finally
         {
@@ -394,7 +395,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
             return;
         }
 
-        var error = await ChangePasswordHandler(CurrentPassword, NewPassword);
+        var error = await ChangePasswordHandler(SecretText.From(CurrentPassword), SecretText.From(NewPassword));
         if (error is null)
         {
             CurrentPassword = NewPassword = ConfirmNewPassword = string.Empty;

@@ -9,6 +9,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
+using MasterSafe.Core;
 using MasterSafe.Core.Import;
 
 namespace MasterSafe.Backup;
@@ -53,7 +54,7 @@ public static class KdbxReader
 
     /// <summary>Opens the database and returns its readable XML.</summary>
     /// <exception cref="KeePassImportException">The file is damaged, unsupported, or the password or key file is wrong.</exception>
-    public static string ReadXml(byte[] file, string? password, byte[]? keyFile)
+    public static string ReadXml(byte[] file, SecretText? password, byte[]? keyFile)
     {
         ArgumentNullException.ThrowIfNull(file);
         if (!IsKdbx(file))
@@ -61,7 +62,7 @@ public static class KdbxReader
             throw new KeePassImportException("This is not a KeePass database.");
         }
 
-        if (string.IsNullOrEmpty(password) && keyFile is null)
+        if ((password is null || password.IsEmpty) && keyFile is null)
         {
             throw new KeePassImportException("Enter the database's password, choose its key file, or both.");
         }
@@ -85,12 +86,12 @@ public static class KdbxReader
 
     // ---------------------------------------------------------------- keys
 
-    private static byte[] CompositeKey(string? password, byte[]? keyFile)
+    private static byte[] CompositeKey(SecretText? password, byte[]? keyFile)
     {
         using var parts = new MemoryStream();
-        if (!string.IsNullOrEmpty(password))
+        if (password is not null && !password.IsEmpty)
         {
-            var bytes = Encoding.UTF8.GetBytes(password);
+            var bytes = password.ToUtf8();
             parts.Write(SHA256.HashData(bytes));
             CryptographicOperations.ZeroMemory(bytes);
         }

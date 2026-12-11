@@ -67,7 +67,10 @@ These are known and need no report, though better ideas are welcome.
 - Passwords, their old versions, fields and authenticator keys are held as `SecretText` (encrypted in memory, unreadable
   after lock) since 1.9. A string that cannot be wiped is still made only when a secret is edited or revealed in a box,
   for a field that is not hidden, for an `otpauth` link (export), and when copying on Linux, where the clipboard only
-  takes a string. On Windows a copy goes from a wiped buffer straight to the clipboard. The master password box is next.
+  takes a string. On Windows a copy goes from a wiped buffer straight to the clipboard. The master password, the
+  recovery passphrase and backup or KeePass file passwords go to Argon2id as `SecretText`, through a pinned UTF-8 buffer
+  that is wiped; the text box itself holds a string while you type (cleared after unlock and on lock), and the WebDAV
+  password is a string because the HTTP client takes one.
 - Software running as the user while the vault is unlocked can read the screen and log keys. Process protection stops ordinary
   memory reads, not an administrator, and is lifted during a Windows Hello prompt.
 - The sign-in pause and the idle timer use the wall clock, and the pause counter is in `settings.json`.
