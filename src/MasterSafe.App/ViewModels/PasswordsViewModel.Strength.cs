@@ -19,7 +19,18 @@ public sealed partial class PasswordsViewModel
     [ObservableProperty]
     private string _strengthText = string.Empty;
 
-    partial void OnPasswordChanged(string value) => UpdateStrength();
+    partial void OnPasswordChanged(string value)
+    {
+        // Text typed or set in the form replaces a password that was only shown as dots.
+        if (value.Length > 0 && StoredPassword is not null)
+        {
+            StoredPassword = null;
+        }
+
+        UpdateStrength();
+    }
+
+    partial void OnStoredPasswordChanged(SecretText? value) => UpdateStrength();
 
     partial void OnTitleChanged(string value) => UpdateStrength();
 
@@ -27,14 +38,17 @@ public sealed partial class PasswordsViewModel
 
     private void UpdateStrength()
     {
-        if (string.IsNullOrEmpty(Password))
+        if (string.IsNullOrEmpty(Password) && StoredPassword is null or { IsEmpty: true })
         {
             StrengthScore = 0;
             StrengthText = string.Empty;
             return;
         }
 
-        var result = PasswordStrength.Evaluate(Password, Title, UserName);
+        // A password only shown as dots is checked from its stored form, without making a string.
+        var result = StoredPassword is { IsEmpty: false, IsExpired: false } stored
+            ? PasswordStrength.Evaluate(stored, Title, UserName)
+            : PasswordStrength.Evaluate(Password, Title, UserName);
         StrengthScore = result.Score;
         StrengthText = result.Hint is null
             ? $"{result.Label} (about {result.Bits:0} bits)"

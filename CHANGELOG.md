@@ -10,8 +10,13 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   It reads and writes the vault JSON without making a string, so the vault format stays the same.
 - Passwords, their earlier versions, entry fields and authenticator keys are now held as `SecretText`: the vault is read
   without turning them into strings, and locking wipes the key, so no readable copy outlives the lock. Authenticator codes,
-  the breach check, KeePass export and duplicate detection on import work from wiped buffers. The editor, copying, the
-  strength check and `otpauth` links still make a string for now (step 3 in the Roadmap).
+  the breach check, KeePass export and duplicate detection on import work from wiped buffers.
+- The editors show a stored password, hidden field or authenticator key as dots without holding its text: the text is
+  only put into the box when you click into it or reveal it. Saving without touching it keeps the stored secret.
+- Copying on Windows puts the secret on the clipboard straight from a wiped buffer, still kept out of the clipboard
+  history. The clipboard is cleared by a salted hash of the copy, so the text is not kept meanwhile and the clear still
+  works after a lock. On Linux the clipboard only takes a string, so one is made for the copy.
+- The password strength check (editor and Password health) works on the characters directly, without making a string.
 
 ## 1.8.3 (2026-12-09)
 

@@ -242,3 +242,77 @@ public sealed class ClipboardAfterLockTests
         }
     }
 }
+
+/// <summary>The editors keep a stored secret as a SecretText until the user edits or reveals it.</summary>
+public sealed class EditorsKeepSecretsStoredTests
+{
+    private static MasterSafe.App.ViewModels.PasswordsViewModel Vm(params PasswordEntry[] entries)
+    {
+        var vm = new MasterSafe.App.ViewModels.PasswordsViewModel();
+        vm.Load(entries);
+        return vm;
+    }
+
+    [Fact]
+    public void Opening_and_saving_an_entry_keeps_the_password_without_making_a_string()
+    {
+        var vm = Vm(new PasswordEntry
+        {
+            Title = "Mail",
+            Password = "kept-password-123",
+            Fields = [new CustomField { Name = "PIN", Value = "4321", IsSecret = true }, new CustomField { Name = "Note", Value = "plain" }],
+        });
+
+        vm.EditCommand.Execute(vm.ActiveSnapshot().Single());
+
+        vm.Password.Should().BeEmpty("the box only shows dots");
+        vm.StoredPassword!.Length.Should().Be("kept-password-123".Length);
+        vm.StrengthText.Should().NotBeEmpty("the strength is worked out from the stored password");
+        vm.FormFields[0].Value.Should().BeEmpty();
+        vm.FormFields[0].StoredValue.Should().NotBeNull();
+        vm.FormFields[1].Value.Should().Be("plain", "a value that is not hidden is shown as text");
+
+        vm.Notes = "changed only the notes";
+        vm.SaveCommand.Execute(null);
+
+        var saved = vm.ActiveSnapshot().Single();
+        saved.Password.Reveal().Should().Be("kept-password-123");
+        saved.Fields[0].Value.Reveal().Should().Be("4321");
+        saved.Fields[1].Value.Reveal().Should().Be("plain");
+    }
+
+    [Fact]
+    public void Typing_replaces_the_stored_password_and_unhiding_a_field_shows_it()
+    {
+        var vm = Vm(new PasswordEntry { Title = "Mail", Password = "old", Fields = [new CustomField { Name = "PIN", Value = "4321", IsSecret = true }] });
+        vm.EditCommand.Execute(vm.ActiveSnapshot().Single());
+
+        vm.Password = "brand-new-password";
+        vm.StoredPassword.Should().BeNull();
+        vm.FormFields[0].IsSecret = false;
+        vm.FormFields[0].Value.Should().Be("4321");
+        vm.FormFields[0].StoredValue.Should().BeNull();
+        vm.SaveCommand.Execute(null);
+
+        var saved = vm.ActiveSnapshot().Single();
+        saved.Password.Reveal().Should().Be("brand-new-password");
+        saved.Fields[0].Value.Reveal().Should().Be("4321");
+        saved.Fields[0].IsSecret.Should().BeFalse();
+    }
+
+    [Fact]
+    public void The_account_editor_keeps_the_key_stored()
+    {
+        var editor = new MasterSafe.App.ViewModels.AccountEditorViewModel();
+        editor.LoadFrom(new OtpAccount { Issuer = "GitHub", Label = "me", Secret = "JBSWY3DPEHPK3PXP" });
+
+        editor.Secret.Should().BeEmpty();
+        editor.TryBuild(out var account).Should().BeTrue();
+        account!.Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXP");
+
+        editor.Secret = " JBSWY3DPEHPK3PXQ ";
+        editor.StoredSecret.Should().BeNull();
+        editor.TryBuild(out account).Should().BeTrue();
+        account!.Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXQ");
+    }
+}

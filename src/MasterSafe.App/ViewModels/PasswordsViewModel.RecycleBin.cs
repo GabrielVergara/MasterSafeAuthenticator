@@ -176,13 +176,14 @@ public sealed partial class PasswordsViewModel
 
         Title = row.Version.Title;
         UserName = row.Version.UserName;
-        Password = row.Version.Password.Reveal();
+        Password = string.Empty;
+        StoredPassword = row.Version.Password.IsEmpty ? null : row.Version.Password;
         Url = row.Version.Url;
         Notes = row.Version.Notes;
         FormFields.Clear();
         foreach (var field in row.Version.Fields)
         {
-            FormFields.Add(new FieldRow { Name = field.Name, Value = field.Value.Reveal(), IsSecret = field.IsSecret });
+            FormFields.Add(FieldRow.From(field));
         }
 
         Status = $"Loaded the version from {row.Version.ModifiedUtc.LocalDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)}. Choose Save to keep it.";

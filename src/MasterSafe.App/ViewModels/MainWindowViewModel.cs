@@ -1167,6 +1167,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         Sync.ClearSecrets();
         _olderCopyNoticed = false;
         AccountEditor.Secret = string.Empty;
+        AccountEditor.StoredSecret = null;
         Import.ManualUri = string.Empty;
         Import.KeePass.Discard();
         Recovery.ClearSecrets();

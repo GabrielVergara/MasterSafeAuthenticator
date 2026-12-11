@@ -22,7 +22,7 @@
       <StackPanel>
         <TextBlock Text="Secret key (Base32)" Classes="label" />
         <v:SecretTextBox Classes="revealPasswordButton" PlaceholderText="e.g. JBSWY3DPEHPK3PXP"
-                 Text="{Binding Secret, Mode=TwoWay}" />
+                 Text="{Binding Secret, Mode=TwoWay}" StoredSecret="{Binding StoredSecret, Mode=TwoWay}" />
       </StackPanel>
 
       <Grid ColumnDefinitions="*,12,*,12,*">

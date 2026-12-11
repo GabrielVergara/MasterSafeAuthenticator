@@ -127,7 +127,8 @@ public class ViewModelTests
         vm.LoadFrom(DemoAccount());
 
         vm.Issuer.Should().Be("MasterSafe");
-        vm.Secret.Should().Be("JBSWY3DPEHPK3PXP");
+        vm.Secret.Should().BeEmpty("the key stays stored until the box is used");
+        vm.StoredSecret!.Reveal().Should().Be("JBSWY3DPEHPK3PXP");
     }
 
     [Fact]

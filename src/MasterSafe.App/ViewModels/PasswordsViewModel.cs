@@ -32,6 +32,14 @@ public sealed partial class PasswordsViewModel : ViewModelBase
     [ObservableProperty]
     private string _password = string.Empty;
 
+    /// <summary>
+    /// The password of the entry being edited, while the box only shows it as dots. It becomes null when the user puts the
+    /// focus in the box or reveals it, and from then on <see cref="Password"/> is what counts. So a password that is only
+    /// looked at is never turned into a string.
+    /// </summary>
+    [ObservableProperty]
+    private SecretText? _storedPassword;
+
     [ObservableProperty]
     private string _url = string.Empty;
 
@@ -295,7 +303,11 @@ public sealed partial class PasswordsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void Generate() => Password = PasswordGenerator.Generate();
+    private void Generate()
+    {
+        StoredPassword = null;
+        Password = PasswordGenerator.Generate();
+    }
 
     [RelayCommand]
     private void Save()
@@ -305,7 +317,7 @@ public sealed partial class PasswordsViewModel : ViewModelBase
             Id = _editingId ?? Guid.NewGuid(),
             Title = Title.Trim(),
             UserName = UserName.Trim(),
-            Password = Password,
+            Password = StoredPassword ?? SecretText.From(Password),
             Url = Url.Trim(),
             Notes = Notes,
             Tags = Tags.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
@@ -371,7 +383,8 @@ public sealed partial class PasswordsViewModel : ViewModelBase
         SetCurrent(entry);
         Title = entry.Title;
         UserName = entry.UserName;
-        Password = entry.Password.Reveal(); // the edit box needs a string; step 3 narrows this
+        Password = string.Empty;
+        StoredPassword = entry.Password.IsEmpty ? null : entry.Password;
         Url = entry.Url;
         Notes = entry.Notes;
         Tags = string.Join(", ", entry.Tags);
@@ -445,6 +458,7 @@ public sealed partial class PasswordsViewModel : ViewModelBase
     {
         _editingId = null;
         Title = UserName = Password = Url = Notes = Tags = string.Empty;
+        StoredPassword = null;
         ClearExtras();
         FormFolder = ChoiceFor(SelectedNode?.Path ?? string.Empty) ?? FolderChoices.FirstOrDefault();
         FormAttachments.Clear();
