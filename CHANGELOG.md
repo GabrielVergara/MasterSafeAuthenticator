@@ -2,6 +2,14 @@
 
 All notable changes to MasterSafe Authenticator. The newest version is first. Dates are when the version was built.
 
+## Unreleased
+
+### Security
+- First step to keep secrets out of .NET strings: `SecretText` holds a secret encrypted under a random key for this run of
+  the program, decrypts it only into a wiped buffer while it is used, and becomes unreadable when the key is wiped on lock.
+  It reads and writes the vault JSON without making a string, so the vault format stays the same. Nothing uses it yet; the
+  next steps move passwords, authenticator keys and the screens to it (see the Roadmap).
+
 ## 1.8.3 (2026-12-09)
 
 ### Security
