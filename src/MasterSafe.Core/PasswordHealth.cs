@@ -63,8 +63,7 @@ public static class PasswordHealth
         var active = inUse.Where(e => !e.Password.IsEmpty).ToList();
 
         var weak = active
-            // PasswordStrength still works on strings; moving it to spans is part of step 3 (see the Roadmap).
-            .Select(e => (Entry: e, Strength: PasswordStrength.Evaluate(e.Password.Reveal(), e.Title, e.UserName)))
+            .Select(e => (Entry: e, Strength: PasswordStrength.Evaluate(e.Password, e.Title, e.UserName)))
             .Where(x => x.Strength.Score <= 1)
             .Select(x => new HealthIssue(x.Entry, $"{x.Strength.Label}. {x.Strength.Hint}".Trim()))
             .ToList();

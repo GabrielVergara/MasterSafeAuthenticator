@@ -208,7 +208,7 @@ public sealed partial class PasswordsViewModel : ViewModelBase
     public event EventHandler? EntriesChanged;
 
     /// <summary>Raised when the view should copy text to the clipboard (and clear it later).</summary>
-    public event EventHandler<string>? CopyRequested;
+    public event EventHandler<SecretText>? CopyRequested;
 
     /// <summary>Replaces all entries and empty folders (used when the vault is unlocked).</summary>
     public void Load(
@@ -424,7 +424,7 @@ public sealed partial class PasswordsViewModel : ViewModelBase
             return;
         }
 
-        CopyRequested?.Invoke(this, entry.Password.Reveal());
+        CopyRequested?.Invoke(this, entry.Password);
         Status = $"Copied password for {entry.Title}. The clipboard clears in {ClipboardPolicy.ClearAfterText}.";
     }
 
@@ -436,7 +436,7 @@ public sealed partial class PasswordsViewModel : ViewModelBase
             return;
         }
 
-        CopyRequested?.Invoke(this, entry.UserName);
+        CopyRequested?.Invoke(this, SecretText.From(entry.UserName));
         Status = $"Copied user name for {entry.Title}.";
     }
 

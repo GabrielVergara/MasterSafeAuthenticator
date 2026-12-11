@@ -235,7 +235,7 @@ public sealed class RecycleBinAndStrengthTests
         vm.SaveCommand.Execute(null);
         vm.EditCommand.Execute(vm.ActiveSnapshot().Single());
         string? copied = null;
-        vm.CopyRequested += (_, text) => copied = text;
+        vm.CopyRequested += (_, text) => copied = text.Reveal();
 
         vm.CopyVersionPasswordCommand.Execute(vm.FormHistory[0]);
 

@@ -32,24 +32,37 @@ public static class PasswordStrength
         "internet", "computer", "cheese", "summer", "winter", "spring", "autumn", "charlie", "donald", "mustang", "access",
     };
 
+    private static readonly HashSet<string>.AlternateLookup<ReadOnlySpan<char>> CommonLookup = Common.GetAlternateLookup<ReadOnlySpan<char>>();
+
     /// <summary>Estimates the strength of <paramref name="password"/>. <paramref name="related"/> are words such as the title and user name.</summary>
     public static PasswordStrengthResult Evaluate(string? password, params string?[] related)
+        => Evaluate((password ?? string.Empty).AsSpan(), related);
+
+    /// <summary>Estimates the strength of a stored password without making a string of it.</summary>
+    public static PasswordStrengthResult Evaluate(SecretText password, params string?[] related)
     {
-        if (string.IsNullOrEmpty(password))
+        ArgumentNullException.ThrowIfNull(password);
+        return password.Use(text => Evaluate(text, related));
+    }
+
+    /// <summary>Estimates the strength of <paramref name="password"/>. Works on the characters only: no string is made of them.</summary>
+    public static PasswordStrengthResult Evaluate(ReadOnlySpan<char> password, params string?[] related)
+    {
+        if (password.IsEmpty)
         {
             return new PasswordStrengthResult(0, "Empty", 0, "Type or generate a password.");
         }
 
-        if (Common.Contains(password) || Common.Contains(password.TrimEnd('!', '1', '2', '3')))
+        if (CommonLookup.Contains(password) || CommonLookup.Contains(password.TrimEnd("!123")))
         {
             return new PasswordStrengthResult(0, "Very weak", 3, "This is one of the most common passwords. Use something long and unique.");
         }
 
         // Something short repeated ("passwordpassword", "abc123abc123") is only as strong as the part that repeats.
         var block = RepeatedBlock(password);
-        if (block is not null)
+        if (block > 0)
         {
-            var inner = Evaluate(block, related);
+            var inner = Evaluate(password[..block], related);
             var bitsRepeated = Math.Min(inner.Bits + 1, 40);
             var cap = bitsRepeated < 28 ? 0 : bitsRepeated < 36 ? 1 : 2;
             return new PasswordStrengthResult(
@@ -60,36 +73,21 @@ public static class PasswordStrength
         }
 
         var length = password.Length;
-        var pool = 0;
-        if (password.Any(char.IsLower))
+        bool lower = false, upper = false, digit = false, symbol = false, other = false;
+        foreach (var c in password)
         {
-            pool += 26;
+            lower |= char.IsLower(c);
+            upper |= char.IsUpper(c);
+            digit |= char.IsDigit(c);
+            symbol |= !char.IsLetterOrDigit(c) && !char.IsWhiteSpace(c) && c < 128;
+            other |= c >= 128 || char.IsWhiteSpace(c);
         }
 
-        if (password.Any(char.IsUpper))
-        {
-            pool += 26;
-        }
-
-        if (password.Any(char.IsDigit))
-        {
-            pool += 10;
-        }
-
-        if (password.Any(c => !char.IsLetterOrDigit(c) && !char.IsWhiteSpace(c) && c < 128))
-        {
-            pool += 33;
-        }
-
-        if (password.Any(c => c >= 128 || char.IsWhiteSpace(c)))
-        {
-            pool += 60;
-        }
-
+        var pool = (lower ? 26 : 0) + (upper ? 26 : 0) + (digit ? 10 : 0) + (symbol ? 33 : 0) + (other ? 60 : 0);
         var perChar = Math.Log2(Math.Max(pool, 2));
 
         // Repeated characters add little: only distinct ones count in full.
-        var distinct = password.Distinct().Count();
+        var distinct = DistinctCharacters(password);
         var bits = (distinct * perChar) + ((length - distinct) * 1.0);
 
         // Runs such as "abcd", "4321" or "aaaa" are easy to guess.
@@ -97,11 +95,7 @@ public static class PasswordStrength
         bits = Math.Max(bits, 0);
 
         // Several unrelated words (a passphrase) are strong even though they are only letters.
-        var words = password.Split([' ', '-', '_', '.', ','], StringSplitOptions.RemoveEmptyEntries)
-            .Where(w => w.Length >= 3 && w.All(char.IsLetter))
-            .Select(w => w.ToLowerInvariant())
-            .Distinct()
-            .Count();
+        var words = DistinctWords(password);
         if (words >= 4)
         {
             bits = Math.Max(bits, Math.Min(words * 10.5, length * 4.0));
@@ -111,7 +105,7 @@ public static class PasswordStrength
         foreach (var item in related)
         {
             if (!string.IsNullOrWhiteSpace(item) && item.Trim().Length >= 3
-                && password.Contains(item.Trim(), StringComparison.OrdinalIgnoreCase))
+                && password.Contains(item.AsSpan().Trim(), StringComparison.OrdinalIgnoreCase))
             {
                 bits = Math.Max(0, bits - 20);
                 hint = "It contains the title or user name. Avoid using them in the password.";
@@ -148,8 +142,8 @@ public static class PasswordStrength
         return new PasswordStrengthResult(score, label, Math.Round(bits, 1), hint);
     }
 
-    /// <summary>The shortest block that, repeated two or more times, makes up the whole password; null when there is none.</summary>
-    private static string? RepeatedBlock(string password)
+    /// <summary>Length of the shortest block that, repeated two or more times, makes up the whole password; 0 when there is none.</summary>
+    private static int RepeatedBlock(ReadOnlySpan<char> password)
     {
         for (var size = 1; size <= password.Length / 2; size++)
         {
@@ -159,17 +153,89 @@ public static class PasswordStrength
             }
 
             var block = password[..size];
-            if (password.Length / size >= 2 && string.Concat(Enumerable.Repeat(block, password.Length / size)) == password)
+            var repeats = true;
+            for (var start = size; start < password.Length && repeats; start += size)
             {
-                return block;
+                repeats = password.Slice(start, size).SequenceEqual(block);
+            }
+
+            if (repeats)
+            {
+                return size;
             }
         }
 
-        return null;
+        return 0;
+    }
+
+    /// <summary>Number of different characters, counted without copying them anywhere.</summary>
+    private static int DistinctCharacters(ReadOnlySpan<char> password)
+    {
+        // One bit per possible character (8 KiB on the stack), wiped afterwards because it shows which characters are used.
+        Span<ulong> seen = stackalloc ulong[(char.MaxValue + 1) / 64];
+        seen.Clear();
+        var distinct = 0;
+        foreach (var c in password)
+        {
+            ref var word = ref seen[c >> 6];
+            var bit = 1UL << (c & 63);
+            if ((word & bit) == 0)
+            {
+                word |= bit;
+                distinct++;
+            }
+        }
+
+        seen.Clear();
+        return distinct;
+    }
+
+    /// <summary>Number of different words of three or more letters, compared without regard to case.</summary>
+    private static int DistinctWords(ReadOnlySpan<char> password)
+    {
+        ReadOnlySpan<char> separators = [' ', '-', '_', '.', ','];
+        Span<Range> found = stackalloc Range[64];
+        var count = 0;
+        var distinct = 0;
+        foreach (var range in password.SplitAny(separators))
+        {
+            var word = password[range];
+            if (word.Length < 3 || !AllLetters(word))
+            {
+                continue;
+            }
+
+            var seen = false;
+            for (var i = 0; i < count && !seen; i++)
+            {
+                seen = password[found[i]].Equals(word, StringComparison.OrdinalIgnoreCase);
+            }
+
+            if (!seen && count < found.Length)
+            {
+                found[count++] = range;
+                distinct++;
+            }
+        }
+
+        return distinct;
+    }
+
+    private static bool AllLetters(ReadOnlySpan<char> word)
+    {
+        foreach (var c in word)
+        {
+            if (!char.IsLetter(c))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Counts characters that continue an ascending, descending or repeated run (three or more in a row).</summary>
-    private static int SequentialCharacters(string password)
+    private static int SequentialCharacters(ReadOnlySpan<char> password)
     {
         var count = 0;
         var run = 1;

@@ -155,7 +155,7 @@ public sealed partial class PasswordsViewModel
             return;
         }
 
-        CopyRequested?.Invoke(this, row.Value);
+        CopyRequested?.Invoke(this, SecretText.From(row.Value));
         Status = $"Copied {row.Name}. The clipboard clears in {ClipboardPolicy.ClearAfterText}.";
     }
 

@@ -187,3 +187,58 @@ public sealed class LockForgetsSecretsTests : IDisposable
         shell.Passwords.Snapshot().Single().Password.Reveal().Should().Be("mail-password");
     }
 }
+
+public sealed class StrengthFromSecretTests
+{
+    [Theory]
+    [InlineData("password123")]
+    [InlineData("abcabcabcabc")]
+    [InlineData("correct horse battery staple")]
+    [InlineData("Tr0ub4dor&3")]
+    [InlineData("GitHub-me-secret")]
+    [InlineData("ñandú-€-🔑-long-enough-phrase")]
+    public void The_stored_password_scores_like_the_text(string text)
+        => PasswordStrength.Evaluate(SecretText.From(text), "GitHub", "me").Should().Be(PasswordStrength.Evaluate(text, "GitHub", "me"));
+}
+
+/// <summary>A copied secret is still recognised and cleared after the lock has wiped the secrets' key.</summary>
+[Collection(SecretTextCollection.Name)]
+public sealed class ClipboardAfterLockTests
+{
+    [Fact]
+    public async Task The_copy_is_cleared_after_ForgetAll_and_something_else_is_left_alone()
+    {
+        Func<Task>? fire = null;
+        var scheduler = new MasterSafe.App.Services.ClipboardClearScheduler((_, action) =>
+        {
+            fire = action;
+            return new Stop();
+        });
+        string? clipboard = "copied-secret";
+        scheduler.Schedule(SecretText.From("copied-secret"), () => Task.FromResult<string?>(clipboard), () =>
+        {
+            clipboard = null;
+            return Task.CompletedTask;
+        });
+
+        SecretText.ForgetAll();
+        await fire!();
+        clipboard.Should().BeNull("the copy is recognised by its salted hash, not by the wiped key");
+
+        clipboard = "something the user copied";
+        scheduler.Schedule(SecretText.From("copied-secret"), () => Task.FromResult<string?>(clipboard), () =>
+        {
+            clipboard = null;
+            return Task.CompletedTask;
+        });
+        await scheduler.ClearNowAsync();
+        clipboard.Should().Be("something the user copied");
+    }
+
+    private sealed class Stop : IDisposable
+    {
+        public void Dispose()
+        {
+        }
+    }
+}

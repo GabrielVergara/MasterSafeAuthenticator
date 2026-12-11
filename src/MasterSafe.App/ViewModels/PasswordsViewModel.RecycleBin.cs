@@ -197,7 +197,7 @@ public sealed partial class PasswordsViewModel
             return;
         }
 
-        CopyRequested?.Invoke(this, row.Version.Password.Reveal());
+        CopyRequested?.Invoke(this, row.Version.Password);
         Status = $"Copied the old password. The clipboard clears in {Services.ClipboardPolicy.ClearAfterText}.";
     }
 }
