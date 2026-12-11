@@ -26,9 +26,41 @@ public sealed partial class FieldRow : ObservableObject
     [ObservableProperty]
     private string _name = string.Empty;
 
-    /// <summary>Its value.</summary>
+    /// <summary>Its value, as typed or revealed.</summary>
     [ObservableProperty]
     private string _value = string.Empty;
+
+    /// <summary>
+    /// A hidden value that is only shown as dots. It becomes null once the user edits or reveals it, and from then on
+    /// <see cref="Value"/> is what counts.
+    /// </summary>
+    [ObservableProperty]
+    private SecretText? _storedValue;
+
+    /// <summary>The value to save or copy.</summary>
+    public SecretText Current => StoredValue ?? SecretText.From(Value);
+
+    /// <summary>True when the field has no value.</summary>
+    public bool IsBlank => StoredValue is null && Value.Length == 0;
+
+    // Text typed or set replaces a value that was only shown as dots.
+    partial void OnValueChanged(string value)
+    {
+        if (value.Length > 0 && StoredValue is not null)
+        {
+            StoredValue = null;
+        }
+    }
+
+    // A value that stops being hidden is shown as text, so it is loaded into the box.
+    partial void OnIsSecretChanged(bool value)
+    {
+        if (!value && StoredValue is { } stored)
+        {
+            Value = stored.IsExpired ? string.Empty : stored.Reveal();
+            StoredValue = null;
+        }
+    }
 
     /// <summary>True when the value is hidden.</summary>
     [ObservableProperty]
@@ -37,6 +69,15 @@ public sealed partial class FieldRow : ObservableObject
 
     /// <summary>True when the value is shown.</summary>
     public bool IsPlain => !IsSecret;
+
+    /// <summary>A row for a stored field: a hidden value stays a <see cref="SecretText"/> until it is edited or revealed.</summary>
+    public static FieldRow From(CustomField field)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+        return field.IsSecret
+            ? new FieldRow { Name = field.Name, IsSecret = true, StoredValue = field.Value.IsEmpty ? null : field.Value }
+            : new FieldRow { Name = field.Name, Value = field.Value.Reveal() };
+    }
 }
 
 /// <summary>Item kinds, extra fields, expiry dates, tags, website icons and permanent deletions.</summary>
@@ -89,7 +130,7 @@ public sealed partial class PasswordsViewModel
 
         // The old kind's fields go when still empty. Anything typed in stays, so switching never loses it.
         var oldNames = oldValue is null ? [] : TemplateFor(oldValue.Kind).Select(t => Loc.T(t.Name)).ToHashSet();
-        foreach (var row in FormFields.Where(f => f.Value.Length == 0 && oldNames.Contains(f.Name)).ToList())
+        foreach (var row in FormFields.Where(f => f.IsBlank && oldNames.Contains(f.Name)).ToList())
         {
             FormFields.Remove(row);
         }
@@ -150,12 +191,12 @@ public sealed partial class PasswordsViewModel
     [RelayCommand]
     private void CopyField(FieldRow? row)
     {
-        if (row is null || row.Value.Length == 0)
+        if (row is null || row.IsBlank)
         {
             return;
         }
 
-        CopyRequested?.Invoke(this, row.Value);
+        CopyRequested?.Invoke(this, row.Current);
         Status = $"Copied {row.Name}. The clipboard clears in {ClipboardPolicy.ClearAfterText}.";
     }
 
@@ -165,9 +206,9 @@ public sealed partial class PasswordsViewModel
 
     private IReadOnlyList<CustomField> FieldsFromForm()
         => FormFields
-            .Where(f => f.Name.Trim().Length > 0 || f.Value.Length > 0)
+            .Where(f => f.Name.Trim().Length > 0 || !f.IsBlank)
             .Take(CustomField.MaxPerEntry)
-            .Select(f => new CustomField { Name = f.Name.Trim(), Value = f.Value, IsSecret = f.IsSecret })
+            .Select(f => new CustomField { Name = f.Name.Trim(), Value = f.Current, IsSecret = f.IsSecret })
             .ToList();
 
     private void ShowExtras(PasswordEntry entry)
@@ -179,7 +220,7 @@ public sealed partial class PasswordsViewModel
         FormFields.Clear();
         foreach (var field in entry.Fields)
         {
-            FormFields.Add(new FieldRow { Name = field.Name, Value = field.Value.Reveal(), IsSecret = field.IsSecret });
+            FormFields.Add(FieldRow.From(field));
         }
 
         FormExpires = entry.ExpiresUtc?.LocalDateTime.Date;
@@ -349,7 +390,7 @@ public sealed partial class PasswordsViewModel
 
     /// <summary>True when the form holds something that a reload of the list would throw away.</summary>
     public bool IsFormInUse
-        => _editingId is not null || Title.Length > 0 || UserName.Length > 0 || Password.Length > 0 || Url.Length > 0 || Notes.Length > 0 || FormFields.Count > 0;
+        => _editingId is not null || Title.Length > 0 || UserName.Length > 0 || Password.Length > 0 || StoredPassword is not null || Url.Length > 0 || Notes.Length > 0 || FormFields.Count > 0;
 
     private void Forget(IEnumerable<PasswordEntry> entries)
     {

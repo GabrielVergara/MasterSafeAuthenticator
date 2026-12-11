@@ -15,13 +15,13 @@ namespace MasterSafe.App.Services;
 public static class SecretClipboard
 {
     /// <summary>Windows: do not put this in the clipboard history. The value is a DWORD, 0 means no.</summary>
-    public const string WindowsHistoryFormat = "CanIncludeInClipboardHistory";
+    public const string WindowsHistoryFormat = MasterSafe.Platform.WindowsSecretClipboard.HistoryFormat;
 
     /// <summary>Windows: do not sync this to other devices. The value is a DWORD, 0 means no.</summary>
-    public const string WindowsCloudFormat = "CanUploadToCloudClipboard";
+    public const string WindowsCloudFormat = MasterSafe.Platform.WindowsSecretClipboard.CloudFormat;
 
     /// <summary>Windows: clipboard monitors should not look at this. Present means yes.</summary>
-    public const string WindowsMonitorFormat = "ExcludeClipboardContentFromMonitorProcessing";
+    public const string WindowsMonitorFormat = MasterSafe.Platform.WindowsSecretClipboard.MonitorFormat;
 
     /// <summary>KDE and other Linux clipboard managers: this comes from a password manager. The value is "secret".</summary>
     public const string LinuxPasswordHintFormat = "x-kde-passwordManagerHint";

@@ -23,6 +23,22 @@ public sealed partial class AccountEditorViewModel : ViewModelBase
     [ObservableProperty]
     private string _secret = string.Empty;
 
+    /// <summary>
+    /// The key of the account being edited, while the box only shows it as dots. It becomes null when the user puts the
+    /// focus in the box or reveals it, and from then on <see cref="Secret"/> is what counts.
+    /// </summary>
+    [ObservableProperty]
+    private SecretText? _storedSecret;
+
+    // Text typed or set replaces a key that was only shown as dots.
+    partial void OnSecretChanged(string value)
+    {
+        if (value.Length > 0 && StoredSecret is not null)
+        {
+            StoredSecret = null;
+        }
+    }
+
     [ObservableProperty]
     private OtpAlgorithm _algorithm = OtpAlgorithm.Sha1;
 
@@ -57,6 +73,7 @@ public sealed partial class AccountEditorViewModel : ViewModelBase
         Issuer = string.Empty;
         Label = string.Empty;
         Secret = string.Empty;
+        StoredSecret = null;
     }
 
     /// <summary>Populates the editor from an existing account.</summary>
@@ -65,7 +82,8 @@ public sealed partial class AccountEditorViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(account);
         Issuer = account.Issuer;
         Label = account.Label;
-        Secret = account.Secret.Reveal(); // the edit box needs a string; step 3 narrows this
+        Secret = string.Empty;
+        StoredSecret = account.Secret.IsEmpty ? null : account.Secret;
         Algorithm = account.Algorithm;
         Digits = account.Digits;
         Period = account.Period;
@@ -78,7 +96,7 @@ public sealed partial class AccountEditorViewModel : ViewModelBase
         {
             Issuer = Issuer.Trim(),
             Label = Label.Trim(),
-            Secret = Secret.Trim(),
+            Secret = StoredSecret ?? SecretText.From(Secret.AsSpan().Trim()),
             Algorithm = Algorithm,
             Digits = Digits,
             Period = Period,

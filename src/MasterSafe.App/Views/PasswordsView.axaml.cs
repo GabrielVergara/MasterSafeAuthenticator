@@ -450,7 +450,7 @@ public partial class PasswordsView : UserControl
         e.Handled = true;
     }
 
-    private async void OnCopyRequested(object? sender, string text)
+    private async void OnCopyRequested(object? sender, MasterSafe.Core.SecretText text)
     {
         if (_vm is not null && !await ClipboardHelper.CopyAsync(this, text))
         {

@@ -65,8 +65,9 @@ same version only brings the first one forward. Test on a separate user account 
 These are known and need no report, though better ideas are welcome.
 
 - Passwords, their old versions, fields and authenticator keys are held as `SecretText` (encrypted in memory, unreadable
-  after lock) since 1.9. A string is still made while an entry is open in the editor, when a secret is copied, by the
-  strength check and for an `otpauth` link; those strings cannot be wiped. Step 3 in the Roadmap narrows them.
+  after lock) since 1.9. A string that cannot be wiped is still made only when a secret is edited or revealed in a box,
+  for a field that is not hidden, for an `otpauth` link (export), and when copying on Linux, where the clipboard only
+  takes a string. On Windows a copy goes from a wiped buffer straight to the clipboard. The master password box is next.
 - Software running as the user while the vault is unlocked can read the screen and log keys. Process protection stops ordinary
   memory reads, not an administrator, and is lifted during a Windows Hello prompt.
 - The sign-in pause and the idle timer use the wall clock, and the pause counter is in `settings.json`.

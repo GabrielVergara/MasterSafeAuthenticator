@@ -71,12 +71,24 @@ public sealed class ClipboardClearScheduler(Func<TimeSpan, Func<Task>, IDisposab
     public void Schedule(string text, Func<Task<string?>> read, Func<Task> clear, TimeSpan? after = null)
     {
         ArgumentNullException.ThrowIfNull(text);
+        Schedule(MasterSafe.Core.SecretText.From(text), read, clear, after);
+    }
+
+    /// <summary>
+    /// Starts (or restarts) the wait for a secret that was just copied. Only a salted hash of it is kept, so the copy is
+    /// not held in memory meanwhile, and the check still works after the lock has wiped the secrets' key.
+    /// </summary>
+    public void Schedule(MasterSafe.Core.SecretText secret, Func<Task<string?>> read, Func<Task> clear, TimeSpan? after = null)
+    {
+        ArgumentNullException.ThrowIfNull(secret);
         ArgumentNullException.ThrowIfNull(read);
         ArgumentNullException.ThrowIfNull(clear);
 
         Cancel();
         var generation = _generation;
-        _pending = () => ClearIfStillThereAsync(text, read, clear);
+        var salt = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
+        var expected = secret.Use(text => Fingerprint(salt, text));
+        _pending = () => ClearIfStillThereAsync(salt, expected, read, clear);
 
         _timer = startTimer(after ?? ClipboardPolicy.ClearAfter, async () =>
         {
@@ -109,14 +121,19 @@ public sealed class ClipboardClearScheduler(Func<TimeSpan, Func<Task>, IDisposab
         return pending?.Invoke() ?? Task.CompletedTask;
     }
 
-    private static async Task ClearIfStillThereAsync(string text, Func<Task<string?>> read, Func<Task> clear)
+    private static byte[] Fingerprint(byte[] salt, ReadOnlySpan<char> text)
+        => System.Security.Cryptography.HMACSHA256.HashData(salt, System.Runtime.InteropServices.MemoryMarshal.AsBytes(text));
+
+    private static async Task ClearIfStillThereAsync(byte[] salt, byte[] expected, Func<Task<string?>> read, Func<Task> clear)
     {
         // Windows lets only one program use the clipboard at a time, and this is the last chance to clear it.
         for (var attempt = 0; attempt < ClearAttempts; attempt++)
         {
             try
             {
-                if (await read() == text)
+                var current = await read();
+                if (current is not null
+                    && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(Fingerprint(salt, current), expected))
                 {
                     await clear();
                 }

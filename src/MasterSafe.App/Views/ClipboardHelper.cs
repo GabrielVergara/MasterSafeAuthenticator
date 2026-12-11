@@ -25,7 +25,14 @@ internal static class ClipboardHelper
         : "Could not copy: the clipboard is in use by another program. Try again.";
 
     /// <summary>Copies <paramref name="text"/>. Returns false when the clipboard could not be written or copying is paused.</summary>
-    public static async Task<bool> CopyAsync(Visual visual, string text)
+    public static Task<bool> CopyAsync(Visual visual, string text) => CopyAsync(visual, MasterSafe.Core.SecretText.From(text));
+
+    /// <summary>
+    /// Copies a secret. On Windows it goes onto the clipboard straight from a wiped buffer, so no string of it is made; on
+    /// other systems the clipboard only takes a string, so one is made for the copy. Returns false when the clipboard could
+    /// not be written or copying is paused.
+    /// </summary>
+    public static async Task<bool> CopyAsync(Visual visual, MasterSafe.Core.SecretText secret)
     {
         var clipboard = TopLevel.GetTopLevel(visual)?.Clipboard;
         if (clipboard is null || !Services.CopyGuard.Shared.TryCopy())
@@ -38,9 +45,21 @@ internal static class ClipboardHelper
         {
             try
             {
-                // Not SetTextAsync: the markers keep Windows from putting the secret in its clipboard history.
-                await clipboard.SetDataAsync(SecretClipboard.Create(text));
-                Scheduler.Schedule(text, () => clipboard.TryGetTextAsync(), () => clipboard.ClearAsync());
+                if (OperatingSystem.IsWindows())
+                {
+                    if (!MasterSafe.Platform.WindowsSecretClipboard.TryWrite(secret))
+                    {
+                        await Task.Delay(100);
+                        continue;
+                    }
+                }
+                else
+                {
+                    // Not SetTextAsync: the marker tells clipboard managers not to keep the secret.
+                    await clipboard.SetDataAsync(SecretClipboard.Create(secret.Reveal()));
+                }
+
+                Scheduler.Schedule(secret, () => clipboard.TryGetTextAsync(), () => clipboard.ClearAsync());
                 return true;
             }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or IOException)

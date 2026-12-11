@@ -187,3 +187,134 @@ public sealed class LockForgetsSecretsTests : IDisposable
         shell.Passwords.Snapshot().Single().Password.Reveal().Should().Be("mail-password");
     }
 }
+
+public sealed class StrengthFromSecretTests
+{
+    [Theory]
+    [InlineData("password123")]
+    [InlineData("abcabcabcabc")]
+    [InlineData("correct horse battery staple")]
+    [InlineData("Tr0ub4dor&3")]
+    [InlineData("GitHub-me-secret")]
+    [InlineData("ñandú-€-🔑-long-enough-phrase")]
+    public void The_stored_password_scores_like_the_text(string text)
+        => PasswordStrength.Evaluate(SecretText.From(text), "GitHub", "me").Should().Be(PasswordStrength.Evaluate(text, "GitHub", "me"));
+}
+
+/// <summary>A copied secret is still recognised and cleared after the lock has wiped the secrets' key.</summary>
+[Collection(SecretTextCollection.Name)]
+public sealed class ClipboardAfterLockTests
+{
+    [Fact]
+    public async Task The_copy_is_cleared_after_ForgetAll_and_something_else_is_left_alone()
+    {
+        Func<Task>? fire = null;
+        var scheduler = new MasterSafe.App.Services.ClipboardClearScheduler((_, action) =>
+        {
+            fire = action;
+            return new Stop();
+        });
+        string? clipboard = "copied-secret";
+        scheduler.Schedule(SecretText.From("copied-secret"), () => Task.FromResult<string?>(clipboard), () =>
+        {
+            clipboard = null;
+            return Task.CompletedTask;
+        });
+
+        SecretText.ForgetAll();
+        await fire!();
+        clipboard.Should().BeNull("the copy is recognised by its salted hash, not by the wiped key");
+
+        clipboard = "something the user copied";
+        scheduler.Schedule(SecretText.From("copied-secret"), () => Task.FromResult<string?>(clipboard), () =>
+        {
+            clipboard = null;
+            return Task.CompletedTask;
+        });
+        await scheduler.ClearNowAsync();
+        clipboard.Should().Be("something the user copied");
+    }
+
+    private sealed class Stop : IDisposable
+    {
+        public void Dispose()
+        {
+        }
+    }
+}
+
+/// <summary>The editors keep a stored secret as a SecretText until the user edits or reveals it.</summary>
+public sealed class EditorsKeepSecretsStoredTests
+{
+    private static MasterSafe.App.ViewModels.PasswordsViewModel Vm(params PasswordEntry[] entries)
+    {
+        var vm = new MasterSafe.App.ViewModels.PasswordsViewModel();
+        vm.Load(entries);
+        return vm;
+    }
+
+    [Fact]
+    public void Opening_and_saving_an_entry_keeps_the_password_without_making_a_string()
+    {
+        var vm = Vm(new PasswordEntry
+        {
+            Title = "Mail",
+            Password = "kept-password-123",
+            Fields = [new CustomField { Name = "PIN", Value = "4321", IsSecret = true }, new CustomField { Name = "Note", Value = "plain" }],
+        });
+
+        vm.EditCommand.Execute(vm.ActiveSnapshot().Single());
+
+        vm.Password.Should().BeEmpty("the box only shows dots");
+        vm.StoredPassword!.Length.Should().Be("kept-password-123".Length);
+        vm.StrengthText.Should().NotBeEmpty("the strength is worked out from the stored password");
+        vm.FormFields[0].Value.Should().BeEmpty();
+        vm.FormFields[0].StoredValue.Should().NotBeNull();
+        vm.FormFields[1].Value.Should().Be("plain", "a value that is not hidden is shown as text");
+
+        vm.Notes = "changed only the notes";
+        vm.SaveCommand.Execute(null);
+
+        var saved = vm.ActiveSnapshot().Single();
+        saved.Password.Reveal().Should().Be("kept-password-123");
+        saved.Fields[0].Value.Reveal().Should().Be("4321");
+        saved.Fields[1].Value.Reveal().Should().Be("plain");
+    }
+
+    [Fact]
+    public void Typing_replaces_the_stored_password_and_unhiding_a_field_shows_it()
+    {
+        var vm = Vm(new PasswordEntry { Title = "Mail", Password = "old", Fields = [new CustomField { Name = "PIN", Value = "4321", IsSecret = true }] });
+        vm.EditCommand.Execute(vm.ActiveSnapshot().Single());
+
+        vm.Password = "brand-new-password";
+        vm.StoredPassword.Should().BeNull();
+        vm.FormFields[0].IsSecret = false;
+        vm.FormFields[0].Value.Should().Be("4321");
+        vm.FormFields[0].StoredValue.Should().BeNull();
+        vm.SaveCommand.Execute(null);
+
+        var saved = vm.ActiveSnapshot().Single();
+        saved.Password.Reveal().Should().Be("brand-new-password");
+        saved.Fields[0].Value.Reveal().Should().Be("4321");
+        saved.Fields[0].IsSecret.Should().BeFalse();
+    }
+
+    [Fact]
+    public void The_account_editor_keeps_the_key_stored()
+    {
+        var editor = new MasterSafe.App.ViewModels.AccountEditorViewModel();
+        editor.LoadFrom(new OtpAccount { Issuer = "GitHub", Label = "me", Secret = "JBSWY3DPEHPK3PXP" });
+
+        editor.Secret.Should().BeEmpty();
+        editor.TryBuild(out var account).Should().BeTrue();
+        account!.Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXP");
+
+        // The RFC 4226 test key ("1234567890"), worked out rather than written, with spaces round it to be trimmed.
+        var other = Base32.Encode("1234567890"u8);
+        editor.Secret = " " + other + " ";
+        editor.StoredSecret.Should().BeNull();
+        editor.TryBuild(out account).Should().BeTrue();
+        account!.Secret.Reveal().Should().Be(other);
+    }
+}

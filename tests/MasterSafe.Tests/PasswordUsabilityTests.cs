@@ -124,7 +124,7 @@ public sealed class PasswordUsabilityTests
     {
         var vm = Vm(E("One", user: "alice"), E("Two", user: "bob"));
         var copied = new List<string>();
-        vm.CopyRequested += (_, text) => copied.Add(text);
+        vm.CopyRequested += (_, text) => copied.Add(text.Reveal());
 
         vm.CopyCurrentUserCommand.Execute(null);
         copied.Should().BeEmpty("with two entries and none chosen, nothing is guessed");
@@ -142,7 +142,7 @@ public sealed class PasswordUsabilityTests
     {
         var vm = Vm(E("Only", user: "solo"));
         string? copied = null;
-        vm.CopyRequested += (_, text) => copied = text;
+        vm.CopyRequested += (_, text) => copied = text.Reveal();
 
         vm.CopyCurrentUserCommand.Execute(null);
 

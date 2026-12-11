@@ -221,7 +221,8 @@ public sealed class RecycleBinAndStrengthTests
 
         vm.UseVersionCommand.Execute(vm.FormHistory[0]);
 
-        vm.Password.Should().Be("first");
+        vm.StoredPassword!.Reveal().Should().Be("first", "the old password stays a SecretText until the box is used");
+        vm.Password.Should().BeEmpty();
         vm.Status.Should().Contain("Choose Save");
         vm.ActiveSnapshot().Single().Password.Reveal().Should().Be("second", "nothing changes until Save");
     }
@@ -235,7 +236,7 @@ public sealed class RecycleBinAndStrengthTests
         vm.SaveCommand.Execute(null);
         vm.EditCommand.Execute(vm.ActiveSnapshot().Single());
         string? copied = null;
-        vm.CopyRequested += (_, text) => copied = text;
+        vm.CopyRequested += (_, text) => copied = text.Reveal();
 
         vm.CopyVersionPasswordCommand.Execute(vm.FormHistory[0]);
 
