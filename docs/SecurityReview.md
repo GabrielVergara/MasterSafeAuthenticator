@@ -73,7 +73,9 @@ These are known and need no report, though better ideas are welcome.
   password is a string because the HTTP client takes one.
 - Software running as the user while the vault is unlocked can read the screen and log keys. Process protection stops ordinary
   memory reads, not an administrator, and is lifted during a Windows Hello prompt.
-- The sign-in pause and the idle timer use the wall clock, and the pause counter is in `settings.json`.
+- The sign-in pause and the idle lock are timed by `Environment.TickCount64`, so changing the clock does not end them. The
+  count of wrong passwords is in `settings.json` and checked against a copy inside the vault, but putting back an exact
+  earlier copy of the settings file is not noticed.
 - The save counter copy can be changed by any program of the same user, so it notices a swapped file only.
 - On the first unlock of a vault from before 1.6 its security settings come from the settings file, once.
 - A vault copy made before a password change (`.bak`, a snapshot, an old backup) still opens with the old password and shows
@@ -125,7 +127,10 @@ Full detail is in [CHANGELOG.md](../CHANGELOG.md).
 | 1.8.0 | Self-review | Splitting the recovery key into parts | Shamir 2 of 3 over GF(2^8) with a fresh random line per byte, multiplication without tables or data-dependent branches; the parts split the passphrase-locked file, so 2 parts still need the passphrase; the rebuilt key is checked against its SHA-256 and a third part must agree |
 | 1.8.0 | Self-review | Sign-in pause, automatic lock and the counter of wrong passwords | The pause and the idle lock use `Environment.TickCount64` (idle takes the longer of tick count and clock, so a sleeping Linux computer still locks); a never-decreasing total in the settings is checked against the value stored per computer (hashed random install id) inside the authenticated vault, so turning it back is reported. Limit: putting back an exact earlier copy of the settings file is not noticed |
 | 1.8.0 | Self-review | Check of the installed program files | The list is parsed with limits (1 MiB, 64-hex hashes, no rooted or `..` paths, no backslashes); unexpected code files (`.dll`, `.exe`, `.so`, `.dylib`) are reported; the online comparison only builds the GitHub address from a parsed version and a `[a-z0-9-]` platform, only downloads from the project's release URLs with size limits, verifies the ML-DSA-65 signature of the manifest, the version, the list's SHA-256 in the manifest and byte equality with the local list. It never blocks the app. Limit: malware that can rewrite the program folder can also change the checking code; the signed comparison catches a changed list only while MasterSafe may go online |
-| Unreleased | Semgrep 1.186 (one-off scan, 288 files) | The Dependabot lock-file workflow put the branch name straight into shell commands | Passed through an environment variable; CodeQL now also checks the workflows |
-| Unreleased | Semgrep 1.186 | Dependabot proposed a version on the day it was published | 7-day cooldown (security updates are not delayed) |
-| Unreleased | Semgrep 1.186 | The announcement script sent requests with urllib, which also opens `file://` addresses | https only through `http.client` with the default certificate checks; error statuses stop the script |
-| Unreleased | Semgrep 1.186 | Five `Path.Combine` calls with a folder parameter (false positive: fixed names or `Path.GetFileName`) | Marked `nosemgrep` with the reason |
+| 1.8.3 | Semgrep 1.186 (one-off scan, 288 files) | The Dependabot lock-file workflow put the branch name straight into shell commands | Passed through an environment variable; CodeQL now also checks the workflows |
+| 1.8.3 | Semgrep 1.186 | Dependabot proposed a version on the day it was published | 7-day cooldown (security updates are not delayed) |
+| 1.8.3 | Semgrep 1.186 | The announcement script sent requests with urllib, which also opens `file://` addresses | https only through `http.client` with the default certificate checks; error statuses stop the script |
+| 1.8.3 | Semgrep 1.186 | Five `Path.Combine` calls with a folder parameter (false positive: fixed names or `Path.GetFileName`) | Marked `nosemgrep` with the reason |
+| 1.9.0 | Self-review | Decrypted passwords, old versions, fields and authenticator keys stayed in memory as .NET strings after lock | `SecretText`: AES-GCM under a random per-run key in pinned memory, decrypted only into wiped buffers; lock wipes the key, so leftovers cannot be read |
+| 1.9.0 | Self-review | Copying and the strength check made strings of the secret | Windows clipboard written from a wiped buffer (still kept out of history and cloud); clipboard clear by salted hash; strength check on spans |
+| 1.9.0 | Self-review | The master password and file passwords went to Argon2id as strings, and their UTF-8 bytes in a movable array | Passed as `SecretText`; UTF-8 in a pinned buffer wiped after key derivation. Limits: the text box while typing, and the WebDAV password for the HTTP client |

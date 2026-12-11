@@ -16,10 +16,10 @@
   Keep this file out of the repository.
 
 .EXAMPLE
-  .\installer\build-windows.ps1 -Version 1.8.3 -SigningKey C:\keys\masterSafe-release.key
+  .\installer\build-windows.ps1 -Version 1.9.0 -SigningKey C:\keys\masterSafe-release.key
 #>
 param(
-    [string]$Version = "1.8.3",
+    [string]$Version = "1.9.0",
     [string]$SigningKey = ""
 )
 
