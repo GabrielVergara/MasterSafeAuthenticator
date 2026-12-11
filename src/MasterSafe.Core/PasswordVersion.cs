@@ -24,7 +24,7 @@ public sealed class PasswordVersion
     public string UserName { get; init; } = string.Empty;
 
     /// <summary>Password at that time.</summary>
-    public string Password { get; init; } = string.Empty;
+    public SecretText Password { get; init; } = SecretText.Empty;
 
     /// <summary>Web address at that time.</summary>
     public string Url { get; init; } = string.Empty;

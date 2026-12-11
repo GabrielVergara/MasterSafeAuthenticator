@@ -268,7 +268,7 @@ public static class KdbxWriter
         WriteTimes(xml, entry.ModifiedUtc, entry.ExpiresUtc);
         WriteString(xml, "Title", entry.Title);
         WriteString(xml, "UserName", entry.UserName);
-        WriteString(xml, "Password", entry.Password);
+        WriteSecret(xml, "Password", entry.Password);
         WriteString(xml, "URL", entry.Url);
         WriteString(xml, "Notes", entry.Notes);
 
@@ -282,7 +282,7 @@ public static class KdbxWriter
                 name = $"{field.Name} ({n})";
             }
 
-            WriteString(xml, name, field.Value);
+            WriteSecret(xml, name, field.Value);
         }
 
         if (entry.Tags.Count > 0)
@@ -343,6 +343,44 @@ public static class KdbxWriter
         xml.WriteStartElement("String");
         xml.WriteElementString("Key", Clean(key));
         xml.WriteElementString("Value", Clean(value));
+        xml.WriteEndElement();
+    }
+
+    // Writes a secret from a wiped buffer instead of a string. The export is plain XML inside the encrypted file, so the
+    // text is in the XML being built; that buffer belongs to the export, which is encrypted and written straight away.
+    private static void WriteSecret(XmlWriter xml, string key, SecretText value)
+    {
+        xml.WriteStartElement("String");
+        xml.WriteElementString("Key", Clean(key));
+        xml.WriteStartElement("Value");
+        value.Use(span =>
+        {
+            var buffer = GC.AllocateUninitializedArray<char>(span.Length, pinned: true);
+            try
+            {
+                var n = 0;
+                foreach (var c in span)
+                {
+                    if (XmlConvert.IsXmlChar(c))
+                    {
+                        buffer[n++] = c;
+                    }
+                }
+
+                if (n > 0)
+                {
+                    // WriteChars cannot take an empty buffer.
+                    xml.WriteChars(buffer, 0, n);
+                }
+            }
+            finally
+            {
+                Array.Clear(buffer);
+            }
+
+            return 0;
+        });
+        xml.WriteEndElement();
         xml.WriteEndElement();
     }
 

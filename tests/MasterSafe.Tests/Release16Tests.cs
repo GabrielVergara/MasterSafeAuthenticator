@@ -50,7 +50,7 @@ public sealed class Release16Tests : IDisposable
         return new AppServices(
             _paths, new VaultCatalog(_paths, repository, _settings), _settings, new NoDialogs(),
             new RecoveryKeyService(encryption, new MasterPasswordService(), hybrid, FastKdf),
-            new RecipientBackupService(encryption, hybrid));
+            new RecipientBackupService(encryption, hybrid)) { ForgetSecrets = static () => { } };
     }
 
     public void Dispose()
@@ -102,7 +102,7 @@ public sealed class Release16Tests : IDisposable
         contents.Accounts.Should().ContainSingle().Which.Issuer.Should().Be("GitHub");
         contents.Passwords.Should().HaveCount(2);
         var entry = contents.Passwords.Single(p => p.Title == "GitHub");
-        entry.Password.Should().Be("correct horse battery");
+        entry.Password.Reveal().Should().Be("correct horse battery");
         entry.Notes.Should().Be("my note");
         entry.Folder.Should().Be("Work/Code");
         entry.History.Should().ContainSingle(v => v.Password == "old-password");
@@ -520,7 +520,7 @@ public sealed class Release16Tests : IDisposable
         await second.Sync.JoinCommand.ExecuteAsync(null);
 
         second.Sync.IsConfigured.Should().BeTrue();
-        second.Passwords.Snapshot().Should().ContainSingle().Which.Password.Should().Be("secret-one");
+        second.Passwords.Snapshot().Should().ContainSingle().Which.Password.Reveal().Should().Be("secret-one");
     }
 
     [Fact]
@@ -708,7 +708,7 @@ public sealed class Release16Tests : IDisposable
 
         var saved = page.Accounts.Single().Account;
         saved.Id.Should().Be(id);
-        saved.Secret.Should().Be("JBSWY3DPEHPK3PXP");
+        saved.Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXP");
         saved.Group.Should().Be("Work");
         saved.ModifiedUtc.Should().NotBeNull();
     }
@@ -769,7 +769,7 @@ public sealed class Release16Tests : IDisposable
 
         var saved = page.Snapshot().Single();
         saved.Kind.Should().Be(EntryKind.Card);
-        saved.Password.Should().BeEmpty();
+        saved.Password.IsEmpty.Should().BeTrue();
         saved.Fields.Should().Contain(f => f.Name == "Card number" && f.Value == "4111");
         saved.Fields.Should().NotContain(f => f.Value.Length == 0 && f.Name.Length == 0);
         saved.ExpiresUtc!.Value.Year.Should().Be(2027);
@@ -831,7 +831,7 @@ public sealed class Release16Tests : IDisposable
 
         var saved = page.Snapshot()[0];
         saved.IconPng.Should().Be("abc");
-        saved.History.Should().ContainSingle().Which.Fields[0].Value.Should().Be("1234");
+        saved.History.Should().ContainSingle().Which.Fields[0].Value.Reveal().Should().Be("1234");
     }
 
     [Fact]
@@ -999,7 +999,7 @@ public sealed class AppImportTests
 
         var entry = result.Passwords.Should().ContainSingle().Subject;
         entry.UserName.Should().Be("me");
-        entry.Password.Should().Be("pw");
+        entry.Password.Reveal().Should().Be("pw");
         entry.Folder.Should().Be("Private");
         entry.Fields.Should().ContainSingle(f => f.Name == "PIN" && f.IsSecret);
         entry.ModifiedUtc.ToUnixTimeSeconds().Should().Be(1700000000);
@@ -1105,7 +1105,7 @@ public sealed class AppImportTests
         var parsed = accounts.Single();
         parsed.Issuer.Should().Be("GitHub");
         parsed.Label.Should().Be("me");
-        Base32.Decode(parsed.Secret).Should().Equal(secret);
+        parsed.Secret.Use(s => Base32.Decode(s)).Should().Equal(secret);
     }
 
     [Theory]

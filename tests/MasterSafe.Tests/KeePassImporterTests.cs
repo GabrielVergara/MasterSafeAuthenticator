@@ -86,7 +86,7 @@ public sealed class KeePassImporterTests : IDisposable
         result.SkippedInvalid.Should().Be(1);
 
         var top = result.Passwords.Single(p => p.Title == "Top level");
-        top.Password.Should().Be("p&ss <1>");
+        top.Password.Reveal().Should().Be("p&ss <1>");
         top.Folder.Should().BeEmpty("the top group is the database itself");
         top.ModifiedUtc.Should().Be(new DateTimeOffset(2024, 5, 6, 7, 8, 9, TimeSpan.Zero));
 
@@ -107,10 +107,10 @@ public sealed class KeePassImporterTests : IDisposable
         result.Accounts.Should().HaveCount(2);
         var google = result.Accounts.Single(a => a.Issuer == "Google");
         google.Label.Should().Be("alice@example.com");
-        google.Secret.Should().Be("JBSWY3DPEHPK3PXP");
+        google.Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXP");
 
         var vpn = result.Accounts.Single(a => a.Issuer == "VPN");
-        vpn.Secret.Should().Be("GEZDGNBVGY3TQOJQ");
+        vpn.Secret.Reveal().Should().Be("GEZDGNBVGY3TQOJQ");
         vpn.Period.Should().Be(60);
         vpn.Digits.Should().Be(8);
         vpn.Algorithm.Should().Be(OtpAlgorithm.Sha256);
@@ -188,14 +188,14 @@ public sealed class KeePassImporterTests : IDisposable
         result.SkippedInvalid.Should().Be(1);
 
         var gmail = result.Passwords.Single(p => p.Title == "Gmail");
-        gmail.Password.Should().Be("has \"quotes\", and comma");
+        gmail.Password.Reveal().Should().Be("has \"quotes\", and comma");
         gmail.Notes.Should().Be("two\nlines");
         gmail.Folder.Should().Be("Email");
         result.Passwords.Single(p => p.Title == "Top").Folder.Should().BeEmpty();
 
         result.Accounts.Should().HaveCount(2);
-        result.Accounts.Single(a => a.Issuer == "Google").Secret.Should().Be("JBSWY3DPEHPK3PXP");
-        result.Accounts.Single(a => a.Issuer == "Bare").Secret.Should().Be("JBSWY3DPEHPK3PXP");
+        result.Accounts.Single(a => a.Issuer == "Google").Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXP");
+        result.Accounts.Single(a => a.Issuer == "Bare").Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXP");
     }
 
     [Fact]

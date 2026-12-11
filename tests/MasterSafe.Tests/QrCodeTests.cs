@@ -23,7 +23,7 @@ public class QrCodeTests
         var account = new QrCodeImporter().ImportFromStream(stream);
         account.Issuer.Should().Be("GitHub");
         account.Label.Should().Be("alice@example.com");
-        account.Secret.Should().Be("JBSWY3DPEHPK3PXP");
+        account.Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXP");
     }
 
     [Fact]

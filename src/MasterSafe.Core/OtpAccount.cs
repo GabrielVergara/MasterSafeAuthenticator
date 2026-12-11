@@ -20,7 +20,7 @@ public sealed class OtpAccount
     public string Label { get; init; } = string.Empty;
 
     /// <summary>Base32-encoded shared secret.</summary>
-    public required string Secret { get; init; }
+    public required SecretText Secret { get; init; }
 
     /// <summary>TOTP or HOTP.</summary>
     public OtpType Type { get; init; } = OtpType.Totp;
@@ -101,9 +101,16 @@ public sealed class OtpAccount
     /// </summary>
     public string GenerateCode(DateTimeOffset now)
     {
-        var secretBytes = Base32.Decode(Secret);
-        return Type == OtpType.Hotp
-            ? HotpGenerator.Generate(secretBytes, Counter, Digits, Algorithm)
-            : TotpGenerator.Generate(secretBytes, now, Period, Digits, Algorithm);
+        var secretBytes = Secret.Use(static s => Base32.Decode(s));
+        try
+        {
+            return Type == OtpType.Hotp
+                ? HotpGenerator.Generate(secretBytes, Counter, Digits, Algorithm)
+                : TotpGenerator.Generate(secretBytes, now, Period, Digits, Algorithm);
+        }
+        finally
+        {
+            System.Security.Cryptography.CryptographicOperations.ZeroMemory(secretBytes);
+        }
     }
 }

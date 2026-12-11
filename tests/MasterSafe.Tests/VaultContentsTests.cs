@@ -29,7 +29,7 @@ public class VaultContentsTests
         await vault.SaveContentsAsync("pw", contents);
         var loaded = await vault.OpenContentsAsync("pw");
         loaded.Accounts.Should().HaveCount(1);
-        loaded.Passwords.Should().ContainSingle().Which.Password.Should().Be("p@ss");
+        loaded.Passwords.Should().ContainSingle().Which.Password.Reveal().Should().Be("p@ss");
         (await repo.LoadAsync())!.Version.Should().Be(3);
     }
 

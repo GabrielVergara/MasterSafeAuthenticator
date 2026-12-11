@@ -60,16 +60,17 @@ public static class PasswordHealth
     {
         ArgumentNullException.ThrowIfNull(entries);
         var inUse = entries.Where(e => !e.IsDeleted).ToList();
-        var active = inUse.Where(e => !string.IsNullOrEmpty(e.Password)).ToList();
+        var active = inUse.Where(e => !e.Password.IsEmpty).ToList();
 
         var weak = active
-            .Select(e => (Entry: e, Strength: PasswordStrength.Evaluate(e.Password, e.Title, e.UserName)))
+            // PasswordStrength still works on strings; moving it to spans is part of step 3 (see the Roadmap).
+            .Select(e => (Entry: e, Strength: PasswordStrength.Evaluate(e.Password.Reveal(), e.Title, e.UserName)))
             .Where(x => x.Strength.Score <= 1)
             .Select(x => new HealthIssue(x.Entry, $"{x.Strength.Label}. {x.Strength.Hint}".Trim()))
             .ToList();
 
         var reused = active
-            .GroupBy(e => e.Password, StringComparer.Ordinal)
+            .GroupBy(e => e.Password)
             .Where(g => g.Count() > 1)
             .SelectMany(g => g.Select(e => new HealthIssue(e, $"The same password is used by {g.Count() - 1} other {(g.Count() == 2 ? "entry" : "entries")}.")))
             .ToList();

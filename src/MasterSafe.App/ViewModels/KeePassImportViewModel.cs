@@ -181,8 +181,8 @@ public sealed partial class KeePassImportViewModel : ViewModelBase
     {
         _result = result;
         FilePath = path;
-        var knownPasswords = (ExistingPasswords?.Invoke() ?? []).Select(PasswordKey).ToHashSet(StringComparer.Ordinal);
-        var knownAccounts = (ExistingAccounts?.Invoke() ?? []).Select(AccountKey).ToHashSet(StringComparer.Ordinal);
+        var knownPasswords = (ExistingPasswords?.Invoke() ?? []).Select(PasswordKey).ToHashSet();
+        var knownAccounts = (ExistingAccounts?.Invoke() ?? []).Select(AccountKey).ToHashSet();
 
         // Add() also drops duplicates inside the file itself.
         _newPasswords = _result.Passwords.Where(p => knownPasswords.Add(PasswordKey(p))).ToList();
@@ -264,15 +264,12 @@ public sealed partial class KeePassImportViewModel : ViewModelBase
         HasPreview = false;
     }
 
-    private static string PasswordKey(PasswordEntry e)
-        => string.Join('', e.Title.ToLowerInvariant(), e.UserName.ToLowerInvariant(), e.Url.ToLowerInvariant(), e.Password);
+    // Keys for finding duplicates. The secret is compared as a SecretText (by its keyed fingerprint), never as a string.
+    private static (string Text, SecretText Secret) PasswordKey(PasswordEntry e)
+        => (string.Join('', e.Title.ToLowerInvariant(), e.UserName.ToLowerInvariant(), e.Url.ToLowerInvariant()), e.Password);
 
-    private static string AccountKey(OtpAccount a)
-        => string.Join(
-            '',
-            a.Secret.Replace(" ", string.Empty, StringComparison.Ordinal).Replace("-", string.Empty, StringComparison.Ordinal).ToUpperInvariant(),
-            a.Issuer.ToLowerInvariant(),
-            a.Label.ToLowerInvariant());
+    private static (string Text, SecretText Secret) AccountKey(OtpAccount a)
+        => (string.Join('', a.Issuer.ToLowerInvariant(), a.Label.ToLowerInvariant()), Base32.Normalise(a.Secret));
 
     private void AddIfAny(string line, int count)
     {

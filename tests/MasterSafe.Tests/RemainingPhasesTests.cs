@@ -77,7 +77,7 @@ public class RemainingPhasesTests
         vm.Password = "changed";
         vm.SaveCommand.Execute(null);
         vm.Snapshot().Should().HaveCount(2);
-        vm.Snapshot().Single(e => e.Title == "GitHub").Password.Should().Be("changed");
+        vm.Snapshot().Single(e => e.Title == "GitHub").Password.Reveal().Should().Be("changed");
 
         vm.DeleteCommand.Execute(vm.Entries[0]);
         vm.ActiveSnapshot().Should().ContainSingle();

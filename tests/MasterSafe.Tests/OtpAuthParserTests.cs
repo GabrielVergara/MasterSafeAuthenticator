@@ -20,7 +20,7 @@ public class OtpAuthParserTests
         account.Type.Should().Be(OtpType.Totp);
         account.Issuer.Should().Be("GitHub");
         account.Label.Should().Be("alice@example.com");
-        account.Secret.Should().Be("JBSWY3DPEHPK3PXP");
+        account.Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXP");
         account.Algorithm.Should().Be(OtpAlgorithm.Sha256);
         account.Digits.Should().Be(8);
         account.Period.Should().Be(60);

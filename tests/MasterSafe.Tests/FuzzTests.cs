@@ -185,7 +185,7 @@ public sealed class FuzzTests
             {
                 File.WriteAllBytes(path, d);
                 var contents = Open().OpenContentsAsync("pw").GetAwaiter().GetResult();
-                contents.Accounts.Should().ContainSingle().Which.Secret.Should().Be("JBSWY3DPEHPK3PXP", "AES-GCM detects any change to the data");
+                contents.Accounts.Should().ContainSingle().Which.Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXP", "AES-GCM detects any change to the data");
             }, Iterations / 20);
         }
         finally

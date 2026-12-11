@@ -23,4 +23,11 @@ public sealed record AppServices(
     ISettingsStore SettingsStore,
     IFileDialogs Dialogs,
     RecoveryKeyService RecoveryKeys,
-    RecipientBackupService RecoveryBackups);
+    RecipientBackupService RecoveryBackups)
+{
+    /// <summary>
+    /// Called when the vault locks to make every secret left in memory unreadable (<see cref="MasterSafe.Core.SecretText.ForgetAll"/>).
+    /// The key is shared by the whole program, so tests that run side by side replace it with an action that does nothing.
+    /// </summary>
+    public Action ForgetSecrets { get; init; } = MasterSafe.Core.SecretText.ForgetAll;
+}

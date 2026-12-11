@@ -123,3 +123,67 @@ public sealed class SecretTextCollection
 {
     public const string Name = "SecretText";
 }
+
+/// <summary>Locking the vault makes the passwords read before the lock unreadable; the next unlock reads them again.</summary>
+[Collection(SecretTextCollection.Name)]
+public sealed class LockForgetsSecretsTests : IDisposable
+{
+    private const string Password = "a long test master password";
+
+    private static readonly MasterSafe.Crypto.Argon2Parameters FastKdf = new()
+    {
+        MemorySizeKib = 8192,
+        Iterations = 1,
+        DegreeOfParallelism = 1,
+        KeyLength = 32,
+    };
+
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "ms-forget-" + Guid.NewGuid().ToString("N"));
+
+    public LockForgetsSecretsTests() => Directory.CreateDirectory(_folder);
+
+    public void Dispose()
+    {
+        try
+        {
+            Directory.Delete(_folder, true);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    [Fact]
+    public async Task Lock_wipes_the_key_so_old_copies_cannot_be_read()
+    {
+        var paths = new MasterSafe.App.Services.AppPaths(Path.Combine(_folder, "data"));
+        Directory.CreateDirectory(paths.DataFolder);
+        var settings = new MasterSafe.App.Services.SettingsStore(paths.SettingsPath);
+        var repository = new MasterSafe.Crypto.SwitchableVaultRepository(paths.DefaultVaultPath);
+        var hybrid = MasterSafe.PostQuantum.PostQuantumProviderFactory.CreateHybrid();
+        var encryption = new MasterSafe.Crypto.AesGcmEncryptionService();
+        var services = new MasterSafe.App.Services.AppServices(
+            paths, new MasterSafe.App.Services.VaultCatalog(paths, repository, settings), settings, new NoDialogs(),
+            new MasterSafe.Backup.RecoveryKeyService(encryption, new MasterSafe.Crypto.MasterPasswordService(), hybrid, FastKdf),
+            new MasterSafe.Backup.RecipientBackupService(encryption, hybrid));
+        (services.ForgetSecrets == SecretText.ForgetAll).Should().BeTrue("the app wipes secrets on lock unless a test turns it off");
+        var vault = new MasterSafe.Crypto.VaultService(repository, encryption, new MasterSafe.Crypto.MasterPasswordService(), FastKdf);
+        await vault.CreateAsync(Password);
+
+        var shell = new MasterSafe.App.ViewModels.MainWindowViewModel(vault, services: services);
+        await shell.UnlockVaultAsync(Password);
+        shell.Passwords.Title = "Mail";
+        shell.Passwords.Password = "mail-password";
+        shell.Passwords.SaveCommand.Execute(null);
+        await shell.PersistAsync();
+        var before = shell.Passwords.Snapshot().Single().Password;
+
+        shell.LockNow();
+
+        before.IsExpired.Should().BeTrue();
+        before.Invoking(p => p.Reveal()).Should().Throw<InvalidOperationException>();
+
+        await shell.UnlockVaultAsync(Password);
+        shell.Passwords.Snapshot().Single().Password.Reveal().Should().Be("mail-password");
+    }
+}

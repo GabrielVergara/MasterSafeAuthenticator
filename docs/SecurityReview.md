@@ -64,8 +64,9 @@ same version only brings the first one forward. Test on a separate user account 
 
 These are known and need no report, though better ideas are welcome.
 
-- Decrypted secrets are .NET strings while the vault is unlocked, and cannot be wiped reliably. Being moved to the
-  encrypted-in-memory `SecretText` in 1.9 (see the Roadmap); the type is in place, the vault does not use it yet.
+- Passwords, their old versions, fields and authenticator keys are held as `SecretText` (encrypted in memory, unreadable
+  after lock) since 1.9. A string is still made while an entry is open in the editor, when a secret is copied, by the
+  strength check and for an `otpauth` link; those strings cannot be wiped. Step 3 in the Roadmap narrows them.
 - Software running as the user while the vault is unlocked can read the screen and log keys. Process protection stops ordinary
   memory reads, not an administrator, and is lifted during a Windows Hello prompt.
 - The sign-in pause and the idle timer use the wall clock, and the pause counter is in `settings.json`.

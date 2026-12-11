@@ -241,7 +241,7 @@ public class ViewModelTests
 
             restored.Should().NotBeNull();
             restored!.Should().ContainSingle();
-            restored![0].Secret.Should().Be("JBSWY3DPEHPK3PXP");
+            restored![0].Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXP");
         }
         finally
         {

@@ -185,6 +185,48 @@ public sealed class SecretText : IEquatable<SecretText>
         return CryptographicOperations.FixedTimeEquals(_fingerprint, other._fingerprint);
     }
 
+    /// <summary>
+    /// Orders secrets by their text, ordinally, the same on every computer (fingerprints differ between runs). Decrypts
+    /// both into wiped buffers. Used where a stable order must not depend on the run, such as merging sync copies.
+    /// </summary>
+    public static IComparer<SecretText> OrdinalComparer { get; } = Comparer<SecretText>.Create(CompareOrdinal);
+
+    /// <summary>Compares two secrets by their text, ordinally (see <see cref="OrdinalComparer"/>).</summary>
+    public static int CompareOrdinal(SecretText? left, SecretText? right)
+    {
+        if (ReferenceEquals(left, right))
+        {
+            return 0;
+        }
+
+        if (left is null || right is null)
+        {
+            return left is null ? -1 : 1;
+        }
+
+        var a = GC.AllocateUninitializedArray<byte>(left.Length * sizeof(char), pinned: true);
+        var b = GC.AllocateUninitializedArray<byte>(right.Length * sizeof(char), pinned: true);
+        try
+        {
+            if (!left.IsEmpty)
+            {
+                left.Decrypt(a);
+            }
+
+            if (!right.IsEmpty)
+            {
+                right.Decrypt(b);
+            }
+
+            return MemoryMarshal.Cast<byte, char>(a.AsSpan()).SequenceCompareTo(MemoryMarshal.Cast<byte, char>(b.AsSpan()));
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(a);
+            CryptographicOperations.ZeroMemory(b);
+        }
+    }
+
     /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is SecretText other && Equals(other);
 

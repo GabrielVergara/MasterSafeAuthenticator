@@ -203,7 +203,7 @@ public sealed partial class HealthViewModel : ViewModelBase
         try
         {
             var entries = _entries().Where(e => !e.IsDeleted && e.Password.Length > 0).ToList();
-            var groups = entries.GroupBy(e => e.Password, StringComparer.Ordinal).Take(MaxBreachLookups).ToList();
+            var groups = entries.GroupBy(e => e.Password).Take(MaxBreachLookups).ToList();
             _breachCounts.Clear();
 
             var done = 0;
@@ -226,7 +226,7 @@ public sealed partial class HealthViewModel : ViewModelBase
             Status = _breachCounts.Count == 0
                 ? $"None of the {groups.Count} passwords checked were found in known breaches."
                 : $"{_breachCounts.Count} {(_breachCounts.Count == 1 ? "entry uses a password" : "entries use passwords")} found in known breaches. Change them.";
-            if (entries.GroupBy(e => e.Password, StringComparer.Ordinal).Count() > MaxBreachLookups)
+            if (entries.GroupBy(e => e.Password).Count() > MaxBreachLookups)
             {
                 Status += $" Only the first {MaxBreachLookups} different passwords were checked.";
             }

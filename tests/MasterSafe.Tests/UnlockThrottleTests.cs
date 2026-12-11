@@ -277,7 +277,7 @@ public sealed class UnlockThrottleTests : IDisposable
         var services = new AppServices(
             paths, new VaultCatalog(paths, repository, settings), settings, new NoDialogs(),
             new RecoveryKeyService(new AesGcmEncryptionService(), new MasterPasswordService(), hybrid, FastKdf),
-            new RecipientBackupService(new AesGcmEncryptionService(), hybrid));
+            new RecipientBackupService(new AesGcmEncryptionService(), hybrid)) { ForgetSecrets = static () => { } };
         var vault = new VaultService(repository, new AesGcmEncryptionService(), new MasterPasswordService(), FastKdf);
         await vault.CreateAsync(Password);
 

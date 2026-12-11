@@ -371,7 +371,7 @@ public sealed partial class PasswordsViewModel : ViewModelBase
         SetCurrent(entry);
         Title = entry.Title;
         UserName = entry.UserName;
-        Password = entry.Password;
+        Password = entry.Password.Reveal(); // the edit box needs a string; step 3 narrows this
         Url = entry.Url;
         Notes = entry.Notes;
         Tags = string.Join(", ", entry.Tags);
@@ -424,7 +424,7 @@ public sealed partial class PasswordsViewModel : ViewModelBase
             return;
         }
 
-        CopyRequested?.Invoke(this, entry.Password);
+        CopyRequested?.Invoke(this, entry.Password.Reveal());
         Status = $"Copied password for {entry.Title}. The clipboard clears in {ClipboardPolicy.ClearAfterText}.";
     }
 
