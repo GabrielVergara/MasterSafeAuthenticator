@@ -13,3 +13,5 @@ f483635962eef8b4157f705c8eaf7f4d5619e254:src/MasterSafe.App/Views/MainWindow.axa
 2f1e12b0727b07db2cf3419accb19235f4d61612:tests/MasterSafe.Tests/RecycleBinAndStrengthTests.cs:generic-api-key:366
 b047b12db583c217cb36d4a55bf877bc30dad56f:tests/MasterSafe.Tests/RecipientBackupTests.cs:generic-api-key:22
 f7066a1033dd45b0a2f8d3e76d7fe057e78126c3:tests/SafeAuthenticator.Tests/CryptoTests.cs:generic-api-key:82
+# A made-up authenticator key in a test (1.9 secrets step 3), replaced by a computed one in the next commit.
+0de8cd2736742d6e74912c004a62138f538b0142:tests/MasterSafe.Tests/SecretTextTests.cs:generic-api-key:313

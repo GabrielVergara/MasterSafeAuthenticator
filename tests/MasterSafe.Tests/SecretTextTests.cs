@@ -310,9 +310,11 @@ public sealed class EditorsKeepSecretsStoredTests
         editor.TryBuild(out var account).Should().BeTrue();
         account!.Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXP");
 
-        editor.Secret = " JBSWY3DPEHPK3PXQ ";
+        // The RFC 4226 test key ("1234567890"), worked out rather than written, with spaces round it to be trimmed.
+        var other = Base32.Encode("1234567890"u8);
+        editor.Secret = " " + other + " ";
         editor.StoredSecret.Should().BeNull();
         editor.TryBuild(out account).Should().BeTrue();
-        account!.Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXQ");
+        account!.Secret.Reveal().Should().Be(other);
     }
 }

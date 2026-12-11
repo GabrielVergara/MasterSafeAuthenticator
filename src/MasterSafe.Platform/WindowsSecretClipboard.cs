@@ -13,7 +13,6 @@ namespace MasterSafe.Platform;
 /// Puts a secret on the Windows clipboard straight from a wiped buffer, so no .NET string of it is made. It adds the same
 /// markers the app's other clipboard code uses, which keep the secret out of the clipboard history and the cloud clipboard.
 /// </summary>
-[SupportedOSPlatform("windows")]
 public static partial class WindowsSecretClipboard
 {
     /// <summary>Do not put this in the clipboard history. The value is a DWORD, 0 means no.</summary>
@@ -29,6 +28,7 @@ public static partial class WindowsSecretClipboard
     private const uint Moveable = 0x0002;
 
     /// <summary>Writes <paramref name="secret"/>. Returns false when the clipboard is in use by another program.</summary>
+    [SupportedOSPlatform("windows")]
     public static bool TryWrite(SecretText secret)
     {
         ArgumentNullException.ThrowIfNull(secret);
@@ -93,6 +93,7 @@ public static partial class WindowsSecretClipboard
         }
     }
 
+    [SupportedOSPlatform("windows")]
     private static void SetMarker(string name, uint value)
     {
         var format = RegisterClipboardFormatW(name);
