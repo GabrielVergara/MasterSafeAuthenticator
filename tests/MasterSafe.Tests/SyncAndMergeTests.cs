@@ -129,7 +129,7 @@ public sealed class SyncAndMergeTests : IDisposable
         var (merged, summary) = VaultMerger.Merge(new VaultContents { Passwords = [older] }, new VaultContents { Passwords = [newer] });
 
         var entry = merged.Passwords.Single();
-        entry.Password.Should().Be("newer-password");
+        entry.Password.Reveal().Should().Be("newer-password");
         entry.History.Should().ContainSingle(v => v.Password == "older-password");
         summary.Conflicts.Should().Be(1);
     }
@@ -250,7 +250,7 @@ public sealed class SyncAndMergeTests : IDisposable
         var opened = SyncPackage.Open(bytes, _key, "vault-20261102-100000.sauth", encryption);
 
         Encoding.UTF8.GetString(bytes).Should().NotContain("Visible title").And.NotContain("very-secret-password");
-        opened.Passwords.Single().Password.Should().Be("very-secret-password");
+        opened.Passwords.Single().Password.Reveal().Should().Be("very-secret-password");
         opened.Sync.Should().BeNull();
         opened.Security.Should().BeNull();
         opened.RecoveryKeyFingerprint.Should().BeNull();

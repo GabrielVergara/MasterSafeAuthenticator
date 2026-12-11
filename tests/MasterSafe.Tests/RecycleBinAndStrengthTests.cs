@@ -176,8 +176,8 @@ public sealed class RecycleBinAndStrengthTests
         vm.SaveCommand.Execute(null);
 
         var saved = vm.ActiveSnapshot().Single();
-        saved.Password.Should().Be("new-password-123");
-        saved.History.Should().ContainSingle().Which.Password.Should().Be("old-password");
+        saved.Password.Reveal().Should().Be("new-password-123");
+        saved.History.Should().ContainSingle().Which.Password.Reveal().Should().Be("old-password");
     }
 
     [Fact]
@@ -205,8 +205,8 @@ public sealed class RecycleBinAndStrengthTests
         var history = vm.ActiveSnapshot().Single().History;
 
         history.Should().HaveCount(PasswordVersion.MaxKept);
-        history[0].Password.Should().Be("p13");
-        history[^1].Password.Should().Be("p4");
+        history[0].Password.Reveal().Should().Be("p13");
+        history[^1].Password.Reveal().Should().Be("p4");
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public sealed class RecycleBinAndStrengthTests
 
         vm.Password.Should().Be("first");
         vm.Status.Should().Contain("Choose Save");
-        vm.ActiveSnapshot().Single().Password.Should().Be("second", "nothing changes until Save");
+        vm.ActiveSnapshot().Single().Password.Reveal().Should().Be("second", "nothing changes until Save");
     }
 
     [Fact]

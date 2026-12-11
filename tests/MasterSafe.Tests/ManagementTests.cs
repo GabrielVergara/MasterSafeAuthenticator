@@ -62,7 +62,7 @@ public sealed class ManagementTests : IDisposable
             _settings,
             _dialogs,
             new RecoveryKeyService(encryption, passwords, hybrid, FastKdf),
-            new RecipientBackupService(encryption, hybrid));
+            new RecipientBackupService(encryption, hybrid)) { ForgetSecrets = static () => { } };
     }
 
     public void Dispose()
@@ -344,7 +344,7 @@ public sealed class ManagementTests : IDisposable
 
         shell.IsUnlocked.Should().BeTrue();
         shell.Dashboard.Accounts.Should().ContainSingle().Which.Issuer.Should().Be("GitHub");
-        shell.Passwords.Entries.Should().ContainSingle().Which.Password.Should().Be("p@ssw0rd!");
+        shell.Passwords.Entries.Should().ContainSingle().Which.Password.Reveal().Should().Be("p@ssw0rd!");
         (await _vault.OpenContentsAsync(NewPassword)).Passwords.Should().HaveCount(1);
 
         // The old vault was moved aside, not destroyed.

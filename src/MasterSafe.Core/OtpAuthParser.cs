@@ -128,7 +128,8 @@ public static class OtpAuthParser
 
         var query = new List<string>
         {
-            $"secret={Uri.EscapeDataString(account.Secret)}",
+            // The otpauth link is a string by nature (it becomes a QR code or is copied); it is made only on request.
+            $"secret={Uri.EscapeDataString(account.Secret.Reveal())}",
         };
 
         if (!string.IsNullOrEmpty(account.Issuer))

@@ -53,10 +53,10 @@ public sealed class KdbxReaderTests
         var result = KeePassImporter.ParseXml(xml);
 
         var gmail = result.Passwords.Single(p => p.Title == "Gmail");
-        gmail.Password.Should().Be("pa55-Wörd!", "protected values are decrypted in order");
+        gmail.Password.Reveal().Should().Be("pa55-Wörd!", "protected values are decrypted in order");
         gmail.UserName.Should().Be("alice@example.org");
         gmail.Folder.Should().Be("Mail");
-        result.Passwords.Single(p => p.Title == "Bank").Password.Should().Be("second-secret");
+        result.Passwords.Single(p => p.Title == "Bank").Password.Reveal().Should().Be("second-secret");
 
         if (file.StartsWith("kdbx4", StringComparison.Ordinal))
         {

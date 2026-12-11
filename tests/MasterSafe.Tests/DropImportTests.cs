@@ -91,7 +91,7 @@ public sealed class DropImportTests : IDisposable
         shell.Dashboard.StatusMessage.Should().Contain("Imported GitHub");
 
         await shell.PersistAsync();
-        (await _vault.OpenContentsAsync(Password)).Accounts.Should().ContainSingle().Which.Secret.Should().Be("JBSWY3DPEHPK3PXP");
+        (await _vault.OpenContentsAsync(Password)).Accounts.Should().ContainSingle().Which.Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXP");
     }
 
     [Fact]

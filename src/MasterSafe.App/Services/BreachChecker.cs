@@ -35,14 +35,41 @@ public sealed class BreachChecker(HttpClient http)
 
     /// <summary>How many times the password was seen in breaches; 0 when it was not found.</summary>
     /// <exception cref="HttpRequestException">The service could not be reached or answered with an error.</exception>
-    public async Task<int> CountAsync(string password, CancellationToken cancellationToken = default)
+    public Task<int> CountAsync(string password, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrEmpty(password);
+        return CountAsync(MasterSafe.Core.SecretText.From(password), cancellationToken);
+    }
 
-        // SHA-1 is what the service is built on; it is used here only to look a password up, never to protect anything.
+    /// <summary>
+    /// How many times the password was seen in breaches; 0 when it was not found. The SHA-1 is taken from a wiped buffer,
+    /// so no string of the password is made.
+    /// </summary>
+    /// <exception cref="HttpRequestException">The service could not be reached or answered with an error.</exception>
+    public async Task<int> CountAsync(MasterSafe.Core.SecretText password, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(password);
+        if (password.IsEmpty)
+        {
+            throw new ArgumentException("The password is empty.", nameof(password));
+        }
+
+        var hash = password.Use(static text =>
+        {
+            var utf8 = GC.AllocateUninitializedArray<byte>(Encoding.UTF8.GetMaxByteCount(text.Length), pinned: true);
+            try
+            {
+                var n = Encoding.UTF8.GetBytes(text, utf8);
+                // SHA-1 is what the service is built on; it is used here only to look a password up, never to protect anything.
 #pragma warning disable CA5350
-        var hash = Convert.ToHexString(SHA1.HashData(Encoding.UTF8.GetBytes(password)));
+                return Convert.ToHexString(SHA1.HashData(utf8.AsSpan(0, n)));
 #pragma warning restore CA5350
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(utf8);
+            }
+        });
         var prefix = hash[..5];
         var suffix = hash[5..];
 

@@ -207,8 +207,8 @@ public class RecoveryKeyTests
             var privateKey = keys.OpenPrivateKey(created.FileBytes, Passphrase);
             var restored = await backups.ImportContentsAsync(file, privateKey, provider);
 
-            restored.Accounts.Should().ContainSingle().Which.Secret.Should().Be("JBSWY3DPEHPK3PXP");
-            restored.Passwords.Should().ContainSingle().Which.Password.Should().Be("p@ssw0rd!");
+            restored.Accounts.Should().ContainSingle().Which.Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXP");
+            restored.Passwords.Should().ContainSingle().Which.Password.Reveal().Should().Be("p@ssw0rd!");
         }
         finally
         {

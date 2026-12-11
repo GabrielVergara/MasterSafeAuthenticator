@@ -30,8 +30,8 @@ public sealed record CustomField
     /// <summary>Name of the field, for example "Card number".</summary>
     public string Name { get; init; } = string.Empty;
 
-    /// <summary>Its value.</summary>
-    public string Value { get; init; } = string.Empty;
+    /// <summary>Its value, kept encrypted in memory (see <see cref="SecretText"/>) whether or not it is hidden on screen.</summary>
+    public SecretText Value { get; init; } = SecretText.Empty;
 
     /// <summary>True when the value is hidden on screen.</summary>
     public bool IsSecret { get; init; }
@@ -52,8 +52,8 @@ public sealed class PasswordEntry
     /// <summary>User name or email.</summary>
     public string UserName { get; init; } = string.Empty;
 
-    /// <summary>The secret password. Empty for notes, cards and identities.</summary>
-    public required string Password { get; init; }
+    /// <summary>The secret password, kept encrypted in memory. Empty for notes, cards and identities.</summary>
+    public required SecretText Password { get; init; }
 
     /// <summary>Optional site URL.</summary>
     public string Url { get; init; } = string.Empty;
@@ -196,7 +196,7 @@ public sealed class PasswordEntry
             return false;
         }
 
-        if (Kind == EntryKind.Login && string.IsNullOrEmpty(Password))
+        if (Kind == EntryKind.Login && Password.IsEmpty)
         {
             error = "Password is required.";
             return false;

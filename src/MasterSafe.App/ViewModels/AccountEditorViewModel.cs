@@ -65,7 +65,7 @@ public sealed partial class AccountEditorViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(account);
         Issuer = account.Issuer;
         Label = account.Label;
-        Secret = account.Secret;
+        Secret = account.Secret.Reveal(); // the edit box needs a string; step 3 narrows this
         Algorithm = account.Algorithm;
         Digits = account.Digits;
         Period = account.Period;

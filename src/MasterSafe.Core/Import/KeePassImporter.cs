@@ -548,7 +548,7 @@ public static class KeePassImporter
         {
             Issuer = account.Issuer,
             Label = account.Label,
-            Secret = account.Secret.Replace(" ", string.Empty, StringComparison.Ordinal).Replace("-", string.Empty, StringComparison.Ordinal).ToUpperInvariant(),
+            Secret = Base32.Normalise(account.Secret),
             Type = account.Type,
             Algorithm = account.Algorithm,
             Digits = account.Digits,

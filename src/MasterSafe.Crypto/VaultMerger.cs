@@ -187,7 +187,7 @@ public static class VaultMerger
         var kept = history
             .DistinctBy(v => (v.ModifiedUtc, v.Title, v.UserName, v.Password, v.Url, v.Notes))
             .OrderByDescending(v => v.ModifiedUtc)
-            .ThenBy(v => v.Password, StringComparer.Ordinal)
+            .ThenBy(v => v.Password, SecretText.OrdinalComparer)
             .Take(PasswordVersion.MaxKept)
             .ToList();
 

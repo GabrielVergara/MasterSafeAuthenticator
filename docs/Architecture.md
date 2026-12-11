@@ -120,7 +120,8 @@ sequenceDiagram
 - Anything read from a file or the network is validated and size-limited before use.
 - Secrets in memory: `SecretText` (Core) keeps a secret encrypted under a random key for this run of the program and
   decrypts it only inside `Use`, into a pinned buffer that is wiped afterwards. `SecretText.ForgetAll()` wipes the key on
-  lock, so secrets left in memory after a lock cannot be read. It serialises as an ordinary JSON string, so the vault format
+  lock (through `AppServices.ForgetSecrets`), so secrets left in memory after a lock cannot be read. Passwords, earlier
+  versions, entry fields and authenticator keys are `SecretText`. It serialises as an ordinary JSON string, so the vault format
   does not change. `Reveal()` makes a string and is kept for text boxes being edited and the clipboard.
 
 ## Packaging

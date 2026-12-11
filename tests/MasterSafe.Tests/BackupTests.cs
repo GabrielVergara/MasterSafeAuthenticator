@@ -46,7 +46,7 @@ public class BackupTests
 
             var restored = await service.ImportAsync(list[0], "pw", provider);
             restored.Should().ContainSingle();
-            restored[0].Secret.Should().Be("JBSWY3DPEHPK3PXP");
+            restored[0].Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXP");
         }
         finally
         {

@@ -91,7 +91,7 @@ public class CryptoTests
         var loaded = await vault.OpenAsync("master-pw");
 
         loaded.Should().HaveCount(2);
-        loaded[0].Secret.Should().Be("JBSWY3DPEHPK3PXP");
+        loaded[0].Secret.Reveal().Should().Be("JBSWY3DPEHPK3PXP");
     }
 
     [Fact]

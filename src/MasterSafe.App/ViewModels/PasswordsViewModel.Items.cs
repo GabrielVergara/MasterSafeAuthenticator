@@ -179,7 +179,7 @@ public sealed partial class PasswordsViewModel
         FormFields.Clear();
         foreach (var field in entry.Fields)
         {
-            FormFields.Add(new FieldRow { Name = field.Name, Value = field.Value, IsSecret = field.IsSecret });
+            FormFields.Add(new FieldRow { Name = field.Name, Value = field.Value.Reveal(), IsSecret = field.IsSecret });
         }
 
         FormExpires = entry.ExpiresUtc?.LocalDateTime.Date;

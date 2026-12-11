@@ -230,6 +230,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         _lastActivity = _clock();
         _lastActivityTicks = _elapsed.Now();
         Dashboard = new DashboardViewModel();
+        _forgetSecrets = services?.ForgetSecrets ?? (static () => { });
         Settings = new SettingsViewModel(services?.SettingsStore);
         _throttle = new UnlockThrottle(_clock, services?.SettingsStore, _elapsed);
         _computerKey = ComputerKey(services?.SettingsStore);
@@ -470,12 +471,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     }
 
     private static bool SameAccount(OtpAccount a, OtpAccount b)
-        => string.Equals(Normalise(a.Secret), Normalise(b.Secret), StringComparison.Ordinal)
+        => Base32.Normalise(a.Secret) == Base32.Normalise(b.Secret)
            && string.Equals(a.Issuer, b.Issuer, StringComparison.OrdinalIgnoreCase)
            && string.Equals(a.Label, b.Label, StringComparison.OrdinalIgnoreCase);
-
-    private static string Normalise(string secret)
-        => secret.Replace(" ", string.Empty, StringComparison.Ordinal).Replace("-", string.Empty, StringComparison.Ordinal).ToUpperInvariant();
 
     /// <summary>Records user activity so the auto-lock countdown restarts.</summary>
     public void NotifyActivity()
@@ -1141,6 +1139,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private void ShowAbout() => AboutRequested?.Invoke(this, EventArgs.Empty);
 
+    private readonly Action _forgetSecrets;
+
     /// <summary>Locks the vault: wipes the session key and removes decrypted data from memory-backed view models.</summary>
     [RelayCommand]
     private void Lock()
@@ -1183,6 +1183,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         Login.MasterPassword = string.Empty;
         Login.ConfirmPassword = string.Empty;
         Login.Error = null;
+
+        // Last: everything above has let go of the decrypted entries, and this makes any copy still in memory unreadable.
+        _forgetSecrets();
 
         if (_vault is not null)
         {

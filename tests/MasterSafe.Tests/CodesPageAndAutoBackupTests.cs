@@ -51,7 +51,7 @@ public sealed class CodesPageAndAutoBackupTests : IDisposable
         _services = new AppServices(
             _paths, catalog, _settings, _dialogs,
             new RecoveryKeyService(encryption, passwords, hybrid, FastKdf),
-            new RecipientBackupService(encryption, hybrid));
+            new RecipientBackupService(encryption, hybrid)) { ForgetSecrets = static () => { } };
     }
 
     public void Dispose()
