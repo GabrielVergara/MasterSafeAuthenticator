@@ -5,6 +5,7 @@
 
 using System.Security.Cryptography;
 using Konscious.Security.Cryptography;
+using MasterSafe.Core;
 
 namespace MasterSafe.Crypto;
 
@@ -14,9 +15,13 @@ namespace MasterSafe.Crypto;
 public sealed class MasterPasswordService : IMasterPasswordService
 {
     /// <inheritdoc />
-    public byte[] DeriveKey(string masterPassword, byte[] salt, Argon2Parameters? parameters = null)
+    public byte[] DeriveKey(SecretText masterPassword, byte[] salt, Argon2Parameters? parameters = null)
     {
-        ArgumentException.ThrowIfNullOrEmpty(masterPassword);
+        ArgumentNullException.ThrowIfNull(masterPassword);
+        if (masterPassword.IsEmpty)
+        {
+            throw new ArgumentException("The password is empty.", nameof(masterPassword));
+        }
         ArgumentNullException.ThrowIfNull(salt);
 
         var p = parameters ?? Argon2Parameters.Default;
@@ -27,7 +32,7 @@ public sealed class MasterPasswordService : IMasterPasswordService
             throw new InvalidDataException("The key-derivation salt is too short.");
         }
 
-        var passwordBytes = System.Text.Encoding.UTF8.GetBytes(masterPassword);
+        var passwordBytes = masterPassword.ToUtf8();
         try
         {
             using var argon2 = new Argon2id(passwordBytes)

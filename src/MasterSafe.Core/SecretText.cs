@@ -146,6 +146,17 @@ public sealed class SecretText : IEquatable<SecretText>
     /// </summary>
     public string Reveal() => Use(static span => new string(span));
 
+    /// <summary>
+    /// The text as UTF-8 in a pinned array that the garbage collector never moves or copies. The caller must wipe it
+    /// with <see cref="CryptographicOperations.ZeroMemory(Span{byte})"/> after use.
+    /// </summary>
+    public byte[] ToUtf8() => Use(static span =>
+    {
+        var bytes = GC.AllocateUninitializedArray<byte>(System.Text.Encoding.UTF8.GetByteCount(span), pinned: true);
+        System.Text.Encoding.UTF8.GetBytes(span, bytes);
+        return bytes;
+    });
+
     /// <summary>True when both hold the same text. Compares keyed fingerprints in constant time without decrypting.</summary>
     public bool Equals(SecretText? other)
     {

@@ -17,6 +17,9 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   history. The clipboard is cleared by a salted hash of the copy, so the text is not kept meanwhile and the clear still
   works after a lock. On Linux the clipboard only takes a string, so one is made for the copy.
 - The password strength check (editor and Password health) works on the characters directly, without making a string.
+- The master password, the recovery key passphrase and the passwords of backups and KeePass files go to the key
+  derivation as `SecretText`, and their UTF-8 bytes sit in a pinned buffer that is wiped straight after. The only string
+  left is the one in the box while you type, and it is cleared after unlocking and on lock.
 
 ## 1.8.3 (2026-12-09)
 

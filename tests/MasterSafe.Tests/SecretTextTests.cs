@@ -318,3 +318,75 @@ public sealed class EditorsKeepSecretsStoredTests
         account!.Secret.Reveal().Should().Be(other);
     }
 }
+
+/// <summary>Step 4: the master password and the other passwords that open files reach the key derivation as SecretText.</summary>
+public class MasterPasswordAsSecretTests
+{
+    private static readonly MasterSafe.Crypto.Argon2Parameters FastKdf = new()
+    {
+        MemorySizeKib = 8 * 1024,
+        Iterations = 1,
+        DegreeOfParallelism = 1,
+    };
+
+    [Fact]
+    public void ToUtf8_gives_the_utf8_bytes()
+    {
+        var bytes = SecretText.From("contraseña €").ToUtf8();
+        bytes.Should().Equal(Encoding.UTF8.GetBytes("contraseña €"));
+        System.Security.Cryptography.CryptographicOperations.ZeroMemory(bytes);
+        SecretText.Empty.ToUtf8().Should().BeEmpty();
+    }
+
+    [Fact]
+    public void The_key_is_the_same_as_before_for_a_non_ascii_password()
+    {
+        var service = new MasterSafe.Crypto.MasterPasswordService();
+        var salt = new byte[16];
+        var fromSecret = service.DeriveKey(SecretText.From("pässwörd ñ 日本"), salt, FastKdf);
+
+        // What 1.8 derived: Argon2id over the UTF-8 bytes of the string.
+        using var argon2 = new Konscious.Security.Cryptography.Argon2id(Encoding.UTF8.GetBytes("pässwörd ñ 日本"))
+        {
+            Salt = salt,
+            MemorySize = FastKdf.MemorySizeKib,
+            Iterations = FastKdf.Iterations,
+            DegreeOfParallelism = FastKdf.DegreeOfParallelism,
+        };
+        fromSecret.Should().Equal(argon2.GetBytes(FastKdf.KeyLength));
+    }
+
+    [Fact]
+    public void An_empty_password_is_refused()
+    {
+        var service = new MasterSafe.Crypto.MasterPasswordService();
+        var act = () => service.DeriveKey(SecretText.Empty, new byte[16], FastKdf);
+        act.Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
+    public void A_KeePass_export_opens_with_the_same_password()
+    {
+        var contents = new MasterSafe.Crypto.VaultContents
+        {
+            Passwords = [new PasswordEntry { Title = "Mail", Password = "hunter2" }],
+        };
+        var file = MasterSafe.Backup.KdbxWriter.Write(contents, SecretText.From("exportación-ñ"), FastKdf);
+
+        MasterSafe.Backup.KdbxReader.ReadXml(file, SecretText.From("exportación-ñ"), null).Should().Contain("Mail");
+    }
+
+    [Fact]
+    public void The_login_hands_over_a_secret_text()
+    {
+        var login = new MasterSafe.App.ViewModels.LoginViewModel { MasterPassword = "correct horse battery" };
+        SecretText? handed = null;
+        login.UnlockRequested += (_, p) => handed = p;
+
+        login.UnlockCommand.Execute(null);
+
+        handed.Should().NotBeNull();
+        handed!.ToString().Should().NotContain("correct");
+        handed.Reveal().Should().Be("correct horse battery");
+    }
+}

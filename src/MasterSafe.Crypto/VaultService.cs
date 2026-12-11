@@ -50,11 +50,11 @@ public sealed class VaultService : IVaultService
     }
 
     /// <inheritdoc />
-    public Task CreateAsync(string masterPassword, CancellationToken cancellationToken = default)
+    public Task CreateAsync(SecretText masterPassword, CancellationToken cancellationToken = default)
         => SaveContentsAsync(masterPassword, new VaultContents(), cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<OtpAccount>> OpenAsync(string masterPassword, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<OtpAccount>> OpenAsync(SecretText masterPassword, CancellationToken cancellationToken = default)
     {
         var contents = await OpenContentsAsync(masterPassword, cancellationToken).ConfigureAwait(false);
         return contents.Accounts;
@@ -65,7 +65,7 @@ public sealed class VaultService : IVaultService
         => _repository.ExistsAsync(cancellationToken);
 
     /// <inheritdoc />
-    public async Task<VaultContents> OpenContentsAsync(string masterPassword, CancellationToken cancellationToken = default)
+    public async Task<VaultContents> OpenContentsAsync(SecretText masterPassword, CancellationToken cancellationToken = default)
     {
         var vault = await LoadRequiredAsync(cancellationToken).ConfigureAwait(false);
         if (vault.Version < CurrentVersion)
@@ -93,7 +93,7 @@ public sealed class VaultService : IVaultService
     }
 
     /// <inheritdoc />
-    public async Task<byte[]> DeriveKeyAsync(string masterPassword, CancellationToken cancellationToken = default)
+    public async Task<byte[]> DeriveKeyAsync(SecretText masterPassword, CancellationToken cancellationToken = default)
     {
         var vault = await LoadRequiredAsync(cancellationToken).ConfigureAwait(false);
         if (vault.Version >= CurrentVersion)
@@ -144,7 +144,7 @@ public sealed class VaultService : IVaultService
     }
 
     /// <inheritdoc />
-    public async Task SaveAsync(string masterPassword, IEnumerable<OtpAccount> accounts, CancellationToken cancellationToken = default)
+    public async Task SaveAsync(SecretText masterPassword, IEnumerable<OtpAccount> accounts, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(accounts);
 
@@ -173,7 +173,7 @@ public sealed class VaultService : IVaultService
     }
 
     /// <inheritdoc />
-    public async Task SaveContentsAsync(string masterPassword, VaultContents contents, CancellationToken cancellationToken = default)
+    public async Task SaveContentsAsync(SecretText masterPassword, VaultContents contents, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(contents);
 
@@ -200,9 +200,13 @@ public sealed class VaultService : IVaultService
 
     /// <inheritdoc />
     public async Task<KeyRotation> RotateMasterPasswordAsync(
-        string currentPassword, string newPassword, Argon2Parameters? kdf = null, bool newDataKey = false, CancellationToken cancellationToken = default)
+        SecretText currentPassword, SecretText newPassword, Argon2Parameters? kdf = null, bool newDataKey = false, CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrEmpty(newPassword);
+        ArgumentNullException.ThrowIfNull(newPassword);
+        if (newPassword.IsEmpty)
+        {
+            throw new ArgumentException("The new password is empty.", nameof(newPassword));
+        }
         kdf?.Validate();
 
         var vault = await LoadRequiredAsync(cancellationToken).ConfigureAwait(false);
@@ -374,7 +378,7 @@ public sealed class VaultService : IVaultService
 
     // ---------------------------------------------------------------- format 3
 
-    private async Task<byte[]> CreateVaultAsync(string masterPassword, VaultContents contents, CancellationToken cancellationToken)
+    private async Task<byte[]> CreateVaultAsync(SecretText masterPassword, VaultContents contents, CancellationToken cancellationToken)
     {
         var dataKey = RandomNumberGenerator.GetBytes(DataKeySize);
         try
@@ -391,7 +395,7 @@ public sealed class VaultService : IVaultService
         }
     }
 
-    private KeySlot CreatePasswordSlot(string vaultId, string masterPassword, byte[] dataKey, Argon2Parameters kdf)
+    private KeySlot CreatePasswordSlot(string vaultId, SecretText masterPassword, byte[] dataKey, Argon2Parameters kdf)
     {
         var salt = _masterPassword.GenerateSalt();
         var kek = _masterPassword.DeriveKey(masterPassword, salt, kdf);
@@ -427,7 +431,7 @@ public sealed class VaultService : IVaultService
 
     private static long Cost(Argon2Parameters kdf) => (long)kdf.MemorySizeKib * kdf.Iterations;
 
-    private byte[] UnwrapWithPassword(VaultFile vault, string masterPassword)
+    private byte[] UnwrapWithPassword(VaultFile vault, SecretText masterPassword)
     {
         var slot = FindSlot(vault, SlotTypes.Password);
         var kdf = slot.Kdf ?? throw new InvalidDataException("The password slot has no key-derivation parameters.");
@@ -552,7 +556,7 @@ public sealed class VaultService : IVaultService
 
     // ------------------------------------------------------- legacy formats 1 and 2
 
-    private byte[] DeriveLegacyKey(VaultFile vault, string masterPassword)
+    private byte[] DeriveLegacyKey(VaultFile vault, SecretText masterPassword)
     {
         vault.KdfParameters.Validate();
         return _masterPassword.DeriveKey(masterPassword, Convert.FromBase64String(vault.Salt), vault.KdfParameters);

@@ -38,7 +38,7 @@ public sealed class BackupService : IBackupService
     /// <inheritdoc />
     public async Task<string> ExportAsync(
         IEnumerable<OtpAccount> accounts,
-        string masterPassword,
+        SecretText masterPassword,
         IBackupProvider provider,
         CancellationToken cancellationToken = default)
     {
@@ -71,7 +71,7 @@ public sealed class BackupService : IBackupService
     /// <inheritdoc />
     public async Task<string> ExportContentsAsync(
         VaultContents contents,
-        string password,
+        SecretText password,
         IBackupProvider provider,
         CancellationToken cancellationToken = default)
     {
@@ -111,7 +111,7 @@ public sealed class BackupService : IBackupService
     /// <inheritdoc />
     public async Task<VaultContents> ImportContentsAsync(
         string fileName,
-        string password,
+        SecretText password,
         IBackupProvider provider,
         CancellationToken cancellationToken = default)
     {
@@ -172,7 +172,7 @@ public sealed class BackupService : IBackupService
     /// <inheritdoc />
     public async Task<IReadOnlyList<OtpAccount>> ImportAsync(
         string fileName,
-        string masterPassword,
+        SecretText masterPassword,
         IBackupProvider provider,
         CancellationToken cancellationToken = default)
         => (await ImportContentsAsync(fileName, masterPassword, provider, cancellationToken).ConfigureAwait(false)).Accounts;

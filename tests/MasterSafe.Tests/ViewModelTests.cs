@@ -74,7 +74,7 @@ public class ViewModelTests
     {
         var vm = new LoginViewModel { MasterPassword = "hunter2" };
         string? captured = null;
-        vm.UnlockRequested += (_, pw) => captured = pw;
+        vm.UnlockRequested += (_, pw) => captured = pw.Reveal();
 
         vm.UnlockCommand.Execute(null);
 

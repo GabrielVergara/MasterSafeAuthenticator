@@ -6,6 +6,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using MasterSafe.Core;
 using MasterSafe.Crypto;
 using MasterSafe.PostQuantum;
 
@@ -88,7 +89,7 @@ public sealed class RecoveryKeyService
 
     /// <summary>Creates a new recovery key protected by <paramref name="passphrase"/>.</summary>
     /// <exception cref="ArgumentException">The passphrase is shorter than <see cref="MinPassphraseLength"/>.</exception>
-    public RecoveryKeyCreated Create(string passphrase)
+    public RecoveryKeyCreated Create(SecretText passphrase)
     {
         if (passphrase is null || passphrase.Length < MinPassphraseLength)
         {
@@ -141,9 +142,13 @@ public sealed class RecoveryKeyService
     /// <summary>Decrypts the private key. The caller must zero the result after use.</summary>
     /// <exception cref="InvalidPasswordException">The passphrase is wrong or the file was changed.</exception>
     /// <exception cref="InvalidDataException">The file is not a recovery key.</exception>
-    public byte[] OpenPrivateKey(byte[] fileBytes, string passphrase)
+    public byte[] OpenPrivateKey(byte[] fileBytes, SecretText passphrase)
     {
-        ArgumentException.ThrowIfNullOrEmpty(passphrase);
+        ArgumentNullException.ThrowIfNull(passphrase);
+        if (passphrase.IsEmpty)
+        {
+            throw new ArgumentException("The passphrase is empty.", nameof(passphrase));
+        }
 
         var file = Parse(fileBytes);
         file.Kdf.Validate();

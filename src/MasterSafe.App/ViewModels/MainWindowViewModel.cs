@@ -722,7 +722,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     }
 
     /// <summary>Creates (first run) or opens the vault with the master password and shows the dashboard.</summary>
-    public async Task UnlockVaultAsync(string password)
+    public async Task UnlockVaultAsync(SecretText password)
     {
         if (_throttle.IsBlocked)
         {
@@ -839,7 +839,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     /// Tests this computer and, when it can afford stronger Argon2id settings than the vault has, re-encrypts the vault
     /// key under them. The password stays the same. Returns the message to show.
     /// </summary>
-    public async Task<string> StrengthenProtectionAsync(string password)
+    public async Task<string> StrengthenProtectionAsync(SecretText password)
     {
         if (_vault is null || _sessionKey is null)
         {
@@ -873,10 +873,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         return $"Done. The vault now uses {calibrated.MemorySizeKib / 1024} MiB and {calibrated.Iterations} passes. Unlocking takes about a second.";
     }
 
-    public async Task<string?> ChangeMasterPasswordAsync(string currentPassword, string newPassword, Argon2Parameters? kdf = null)
+    public async Task<string?> ChangeMasterPasswordAsync(SecretText currentPassword, SecretText newPassword, Argon2Parameters? kdf = null)
         => await SaveEventsAfterAsync(await ChangeMasterPasswordCoreAsync(currentPassword, newPassword, kdf));
 
-    private async Task<string?> ChangeMasterPasswordCoreAsync(string currentPassword, string newPassword, Argon2Parameters? kdf)
+    private async Task<string?> ChangeMasterPasswordCoreAsync(SecretText currentPassword, SecretText newPassword, Argon2Parameters? kdf)
     {
         if (_vault is null || _sessionKey is null)
         {
@@ -888,7 +888,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         {
             // A real change also replaces the data key, so a leaked old key or an old copy with the old password reads
             // nothing saved from now on. Strengthening keeps the same password and key, and so the hardware methods.
-            var newDataKey = !string.Equals(currentPassword, newPassword, StringComparison.Ordinal);
+            var newDataKey = currentPassword != newPassword;
             var rotation = await _vault.RotateMasterPasswordAsync(currentPassword, newPassword, kdf, newDataKey);
             var old = _sessionKey;
             _sessionKey = rotation.DataKey;

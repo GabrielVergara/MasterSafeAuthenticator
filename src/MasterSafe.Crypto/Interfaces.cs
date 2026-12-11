@@ -13,7 +13,7 @@ public interface IMasterPasswordService
     /// <summary>
     /// Derives a 32-byte KEK from the password and salt using Argon2id.
     /// </summary>
-    byte[] DeriveKey(string masterPassword, byte[] salt, Argon2Parameters? parameters = null);
+    byte[] DeriveKey(MasterSafe.Core.SecretText masterPassword, byte[] salt, Argon2Parameters? parameters = null);
 
     /// <summary>Generates a cryptographically secure random salt.</summary>
     byte[] GenerateSalt(int length = 32);
@@ -58,13 +58,13 @@ public interface IVaultRepository
 public interface IVaultService
 {
     /// <summary>Creates a brand-new empty vault protected by the master password.</summary>
-    Task CreateAsync(string masterPassword, CancellationToken cancellationToken = default);
+    Task CreateAsync(MasterSafe.Core.SecretText masterPassword, CancellationToken cancellationToken = default);
 
     /// <summary>Opens the vault, decrypting all records. Throws <see cref="InvalidPasswordException"/> on bad password.</summary>
-    Task<IReadOnlyList<MasterSafe.Core.OtpAccount>> OpenAsync(string masterPassword, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<MasterSafe.Core.OtpAccount>> OpenAsync(MasterSafe.Core.SecretText masterPassword, CancellationToken cancellationToken = default);
 
     /// <summary>Derives and verifies the vault key for the password (throws <see cref="InvalidPasswordException"/> if wrong).</summary>
-    Task<byte[]> DeriveKeyAsync(string masterPassword, CancellationToken cancellationToken = default);
+    Task<byte[]> DeriveKeyAsync(MasterSafe.Core.SecretText masterPassword, CancellationToken cancellationToken = default);
 
     /// <summary>Opens the vault with an already derived key (quick unlock).</summary>
     Task<VaultContents> OpenWithKeyAsync(byte[] key, CancellationToken cancellationToken = default);
@@ -76,13 +76,13 @@ public interface IVaultService
     Task<bool> ExistsAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Opens the vault returning OTP accounts and password entries.</summary>
-    Task<VaultContents> OpenContentsAsync(string masterPassword, CancellationToken cancellationToken = default);
+    Task<VaultContents> OpenContentsAsync(MasterSafe.Core.SecretText masterPassword, CancellationToken cancellationToken = default);
 
     /// <summary>Encrypts and persists the full vault contents (accounts and passwords).</summary>
-    Task SaveContentsAsync(string masterPassword, VaultContents contents, CancellationToken cancellationToken = default);
+    Task SaveContentsAsync(MasterSafe.Core.SecretText masterPassword, VaultContents contents, CancellationToken cancellationToken = default);
 
     /// <summary>Encrypts and persists the supplied OTP records, preserving stored passwords.</summary>
-    Task SaveAsync(string masterPassword, IEnumerable<MasterSafe.Core.OtpAccount> accounts, CancellationToken cancellationToken = default);
+    Task SaveAsync(MasterSafe.Core.SecretText masterPassword, IEnumerable<MasterSafe.Core.OtpAccount> accounts, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Re-encrypts the vault under a new master password. With <paramref name="kdf"/> the new password slot uses those
@@ -90,7 +90,7 @@ public interface IVaultService
     /// the contents are also encrypted with a new random data key, so anyone who learned the old key or has an old copy and
     /// the old password cannot read what is saved from now on. Hardware unlock methods hold the old key and are removed then.
     /// </summary>
-    Task<KeyRotation> RotateMasterPasswordAsync(string currentPassword, string newPassword, Argon2Parameters? kdf = null, bool newDataKey = false, CancellationToken cancellationToken = default);
+    Task<KeyRotation> RotateMasterPasswordAsync(MasterSafe.Core.SecretText currentPassword, MasterSafe.Core.SecretText newPassword, Argon2Parameters? kdf = null, bool newDataKey = false, CancellationToken cancellationToken = default);
 
     /// <summary>The random identifier of the vault, or null for a legacy vault or when there is none.</summary>
     Task<string?> GetVaultIdAsync(CancellationToken cancellationToken = default);

@@ -34,28 +34,28 @@ public interface IBackupService
     /// <summary>Exports accounts to an encrypted <c>.sauth</c> backup via the provider.</summary>
     Task<string> ExportAsync(
         IEnumerable<OtpAccount> accounts,
-        string masterPassword,
+        SecretText masterPassword,
         IBackupProvider provider,
         CancellationToken cancellationToken = default);
 
     /// <summary>Exports everything in the vault to an encrypted <c>.sauth</c> file protected by <paramref name="password"/>.</summary>
     Task<string> ExportContentsAsync(
         VaultContents contents,
-        string password,
+        SecretText password,
         IBackupProvider provider,
         CancellationToken cancellationToken = default);
 
     /// <summary>Reads an encrypted backup, in either format: everything, or accounts only from before 1.6.</summary>
     Task<VaultContents> ImportContentsAsync(
         string fileName,
-        string password,
+        SecretText password,
         IBackupProvider provider,
         CancellationToken cancellationToken = default);
 
     /// <summary>Imports accounts from an encrypted <c>.sauth</c> backup via the provider.</summary>
     Task<IReadOnlyList<OtpAccount>> ImportAsync(
         string fileName,
-        string masterPassword,
+        SecretText masterPassword,
         IBackupProvider provider,
         CancellationToken cancellationToken = default);
 }
