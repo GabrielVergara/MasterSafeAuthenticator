@@ -1,5 +1,5 @@
 {
-    "version": "1.8.3",
+    "version": "1.9.0",
     "description": "Privacy-first, offline-first authenticator and password vault with post-quantum encryption (TOTP codes, passwords, Windows Hello and FIDO2 unlock).",
     "homepage": "https://github.com/GabrielVergara/MasterSafeAuthenticator",
     "license": {
@@ -12,8 +12,8 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/GabrielVergara/MasterSafeAuthenticator/releases/download/v1.8.3/MasterSafe-Authenticator-1.8.3-win-x64-setup.exe",
-            "hash": "df77a0c439ff56e78907f80c2f064be4fe2a3aae3f4f2713421efba7b40772f3"
+            "url": "https://github.com/GabrielVergara/MasterSafeAuthenticator/releases/download/v1.9.0/MasterSafe-Authenticator-1.9.0-win-x64-setup.exe",
+            "hash": "e8aa8c1211708e0d073d98a0f5b4f425002063c97357ce5384895613715bf920"
         }
     },
     "innosetup": true,
