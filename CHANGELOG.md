@@ -2,6 +2,13 @@
 
 All notable changes to MasterSafe Authenticator. The newest version is first. Dates are when the version was built.
 
+## Unreleased
+
+### Build
+- Dependabot NuGet pull requests now run their own required checks after the lock files are refreshed. Before, the
+  build ran separately and the pull request did not count it, so it could not be merged without bypassing the rules.
+- GitHub Actions updated: action-gh-release 3.0.5, sbom-action 0.24.4, codeql-action 4.39.5, dependency-review-action 5.0.1.
+
 ## 1.9.0 (2026-12-12)
 
 ### Security

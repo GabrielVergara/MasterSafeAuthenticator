@@ -1,7 +1,8 @@
 # Dependabot changes package versions but not the lock files, so the build (restore in locked mode) fails on its NuGet pull
 # requests. This refreshes packages.windows.lock.json and packages.linux.lock.json on the Dependabot branch with
-# scripts/update-lock-files.ps1, commits them, and then starts the build for the new commit (a push made with GITHUB_TOKEN
-# does not start workflows by itself; a workflow_dispatch does). build.yml skips these pull requests and waits for that run.
+# scripts/update-lock-files.ps1 and commits them. The commit starts the pull request's own build, security and this
+# workflow again; GitHub holds those runs until the owner presses "Approve and run". Checks started any other way (for
+# example a workflow_dispatch) are not counted as the pull request's required checks.
 name: dependabot lock files
 
 on:
@@ -17,7 +18,6 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: write
-      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -46,10 +46,3 @@ jobs:
           git add -- '*.lock.json'
           git commit -m "deps: refresh the lock files"
           git push origin "HEAD:$HEAD_REF"
-
-      - name: Start the build for the pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_REF: ${{ github.head_ref }}
-        shell: bash
-        run: gh workflow run build.yml -R "$GITHUB_REPOSITORY" --ref "$HEAD_REF"
