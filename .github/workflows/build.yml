@@ -4,7 +4,6 @@ on:
   push:
     branches: [main, master]
   pull_request:
-  # Started by dependabot-lock-files.yml after it refreshes the lock files of a Dependabot NuGet pull request.
   workflow_dispatch:
 
 permissions:
@@ -13,8 +12,9 @@ permissions:
 jobs:
   build-test:
     name: build-test (${{ matrix.os }})
-    # Dependabot NuGet pull requests are built by the run that dependabot-lock-files.yml starts, after the lock files match.
-    if: github.event_name != 'pull_request' || github.event.pull_request.user.login != 'dependabot[bot]' || !startsWith(github.head_ref, 'dependabot/nuget/')
+    # Runs on every pull request, Dependabot's included, so the required checks report on the pull request itself. On a
+    # Dependabot NuGet pull request the first commit fails restore until dependabot-lock-files.yml commits the lock files;
+    # the run for that commit then waits for the owner's "Approve and run".
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
