@@ -499,6 +499,58 @@ public sealed class MobileTests : IDisposable
         _phone.Exited.Should().BeTrue();
     }
 
+    [Fact]
+    public async Task The_phone_joins_by_the_computers_QR_code_and_PIN()
+    {
+        var key = SyncCode.NewKey();
+        await ComputerSyncAsync(new VaultContents
+        {
+            Accounts = [GitHub()],
+            Sync = new SyncSettings { Folder = _syncFolder, Key = Convert.ToBase64String(key) },
+        });
+        var info = new PairingInfo { WebDavUrl = Server, WebDavUser = "me", WebDavPassword = "pw", Key = Convert.ToBase64String(key), ExpiresUtc = Now + PairingCode.Lifetime };
+        var qr = PairingCode.Create(info, "24681357", FastKdf);
+        var app = await NewPhoneVaultAsync();
+
+        _phone.Scanned = qr;
+        await app.ScanQrCommand.ExecuteAsync(null); // scanned from the codes screen: it goes to Sync
+        app.ShowSync.Should().BeTrue();
+        app.IsAskingPin.Should().BeTrue();
+
+        app.PairingPin = "1111 1111";
+        await app.ConfirmPairingCommand.ExecuteAsync(null);
+        app.SyncStatus.Should().Contain("4 tries left");
+        app.HasSync.Should().BeFalse();
+
+        app.PairingPin = "2468 1357";
+        await app.ConfirmPairingCommand.ExecuteAsync(null);
+        app.HasSync.Should().BeTrue(app.SyncStatus);
+        app.IsAskingPin.Should().BeFalse();
+        app.Codes.Select(c => c.Issuer).Should().Equal("GitHub");
+        app.WebDavPassword.Should().BeEmpty();
+        File.ReadAllText(Path.Combine(_phone.DataFolder, "mobile-settings.json")).Should().Contain(info.DeviceId.ToString()).And.NotContain("pw");
+        await WaitForSyncAsync(app);
+    }
+
+    [Fact]
+    public async Task Five_wrong_PINs_drop_the_scanned_code()
+    {
+        var info = new PairingInfo { WebDavUrl = Server, Key = Convert.ToBase64String(SyncCode.NewKey()), ExpiresUtc = Now + PairingCode.Lifetime };
+        var app = await NewPhoneVaultAsync();
+        app.StartPairing(PairingCode.Create(info, "24681357", FastKdf));
+        for (var i = 0; i < MainViewModel.MaxPinTries; i++)
+        {
+            app.PairingPin = "00000000";
+            await app.ConfirmPairingCommand.ExecuteAsync(null);
+        }
+
+        app.IsAskingPin.Should().BeFalse();
+        app.SyncStatus.Should().Contain("Too many wrong PINs");
+        app.PairingPin = "24681357";
+        await app.ConfirmPairingCommand.ExecuteAsync(null);
+        app.HasSync.Should().BeFalse();
+    }
+
     private sealed class Phone(string folder) : IMobilePlatform
     {
         public string DataFolder { get; } = folder;

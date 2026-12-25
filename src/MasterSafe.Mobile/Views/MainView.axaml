@@ -289,13 +289,40 @@
         <StackPanel Spacing="10">
           <TextBlock Classes="hint" Text="Keeps this vault the same as on your computers, through your WebDAV server. Only encrypted files go there, locked with a random sync code." />
 
-          <StackPanel Spacing="10" IsVisible="{Binding ShowSyncForm}">
+          <Border Classes="card" Padding="14" IsVisible="{Binding IsAskingPin}">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Type the PIN from the computer" FontWeight="SemiBold" FontSize="16" />
+              <TextBox PlaceholderText="8 digits" Text="{Binding PairingPin}" FontSize="22" LetterSpacing="3"
+                       TextInputOptions.ContentType="Digits" MaxLength="9" HorizontalContentAlignment="Center" />
+              <Button Classes="accent" Content="Connect" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      Command="{Binding ConfirmPairingCommand}" />
+              <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsPairingBusy}" />
+              <Button Content="Cancel" HorizontalAlignment="Center" Command="{Binding CancelPairingCommand}" />
+            </StackPanel>
+          </Border>
+
+          <StackPanel Spacing="10">
+            <StackPanel.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="ShowSyncForm" />
+                <Binding Path="!IsAskingPin" />
+              </MultiBinding>
+            </StackPanel.IsVisible>
+            <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="56"
+                    Command="{Binding ScanComputerCommand}" IsVisible="{Binding CanScanQr}">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Path Classes="icon" Data="{StaticResource IconScan}" />
+                <TextBlock Text="Scan the computer's QR code" VerticalAlignment="Center" FontSize="16" />
+              </StackPanel>
+            </Button>
+            <TextBlock Classes="hint" Text="On the computer, open Backup and choose ‘Add a phone’ under Sync. Scan its QR code here, then type its PIN. Everything else is filled in for you." />
+            <TextBlock Text="Or type it in:" Margin="0,8,0,0" />
             <TextBox PlaceholderText="https://… (WebDAV folder)" Text="{Binding WebDavUrl}" />
             <TextBox PlaceholderText="User name" Text="{Binding WebDavUser}" />
             <TextBox PasswordChar="●" PlaceholderText="WebDAV password" Text="{Binding WebDavPassword}" />
             <TextBlock Text="Already syncing on a computer? Type its sync code:" TextWrapping="Wrap" />
             <TextBox PasswordChar="●" PlaceholderText="Sync code" Text="{Binding JoinCode}" />
-            <Button Classes="accent" Content="Join with this code" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+            <Button Content="Join with this code" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                     Command="{Binding JoinSyncCommand}" />
             <TextBlock Text="Or, for a vault started on this phone:" TextWrapping="Wrap" Margin="0,8,0,0" />
             <Button Content="Start a new sync from this phone" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"

@@ -607,6 +607,10 @@ public sealed record MobileSettings
 {
     public string? KeyFileBookmark { get; init; }
     public string? KeyFileName { get; init; }
+
+    /// <summary>This phone's id and name, from the computer that added it; for the list of devices.</summary>
+    public Guid? DeviceId { get; init; }
+    public string? DeviceName { get; init; }
 }
 
 [System.Text.Json.Serialization.JsonSerializable(typeof(MobileSettings))]

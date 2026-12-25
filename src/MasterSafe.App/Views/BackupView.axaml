@@ -129,8 +129,28 @@
             <WrapPanel>
               <Button Classes="accent" Content="Sync now" Margin="0,0,8,8" Command="{Binding SyncNowCommand}" />
               <Button Content="Show the sync code" Margin="0,0,8,8" Command="{Binding ShowCodeCommand}" />
+              <Button Content="Add a phone" Margin="0,0,8,8" Command="{Binding AddPhoneCommand}" IsVisible="{Binding CanAddPhone}"
+                      ToolTip.Tip="Shows a QR code and a one-time PIN for MasterSafe on your phone. Nothing to type there but the PIN." />
               <Button Classes="danger" Content="Stop syncing on this computer" Margin="0,0,8,8" Command="{Binding StopCommand}" />
             </WrapPanel>
+            <Border Classes="card" Padding="16" IsVisible="{Binding IsPairing}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="20">
+                <Border Background="White" Padding="8" CornerRadius="8" VerticalAlignment="Top">
+                  <Image Source="{Binding PairQr}" Width="240" Height="240" RenderOptions.BitmapInterpolationMode="None"
+                         AutomationProperties.Name="QR code to add a phone" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center">
+                  <TextBlock Text="Add a phone" Classes="h2" />
+                  <TextBlock TextWrapping="Wrap" Text="On the phone, open MasterSafe, then Sync, Scan the computer's QR code. Then type this PIN:" />
+                  <TextBlock Tag="data" Text="{Binding PairPin}" FontSize="32" FontWeight="SemiBold" LetterSpacing="3"
+                             FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace" AutomationProperties.Name="PIN" />
+                  <TextBlock Text="{Binding PairUntil}" Classes="hint" />
+                  <TextBlock Classes="hint" TextWrapping="Wrap"
+                             Text="The QR code and the PIN together give the phone your sync, so show them only to your own phone. The QR code alone opens nothing." />
+                  <Button Content="Done" Command="{Binding EndPairingCommand}" />
+                </StackPanel>
+              </Grid>
+            </Border>
             <CheckBox Content="Sync by itself after I unlock and a little after each change" IsChecked="{Binding Automatic, Mode=TwoWay}" />
             <Border Classes="card" BorderBrush="{DynamicResource DangerBrush}" Padding="12" IsVisible="{Binding IsCodeShown}">
               <StackPanel Spacing="8">

@@ -929,3 +929,10 @@ Done. From now on the master password opens this vault only together with {0}. K
 Done. The master password alone opens this vault again. => Valmis. Pääsalasana yksin avaa taas tämän holvin.
 
 Vergara family crest => Vergaran suvun vaakuna
+# Add a phone (sync by QR code)
+Add a phone => Lisää puhelin
+Shows a QR code and a one-time PIN for MasterSafe on your phone. Nothing to type there but the PIN. => Näyttää QR-koodin ja kertakäyttöisen PIN-koodin puhelimesi MasterSafea varten. Puhelimeen kirjoitetaan vain PIN-koodi.
+On the phone, open MasterSafe, then Sync, Scan the computer's QR code. Then type this PIN: => Avaa puhelimessa MasterSafe, sitten Sync, Scan the computer's QR code. Kirjoita sitten tämä PIN-koodi:
+The QR code and the PIN together give the phone your sync, so show them only to your own phone. The QR code alone opens nothing. => QR-koodi ja PIN-koodi yhdessä antavat puhelimelle synkronointisi, joten näytä ne vain omalle puhelimellesi. Pelkkä QR-koodi ei avaa mitään.
+Works until {0}, then make a new one. => Toimii kello {0} asti, tee sitten uusi.
+A phone syncs through WebDAV only. Sync this computer through a WebDAV server first. => Puhelin synkronoi vain WebDAVin kautta. Synkronoi ensin tämä tietokone WebDAV-palvelimen kautta.

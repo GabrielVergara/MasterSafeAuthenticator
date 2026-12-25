@@ -11,6 +11,12 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   recovery key still open it without the file. Turning it on, changing it or the password forgets the old copies of the
   vault file, which open without it. Versions 1.9 and older report a wrong password for such a vault.
 
+### Added
+- Backup, Sync, **Add a phone** (WebDAV sync only): shows a QR code and a one-time 8-digit PIN for MasterSafe on the
+  phone, for 10 minutes. The phone scans the code, asks for the PIN and joins the sync with nothing else to type. The code
+  is encrypted under the PIN with Argon2id, so a photo of it alone opens nothing; the computer forgets it when it is done,
+  when it runs out or when the vault locks.
+
 ### Changed
 - Settings is split into tabs, so each part fits on the screen without scrolling. "Open Settings" in the update notice
   opens the Updates tab.
@@ -25,6 +31,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - Sync through WebDAV, the same sync as between computers: join with the sync code from a computer, or start a new sync
   from the phone and type its code on the computers. The phone syncs after unlocking and after each change. The address,
   login and sync key are kept inside the encrypted vault.
+- Join a computer's sync by its QR code: Sync, Scan the computer's QR code, then type the 8-digit PIN the computer shows.
+  The address, login and sync code are filled in and the phone joins. After 5 wrong PINs the scanned code is dropped.
 - Scan a QR code to add an account: the camera reads the site's QR code on the phone itself, with ZXing.Net and no
   Google services, and adds the account; a Google Authenticator export QR code brings all its accounts. Accounts that
   are already there are skipped. The camera is asked for the first time it is used; leaving the app from the scanner

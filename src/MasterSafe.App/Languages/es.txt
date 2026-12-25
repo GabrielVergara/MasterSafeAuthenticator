@@ -931,3 +931,10 @@ Done. From now on the master password opens this vault only together with {0}. K
 Done. The master password alone opens this vault again. => Hecho. La contraseña maestra vuelve a abrir esta bóveda por sí sola.
 
 Vergara family crest => Escudo de la familia Vergara
+# Add a phone (sync by QR code)
+Add a phone => Añadir un teléfono
+Shows a QR code and a one-time PIN for MasterSafe on your phone. Nothing to type there but the PIN. => Muestra un código QR y un PIN de un solo uso para MasterSafe en tu teléfono. Allí solo hay que escribir el PIN.
+On the phone, open MasterSafe, then Sync, Scan the computer's QR code. Then type this PIN: => En el teléfono, abre MasterSafe, luego Sync, Scan the computer's QR code. Después escribe este PIN:
+The QR code and the PIN together give the phone your sync, so show them only to your own phone. The QR code alone opens nothing. => El código QR y el PIN juntos dan al teléfono tu sincronización, así que muéstralos solo a tu propio teléfono. El código QR solo no abre nada.
+Works until {0}, then make a new one. => Sirve hasta las {0}; después crea uno nuevo.
+A phone syncs through WebDAV only. Sync this computer through a WebDAV server first. => Un teléfono solo se sincroniza por WebDAV. Sincroniza primero este equipo con un servidor WebDAV.

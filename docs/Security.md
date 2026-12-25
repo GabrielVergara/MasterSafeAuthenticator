@@ -127,6 +127,18 @@ format 3 the next time the vault is unlocked with the master password.
 - **Program files:** `installed-files.txt` lists every program file with its SHA-256; it is compared with the folder at
   start-up and, when the update check is allowed, with the copy in the signed release manifest. It warns, it never blocks.
 
+## Added for the phone (test version)
+
+- **Adding a phone by QR code:** Backup, Sync, Add a phone shows a QR code and a random 8-digit PIN. The QR code holds the
+  WebDAV address, login and sync key, encrypted with AES-256-GCM under a key made from the PIN with Argon2id (128 MiB,
+  3 passes), with its header bound in; a photo of the QR code alone opens nothing, as trying all 100 million PINs costs
+  100 million Argon2id runs. The code says when it stops working (10 minutes, 3 minutes of clock difference allowed), the
+  computer forgets it after that or when it locks, and the phone drops it after 5 wrong PINs. The QR code and the PIN
+  together give the whole sync, so they should be shown only to one's own phone. A code that asks for Argon2id settings
+  above 1 GiB, 10 passes or 16 lanes is refused.
+- **Fingerprint or phone PIN unlock** keeps the vault key encrypted by an Android Keystore key that needs a strong
+  fingerprint or the phone's PIN for each use and is deleted when a fingerprint is added.
+
 ## Recovery
 
 Recovery requires the master password, a set-up unlock method, or a recovery-key backup with the recovery key (as a file, on paper or from 2 of its 3 parts) and its passphrase. There is no

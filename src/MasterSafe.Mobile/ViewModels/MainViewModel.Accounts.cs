@@ -75,6 +75,12 @@ public sealed partial class MainViewModel
     /// <summary>Adds what a QR code holds: an otpauth:// link, or an otpauth-migration:// export. Accounts already here are skipped.</summary>
     public async Task AddScannedAsync(string text)
     {
+        if (MasterSafe.Backup.PairingCode.IsPairing(text))
+        {
+            StartPairing(text); // the computer's QR code for adding a phone
+            return;
+        }
+
         List<OtpAccount> found = [];
         if (text.StartsWith("otpauth-migration://", StringComparison.OrdinalIgnoreCase))
         {
@@ -192,6 +198,7 @@ public sealed partial class MainViewModel
         ClearAddForm();
         ClearSyncForm();
         PendingDelete = null;
+        CancelPairing();
         Password = ConfirmPassword = string.Empty;
         Page = Screen.Codes;
     }

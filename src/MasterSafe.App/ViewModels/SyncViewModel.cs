@@ -9,6 +9,7 @@ using CommunityToolkit.Mvvm.Input;
 using MasterSafe.App.Services;
 using MasterSafe.Backup;
 using MasterSafe.Crypto;
+using MasterSafe.QR;
 
 namespace MasterSafe.App.ViewModels;
 
@@ -23,8 +24,35 @@ public sealed partial class SyncViewModel : ViewModelBase
 
     /// <summary>The settings in use; null when sync is off.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsConfigured), nameof(IsNotConfigured), nameof(PlaceText), nameof(LastSyncText))]
+    [NotifyPropertyChangedFor(nameof(IsConfigured), nameof(IsNotConfigured), nameof(PlaceText), nameof(LastSyncText), nameof(CanAddPhone))]
     private SyncSettings? _settings;
+
+    /// <summary>The QR code that adds a phone, while it is shown.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPairing))]
+    private Avalonia.Media.Imaging.Bitmap? _pairQr;
+
+    /// <summary>The text inside <see cref="PairQr"/>, for tests.</summary>
+    public string? PairText { get; private set; }
+
+    [ObservableProperty]
+    private string? _pairPin;
+
+    [ObservableProperty]
+    private string? _pairUntil;
+
+    public bool IsPairing => PairQr is not null;
+
+    /// <summary>Phones sync through WebDAV only.</summary>
+    public bool CanAddPhone => Settings?.UseWebDav == true;
+
+    /// <summary>The time, for tests.</summary>
+    public Func<DateTimeOffset> Clock { get; set; } = () => DateTimeOffset.UtcNow;
+
+    /// <summary>Argon2id for the pairing code; the standard settings when null. For tests.</summary>
+    public Argon2Parameters? PairingKdf { get; set; }
+
+    private CancellationTokenSource? _pairTimer;
 
     /// <summary>True when sync is set up.</summary>
     public bool IsConfigured => Settings is not null;
@@ -246,10 +274,67 @@ public sealed partial class SyncViewModel : ViewModelBase
     [RelayCommand]
     private void HideCode() => ShownCode = null;
 
+    /// <summary>Shows a QR code and a one-time PIN that give a phone this sync, for 10 minutes.</summary>
+    [RelayCommand]
+    private async Task AddPhoneAsync()
+    {
+        if (Settings is not { UseWebDav: true } settings)
+        {
+            Status = "A phone syncs through WebDAV only. Sync this computer through a WebDAV server first.";
+            return;
+        }
+
+        EndPairing();
+        var pin = PairingCode.NewPin();
+        var expires = Clock() + PairingCode.Lifetime;
+        var info = new PairingInfo
+        {
+            WebDavUrl = settings.WebDavUrl,
+            WebDavUser = settings.WebDavUser,
+            WebDavPassword = settings.WebDavPassword,
+            Key = settings.Key,
+            ExpiresUtc = expires,
+        };
+        var kdf = PairingKdf;
+        var text = await Task.Run(() => PairingCode.Create(info, pin, kdf));
+        using (var png = new MemoryStream(new QrCodeGenerator().GeneratePng(text, 320)))
+        {
+            PairQr = new Avalonia.Media.Imaging.Bitmap(png);
+        }
+
+        PairText = text;
+        PairPin = PairingCode.FormatPin(pin);
+        PairUntil = $"Works until {expires.ToLocalTime().ToString("HH:mm", CultureInfo.CurrentCulture)}, then make a new one.";
+        Status = null;
+
+        var timer = _pairTimer = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(PairingCode.Lifetime, timer.Token);
+            EndPairing();
+        }
+        catch (OperationCanceledException)
+        {
+            // Closed earlier.
+        }
+    }
+
+    /// <summary>Hides the QR code and forgets it and its PIN.</summary>
+    [RelayCommand]
+    private void EndPairing()
+    {
+        _pairTimer?.Cancel();
+        _pairTimer = null;
+        PairQr?.Dispose();
+        PairQr = null;
+        PairText = PairPin = PairUntil = null;
+    }
+
     /// <summary>Stops syncing on this computer. The files in the folder or on the server stay there.</summary>
     [RelayCommand]
     private async Task StopAsync()
     {
+        EndPairing();
         Settings = null;
         ShownCode = null;
         if (SettingsChanged is not null)
@@ -263,6 +348,7 @@ public sealed partial class SyncViewModel : ViewModelBase
     /// <summary>Forgets everything on screen (used when the vault is locked).</summary>
     public void ClearSecrets()
     {
+        EndPairing();
         Settings = null;
         ShownCode = null;
         JoinCode = WebDavPassword = string.Empty;
