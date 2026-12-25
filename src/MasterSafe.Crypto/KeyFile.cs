@@ -24,6 +24,7 @@ public sealed class KeyFile : IDisposable
 
     private const int KeySize = 32;
     private const int CheckSize = 16;
+    private static readonly byte[] Title = "MasterSafe key file 1"u8.ToArray();
     private static readonly byte[] Header = "MasterSafe key file 1\n"u8.ToArray();
     private static readonly byte[] Footer =
         "\nKeep a copy of this file somewhere safe. Without it the master password does not open the vault.\n"u8.ToArray();
@@ -46,12 +47,14 @@ public sealed class KeyFile : IDisposable
     /// <summary>Reads a key file. Throws <see cref="InvalidKeyFileException"/> when the bytes are not a MasterSafe key file.</summary>
     public static KeyFile Parse(ReadOnlySpan<byte> content)
     {
-        if (content.Length > MaxFileSize || !content.StartsWith(Header))
+        if (content.Length > MaxFileSize || !content.StartsWith(Title))
         {
             throw new InvalidKeyFileException("This is not a MasterSafe key file.");
         }
 
-        var rest = content[Header.Length..];
+        // An editor may have saved it with Windows line ends.
+        var rest = content[Title.Length..];
+        rest = rest.StartsWith("\r\n"u8) ? rest[2..] : rest.StartsWith("\n"u8) ? rest[1..] : throw new InvalidKeyFileException("This is not a MasterSafe key file.");
         var end = rest.IndexOfAny((byte)'\r', (byte)'\n');
         var encoded = end < 0 ? rest : rest[..end];
         var key = GC.AllocateUninitializedArray<byte>(KeySize, pinned: true);

@@ -61,7 +61,17 @@ public sealed class KeyFileTests : IDisposable
         Encoding.UTF8.GetString(bytes).Should().StartWith("MasterSafe key file 1\n");
     }
 
+    [Fact]
+    public void Windows_line_ends_are_read_too()
+    {
+        using var file = KeyFile.Create();
+        var crlf = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(file.ToFileBytes()).Replace("\n", "\r\n"));
+        using var again = KeyFile.Parse(crlf);
+        again.ToFileBytes().Should().Equal(file.ToFileBytes());
+    }
+
     [Theory]
+    [InlineData("MasterSafe key file 12\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n")]
     [InlineData("")]
     [InlineData("MasterSafe key file 1\n")]
     [InlineData("MasterSafe key file 1\nAAAA\n")]
