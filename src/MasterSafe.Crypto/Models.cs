@@ -95,6 +95,13 @@ public sealed class KeySlot
     /// <summary>Password slots only: Argon2 parameters.</summary>
     public Argon2Parameters? Kdf { get; init; }
 
+    /// <summary>
+    /// Password slots only: set when a key file is needed together with the password. A short HMAC of the salt under the key
+    /// file, so a wrong file is reported before the slow password step. Version 1.9 and older ignore it and report a wrong
+    /// password.
+    /// </summary>
+    public string? KeyFileCheck { get; init; }
+
     /// <summary>AES-GCM nonce of the wrapped data key (Base64).</summary>
     public string Nonce { get; init; } = string.Empty;
 

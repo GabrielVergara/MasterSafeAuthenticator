@@ -36,7 +36,7 @@ sequenceDiagram
     U->>L: Master password
     L->>M: UnlockRequested(password)
     M->>V: DeriveKeyAsync(password)
-    V->>V: Argon2id, unwrap data key from the password slot
+    V->>V: Argon2id (then HKDF with the key file, if the vault has one), unwrap data key from the password slot
     V-->>M: data key
     M->>V: OpenWithKeyAsync(data key)
     V-->>M: accounts and passwords
@@ -56,6 +56,7 @@ Locking (button or auto-lock) zeroes the data key and clears decrypted data from
 ```mermaid
 flowchart LR
     MP[Master password] -->|Argon2id + salt| KEK1[Password key]
+    KF[Key file, optional] -.->|HKDF| KEK1
     HE[Windows Hello] -->|signed challenge, HKDF| KEK2[Hello key]
     FK[FIDO2 key] -->|hmac-secret, HKDF| KEK3[Key-token key]
     KEK1 -->|AES-GCM wrap| S1[Password slot]

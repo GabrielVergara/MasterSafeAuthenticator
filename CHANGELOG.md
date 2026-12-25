@@ -4,10 +4,16 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 
 ## Unreleased
 
+### Security
+- Key file, step 1 (core only, not in the app yet): a vault can need a small `.mskey` file together with the master
+  password, so a stolen vault cannot be opened by guessing the password alone. Windows Hello, the security key and the
+  recovery key still open it without the file. Turning it on, changing it or the password forgets the old copies of the
+  vault file, which open without it. Versions 1.9 and older report a wrong password for such a vault.
+
 ### Build
 - Dependabot NuGet pull requests now run their own required checks after the lock files are refreshed. Before, the
   build ran separately and the pull request did not count it, so it could not be merged without bypassing the rules.
-- GitHub Actions updated: action-gh-release 3.0.5, sbom-action 0.24.4, codeql-action 4.39.5, dependency-review-action 5.0.1.
+- GitHub Actions updated: action-gh-release 3.0.6, sbom-action 0.24.4, codeql-action 4.39.7, dependency-review-action 5.0.1.
 
 ## 1.9.0 (2026-12-12)
 

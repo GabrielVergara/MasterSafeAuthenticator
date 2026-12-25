@@ -104,6 +104,22 @@ public interface IVaultService
     /// <summary>Unlocks the vault with a hardware or OS method and returns the data key.</summary>
     Task<byte[]> UnlockWithProviderAsync(ISecretProvider provider, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// The key file for this session, used with the master password from now on; null forgets it. The service takes the file
+    /// and wipes it when it is replaced or forgotten, so call this with null when the vault locks.
+    /// </summary>
+    void UseKeyFile(KeyFile? keyFile);
+
+    /// <summary>True when the master password of this vault only works together with a key file.</summary>
+    Task<bool> RequiresKeyFileAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Turns the key file on (<paramref name="newKeyFile"/> given) or off (null) for the master password. The current key
+    /// file, if any, must be in use. Old copies of the vault file are forgotten, since they open without the new file. Once this
+    /// succeeds the service takes <paramref name="newKeyFile"/> and uses it for this session; on failure the caller keeps it.
+    /// </summary>
+    Task SetKeyFileAsync(MasterSafe.Core.SecretText masterPassword, KeyFile? newKeyFile, CancellationToken cancellationToken = default);
+
     /// <summary>Removes an unlock method. The master password slot cannot be removed.</summary>
     Task RemoveSlotAsync(byte[] dataKey, string slotId, ISecretProvider? provider = null, CancellationToken cancellationToken = default);
 }
