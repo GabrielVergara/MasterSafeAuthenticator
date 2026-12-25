@@ -16,6 +16,12 @@ public interface IMobilePlatform
 
     /// <summary>Empties the clipboard.</summary>
     void ClearClipboard();
+
+    /// <summary>Opens a web page in the browser.</summary>
+    void OpenUrl(string url);
+
+    /// <summary>Unlock with a fingerprint or the phone's PIN; null where the phone cannot do it.</summary>
+    IQuickUnlock? QuickUnlock { get; }
 }
 
 /// <summary>A file chosen by the user: its name and a bookmark to open it again later.</summary>

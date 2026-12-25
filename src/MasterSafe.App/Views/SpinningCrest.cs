@@ -10,7 +10,11 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Styling;
 
+#if MASTERSAFE_MOBILE
+namespace MasterSafe.Mobile.Views; // linked into the phone app
+#else
 namespace MasterSafe.App.Views;
+#endif
 
 /// <summary>
 /// The Vergara family crest turning like the one on the author's site (site.css, .crest), the same control as in the
@@ -59,7 +63,8 @@ public sealed class SpinningCrest : Control
 
     private static Bitmap Load(string name)
     {
-        using var stream = AssetLoader.Open(new Uri("avares://MasterSafe.App/Assets/" + name));
+        // The phone app links this file and the pictures, so the assembly is looked up.
+        using var stream = AssetLoader.Open(new Uri($"avares://{typeof(SpinningCrest).Assembly.GetName().Name}/Assets/{name}"));
         return new Bitmap(stream);
     }
 

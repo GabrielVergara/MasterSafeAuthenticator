@@ -49,6 +49,16 @@ internal sealed class AndroidPlatform(Context context) : IMobilePlatform
         clipboard.PrimaryClip = clip;
     }
 
+    public IQuickUnlock? QuickUnlock { get; } = OperatingSystem.IsAndroidVersionAtLeast(30) ? new AndroidQuickUnlock() : null;
+
+    // Only the fixed links of About come here.
+    public void OpenUrl(string url)
+    {
+        var intent = new Intent(Intent.ActionView, global::Android.Net.Uri.Parse(url));
+        intent.AddFlags(ActivityFlags.NewTask);
+        context.StartActivity(intent);
+    }
+
     public void ClearClipboard()
     {
         if (context.GetSystemService(Context.ClipboardService) is not ClipboardManager clipboard)

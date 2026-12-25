@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One permission: the internet, only for sync with the user's own WebDAV server (https only; no cleartext traffic).
+<!-- Two permissions: the internet, only for sync with the user's own WebDAV server (https only; no cleartext traffic),
+     and the fingerprint (USE_BIOMETRIC), only for the optional fingerprint or PIN unlock. Neither asks the user.
      Files come only through the system file picker, which the user drives. No backup: the app's folder is never copied
      off the phone. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="internalOnly">
   <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.USE_BIOMETRIC" />
   <application android:label="MasterSafe" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon"
                android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/no_backup"
                android:usesCleartextTraffic="false" android:supportsRtl="true" />

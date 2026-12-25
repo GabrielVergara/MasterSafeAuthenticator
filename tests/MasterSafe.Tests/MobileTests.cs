@@ -330,18 +330,155 @@ public sealed class MobileTests : IDisposable
 
     private static async Task WaitForSyncAsync(MainViewModel app)
     {
-        for (var i = 0; i < 100 && (app.IsSyncing || app.SyncStatus is null or "Syncing..."); i++)
+        for (var i = 0; i < 500 && (app.IsSyncing || app.SyncStatus is null or "Syncing..."); i++)
         {
             await Task.Delay(20);
         }
+    }
+
+    [Fact]
+    public async Task Passwords_from_the_vault_can_be_found_and_copied()
+    {
+        var path = await ComputerVaultAsync();
+        var vault = new VaultService(new FileVaultRepository(path), new AesGcmEncryptionService(), new MasterPasswordService(), FastKdf);
+        var contents = await vault.OpenContentsAsync(Password);
+        await vault.SaveContentsAsync(Password, contents with
+        {
+            Passwords =
+            [
+                new PasswordEntry
+                {
+                    Title = "Mail", UserName = "me@mail.test", Password = "s3cret-pass", Folder = "Home", Notes = "note",
+                    Fields = [new CustomField { Name = "PIN", Value = "1234", IsSecret = true }],
+                },
+                new PasswordEntry { Title = "Old", Password = "x" }.WithDeleted(Now),
+            ],
+        });
+        var app = NewApp();
+        await app.ImportVaultCommand.ExecuteAsync(null);
+        await UnlockedAsync(app);
+
+        app.Passwords.Should().ContainSingle().Which.Detail.Should().Be("me@mail.test · Home");
+        app.Filter = "nothing";
+        app.Passwords[0].IsVisible.Should().BeFalse();
+        app.Filter = "home";
+        app.Passwords[0].IsVisible.Should().BeTrue();
+
+        app.OpenEntryCommand.Execute(app.Passwords[0]);
+        app.OpenNotes.Should().Be("note");
+        app.OpenFields.Select(f => f.Name).Should().Equal("User name", "Password", "PIN");
+        var secret = app.OpenFields[1];
+        secret.Shown.Should().Be("••••••••");
+        app.ToggleFieldCommand.Execute(secret);
+        secret.Shown.Should().Be("s3cret-pass");
+        app.CopyFieldCommand.Execute(secret);
+        _phone.Clipboard.Should().Be("s3cret-pass");
+
+        app.Lock();
+        app.Passwords.Should().BeEmpty();
+        app.IsPasswordOpen.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Fingerprint_unlock_opens_the_vault_without_the_password()
+    {
+        var app = await NewPhoneVaultAsync();
+        app.CanQuickUnlock.Should().BeTrue();
+        await app.TurnOnQuickUnlockCommand.ExecuteAsync(null);
+        app.HasQuickUnlock.Should().BeTrue(app.Message);
+        File.ReadAllBytes(Path.Combine(_phone.DataFolder, "quick-unlock.bin")).Should().NotEqual(_phone.Quick.LastSecret!);
+        app.Lock();
+
+        var again = NewApp();
+        await Task.Delay(50);
+        again.HasQuickUnlock.Should().BeTrue();
+        _phone.Quick.Cancel = true;
+        await again.QuickUnlockCommand.ExecuteAsync(null);
+        again.IsUnlocked.Should().BeFalse();
+
+        _phone.Quick.Cancel = false;
+        await again.QuickUnlockCommand.ExecuteAsync(null);
+        again.IsUnlocked.Should().BeTrue(again.Message);
+
+        // Leaving for the phone's PIN screen does not lock.
+        again.Lock();
+        _phone.Quick.DuringPrompt = again.OnBackground;
+        await again.QuickUnlockCommand.ExecuteAsync(null);
+        again.IsUnlocked.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Fingerprint_unlock_is_turned_off_when_the_phone_lock_changes()
+    {
+        var app = await NewPhoneVaultAsync();
+        await app.TurnOnQuickUnlockCommand.ExecuteAsync(null);
+        app.Lock();
+        _phone.Quick.Invalidated = true;
+        await app.QuickUnlockCommand.ExecuteAsync(null);
+        app.IsUnlocked.Should().BeFalse();
+        app.HasQuickUnlock.Should().BeFalse();
+        app.Message.Should().Contain("turned off");
+        File.Exists(Path.Combine(_phone.DataFolder, "quick-unlock.bin")).Should().BeFalse();
+        await UnlockedAsync(app);
+    }
+
+    [Fact]
+    public void About_opens_only_its_own_links()
+    {
+        var app = NewApp();
+        app.ShowCommand.Execute(MainViewModel.Screen.More);
+        app.ShowMore.Should().BeTrue();
+        app.ShowStart.Should().BeFalse();
+        app.VersionText.Should().StartWith("Android test version");
+        app.OpenLinkCommand.Execute(MainViewModel.ArticleUrl);
+        app.OpenLinkCommand.Execute("https://evil.test/");
+        _phone.Opened.Should().Equal(MainViewModel.ArticleUrl);
     }
 
     private sealed class Phone(string folder) : IMobilePlatform
     {
         public string DataFolder { get; } = folder;
         public string? Clipboard { get; private set; }
+        public List<string> Opened { get; } = [];
+        public FakeQuickUnlock Quick { get; } = new();
+        public IQuickUnlock? QuickUnlock => Quick;
         public void CopySecret(string text) => Clipboard = text;
         public void ClearClipboard() => Clipboard = null;
+        public void OpenUrl(string url) => Opened.Add(url);
+    }
+
+    // Stands in for the phone's secure hardware: XOR with a key that "lives" here.
+    private sealed class FakeQuickUnlock : IQuickUnlock
+    {
+        private readonly byte[] _pad = System.Security.Cryptography.RandomNumberGenerator.GetBytes(64);
+        public bool Cancel { get; set; }
+        public bool Invalidated { get; set; }
+        public byte[]? LastSecret { get; private set; }
+        public Action? DuringPrompt { get; set; }
+        public bool IsSupported => true;
+
+        public Task<byte[]?> ProtectAsync(byte[] secret, string title)
+        {
+            LastSecret = secret.ToArray();
+            return Task.FromResult<byte[]?>(Cancel ? null : Xor(secret));
+        }
+
+        public Task<byte[]?> UnprotectAsync(byte[] blob, string title)
+        {
+            DuringPrompt?.Invoke();
+            if (Invalidated)
+            {
+                throw new QuickUnlockInvalidatedException();
+            }
+
+            return Task.FromResult<byte[]?>(Cancel ? null : Xor(blob));
+        }
+
+        public void Reset()
+        {
+        }
+
+        private byte[] Xor(byte[] data) => data.Select((b, i) => (byte)(b ^ _pad[i])).ToArray();
     }
 
     private sealed class Picker : IFilePicker

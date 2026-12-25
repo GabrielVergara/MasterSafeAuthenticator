@@ -21,8 +21,8 @@ flowchart TD
     Backup --> PQ[MasterSafe.PostQuantum<br/>ML-KEM, hybrid KEM, ML-DSA]
     Data[MasterSafe.Data<br/>EF Core SQLite, unused by the app] --> Core
     Cli[MasterSafe.Cli<br/>release signing] --> PQ
-    Mobile[MasterSafe.Mobile<br/>phone screens, own vault, sync] --> Backup
-    Android[MasterSafe.Android<br/>APK, internet only] --> Mobile
+    Mobile[MasterSafe.Mobile<br/>phone screens, own vault, passwords, sync] --> Backup
+    Android[MasterSafe.Android<br/>APK, internet and fingerprint] --> Mobile
     Tests[MasterSafe.Tests] -.-> App
     Tests -.-> Mobile
 ```

@@ -71,7 +71,7 @@ All three change how a vault is opened, so they need migration and rollback test
 
 | Item | Notes |
 | --- | --- |
-| Android test version | Started: own vault on the phone (made there or brought as a file), master password and key file, codes, add and delete accounts, WebDAV sync (join or start). Next: QR code scanning, fingerprint unlock, then passwords. Same vault format and sync |
+| Android test version | Started: own vault on the phone (made there or brought as a file), master password and key file, codes, add and delete accounts, WebDAV sync (join or start), passwords to look up and copy, fingerprint or phone PIN unlock, About. Next: QR code scanning, pairing with a computer by QR code and a one-time PIN, a list of the devices that sync. Same vault format and sync |
 | Flathub | When the points in [Distribution.md](Distribution.md) are met: a source build, more history and licence 1.3 |
 | Linux hardware unlock | FIDO2 through libfido2 |
 | Ignore simulated input for copying (optional) | On Windows, input made by another program is marked. MasterSafe could refuse copies started that way. Off by default, because voice control and other assistive tools work like that |

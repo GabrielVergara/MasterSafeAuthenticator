@@ -68,8 +68,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public enum Screen
     {
         Codes,
+        Passwords,
         Add,
         Sync,
+        More,
     }
 
     /// <summary>The codes, while unlocked.</summary>
@@ -87,7 +89,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private bool _requiresKeyFile;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowStart), nameof(ShowUnlock), nameof(ShowCodes), nameof(ShowAdd), nameof(ShowSync))]
+    [NotifyPropertyChangedFor(nameof(ShowStart), nameof(ShowUnlock), nameof(ShowCodes), nameof(ShowPasswords), nameof(ShowAdd), nameof(ShowSync))]
     [NotifyCanExecuteChangedFor(nameof(UnlockCommand), nameof(CreateVaultCommand))]
     private bool _isUnlocked;
 
@@ -109,7 +111,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>Which screen shows while unlocked.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowCodes), nameof(ShowAdd), nameof(ShowSync))]
+    [NotifyPropertyChangedFor(nameof(ShowStart), nameof(ShowUnlock), nameof(ShowCodes), nameof(ShowPasswords), nameof(ShowAdd), nameof(ShowSync), nameof(ShowMore))]
     private Screen _page;
 
     [ObservableProperty]
@@ -152,14 +154,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>The first screen: no vault on the phone yet.</summary>
-    public bool ShowStart => !HasVault && !IsUnlocked;
+    public bool ShowStart => !HasVault && !IsUnlocked && Page != Screen.More;
 
     /// <summary>The sign-in screen.</summary>
-    public bool ShowUnlock => HasVault && !IsUnlocked;
+    public bool ShowUnlock => HasVault && !IsUnlocked && Page != Screen.More;
 
     public bool ShowCodes => IsUnlocked && Page == Screen.Codes;
 
+    public bool ShowPasswords => IsUnlocked && Page == Screen.Passwords;
+
     public bool ShowAdd => IsUnlocked && Page == Screen.Add;
+
+    /// <summary>About, and while unlocked the fingerprint setting. Open from the sign-in screen too.</summary>
+    public bool ShowMore => Page == Screen.More;
 
     public bool ShowSync => IsUnlocked && Page == Screen.Sync;
 
@@ -173,6 +180,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         Message = null;
         PendingDelete = null;
+        CloseEntry();
         Page = page;
     }
 
@@ -214,6 +222,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Message = null;
         try
         {
+            ForgetQuickUnlock();
             var vault = NewVault();
             var password = SecretText.From(Password);
             await Task.Run(() => vault.CreateAsync(password));
@@ -252,6 +261,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
+        ForgetQuickUnlock();
         await File.WriteAllBytesAsync(_vaultPath, bytes);
         if (!await IsVaultAsync(_vaultPath))
         {
@@ -326,8 +336,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     private async Task OpenAsync(VaultService vault, SecretText password)
+        => await OpenWithKeyAsync(vault, await Task.Run(() => vault.DeriveKeyAsync(password)));
+
+    // Takes the key: it is kept for the session, or wiped when the vault does not open.
+    private async Task OpenWithKeyAsync(VaultService vault, byte[] key)
     {
-        var key = await Task.Run(() => vault.DeriveKeyAsync(password));
         try
         {
             _contents = await vault.OpenWithKeyAsync(key);
@@ -361,6 +374,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         Codes.Clear();
+        CloseEntry();
+        Passwords.Clear();
         _vault?.UseKeyFile(null);
         _vault = null;
         if (_key is not null)
@@ -398,6 +413,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>Called when the app goes to the background: the vault locks and the clipboard is emptied.</summary>
     public void OnBackground()
     {
+        if (_isPrompting)
+        {
+            return;
+        }
+
         if (IsUnlocked)
         {
             _clipboardTimer?.Cancel();
@@ -462,6 +482,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         Tick();
+        ListPasswords();
         ApplyFilter();
     }
 
@@ -473,6 +494,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             row.IsVisible = text.Length == 0
                 || row.Issuer.Contains(text, StringComparison.CurrentCultureIgnoreCase)
                 || row.Label.Contains(text, StringComparison.CurrentCultureIgnoreCase);
+        }
+
+        foreach (var row in Passwords)
+        {
+            row.IsVisible = text.Length == 0 || row.Matches(text);
         }
     }
 
@@ -527,6 +553,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         HasVault = File.Exists(_vaultPath);
         KeyFileName = HasVault ? _settings.KeyFileName : null;
+        HasQuickUnlock = HasVault && CanQuickUnlock && File.Exists(QuickUnlockPath);
         RequiresKeyFile = HasVault && await NewVault().RequiresKeyFileAsync();
     }
 

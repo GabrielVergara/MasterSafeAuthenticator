@@ -2,9 +2,13 @@
   <!-- The phone app's screens and logic, shared by MasterSafe.Android and the tests. No Android code here. -->
   <PropertyGroup>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <DefineConstants>$(DefineConstants);MASTERSAFE_MOBILE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
+    <!-- The turning Vergara crest of About, shared with the computer app. -->
+    <AvaloniaResource Include="..\MasterSafe.App\Assets\vergara-crest*.png" Link="Assets\%(Filename)%(Extension)" />
+    <Compile Include="..\MasterSafe.App\Views\SpinningCrest.cs" Link="Views\SpinningCrest.cs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.1" />

@@ -212,8 +212,8 @@ MasterSafe.slnx
 ├─ src/MasterSafe.Backup       # Encrypted .sauth backups (password or recovery key), local + WebDAV
 ├─ src/MasterSafe.Platform     # System tray abstraction, Windows Hello and FIDO2 security-key unlock providers
 ├─ src/MasterSafe.App          # Avalonia 12 MVVM desktop UI
-├─ src/MasterSafe.Mobile       # Phone screens and logic (Android test version): own vault, accounts, WebDAV sync; tested on the PC
-├─ src/MasterSafe.Android      # Android APK head: internet only (sync), no backup, no screenshots
+├─ src/MasterSafe.Mobile       # Phone screens and logic (Android test version): own vault, accounts, passwords, WebDAV sync, fingerprint unlock; tested on the PC
+├─ src/MasterSafe.Android      # Android APK head: internet (sync) and fingerprint only, no backup, no screenshots
 ├─ src/MasterSafe.Cli          # Release tools: verify-release, verify, fingerprint, check-installed, keygen, sign, manifest
 ├─ tests/MasterSafe.Tests      # Unit tests (RFC vectors, vault security, view models)
 ├─ installer/                  # Windows (Inno Setup) and Linux (tar.gz) packaging

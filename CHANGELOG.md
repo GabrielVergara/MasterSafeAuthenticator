@@ -25,11 +25,21 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - Sync through WebDAV, the same sync as between computers: join with the sync code from a computer, or start a new sync
   from the phone and type its code on the computers. The phone syncs after unlocking and after each change. The address,
   login and sync key are kept inside the encrypted vault.
-- Its only permission is the internet, for sync (https only). It keeps no backup, blocks screenshots, locks and empties
+- Passwords: the passwords from the vault are listed, with search, and each one opens to show and copy its user name,
+  password, website, notes and extra fields. Secret fields stay hidden until shown. Adding and changing passwords is
+  done on the computer for now.
+- Unlock with a fingerprint or the phone's PIN (Android 11 or newer), turned on under More. The vault key is encrypted
+  with an AES-256-GCM key in the Android Keystore (StrongBox when the phone has it) that works only right after a
+  strong fingerprint or the phone's PIN, only while the phone is unlocked, and is deleted by Android when a fingerprint
+  is added; then the master password is needed again. The master password is never stored.
+- More also shows About: version, the turning Vergara crest, the author, and links to the article, support, the source
+  code and the author's site.
+- Its permissions are the internet, for sync (https only), and the fingerprint, for the optional unlock. It keeps no backup, blocks screenshots, locks and empties
   the clipboard when it goes to the background, and removes a copied code after 30 seconds. Counter-based (HOTP) codes
   stay on the computer.
 - Fixed: syncing closed the app. Release trimming removed parameter names that the vault's JSON reader needs; they are
   kept now. An error that nothing catches is shown and kept, with a button to copy it, instead of closing the app.
+- Fixed: opening the app again while Android still held its old screen stopped the app; there is only one screen now.
 
 ### Build
 - Dependabot NuGet pull requests now run their own required checks after the lock files are refreshed. Before, the
