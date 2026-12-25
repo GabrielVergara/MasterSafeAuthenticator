@@ -185,6 +185,24 @@
 
       <Border Classes="card">
         <StackPanel Spacing="12">
+          <TextBlock Text="Key file" Classes="h2" />
+          <TextBlock Text="{Binding KeyFileSummary}" TextWrapping="Wrap" />
+          <TextBlock Classes="hint" TextWrapping="Wrap"
+                     Text="A key file is a small file needed together with the master password, so someone who steals the vault cannot open it by guessing the password. Keep it apart from the vault, for example on a USB stick, and keep a copy somewhere safe. Windows Hello, the security key and the recovery key still open the vault without it. Other computers that open this vault need a copy of the file." />
+          <StackPanel>
+            <TextBlock Text="Master password" Classes="label" />
+            <v:SecretTextBox Classes="revealPasswordButton" Text="{Binding KeyFilePassword, Mode=TwoWay}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="accent" Content="{Binding CreateKeyFileText}" Command="{Binding CreateKeyFileCommand}" />
+            <Button Content="Stop using a key file" IsVisible="{Binding HasKeyFile}" Command="{Binding RemoveKeyFileCommand}" />
+          </StackPanel>
+          <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding KeyFileStatus}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="12">
           <TextBlock Text="Change master password" Classes="h2" />
           <TextBlock Classes="hint" Text="The new password protects your vault key from now on. Windows Hello keeps working. Choose a long passphrase you will remember." />
           <StackPanel>

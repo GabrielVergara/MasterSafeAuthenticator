@@ -5,7 +5,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 ## Unreleased
 
 ### Security
-- Key file, step 1 (core only, not in the app yet): a vault can need a small `.mskey` file together with the master
+- Key file: Settings, Key file creates a `.mskey` file, replaces it or stops using it (the master password is asked
+  each time). The sign-in screen then asks for the file and remembers where it is on this computer. A vault can need a small `.mskey` file together with the master
   password, so a stolen vault cannot be opened by guessing the password alone. Windows Hello, the security key and the
   recovery key still open it without the file. Turning it on, changing it or the password forgets the old copies of the
   vault file, which open without it. Versions 1.9 and older report a wrong password for such a vault.

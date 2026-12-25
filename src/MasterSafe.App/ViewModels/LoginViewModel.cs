@@ -6,6 +6,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MasterSafe.App.Services;
 using MasterSafe.Core;
 using MasterSafe.Crypto;
 
@@ -41,6 +42,33 @@ public sealed partial class LoginViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _confirmPassword = string.Empty;
+
+    /// <summary>True when the master password of this vault only works together with its key file.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(KeyFileText))]
+    private bool _requiresKeyFile;
+
+    /// <summary>The key file chosen on this computer, remembered between sign-ins. Only the path, never the key.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(KeyFileText))]
+    private string? _keyFilePath;
+
+    /// <summary>Which key file will be used.</summary>
+    public string KeyFileText => KeyFilePath is null
+        ? Loc.T("No key file chosen yet.")
+        : Loc.T($"Key file: {Path.GetFileName(KeyFilePath)}");
+
+    /// <summary>Asks for the key file. Set by the shell.</summary>
+    public Func<Task>? ChooseKeyFileRequested { get; set; }
+
+    [RelayCommand]
+    private async Task ChooseKeyFileAsync()
+    {
+        if (ChooseKeyFileRequested is not null)
+        {
+            await ChooseKeyFileRequested();
+        }
+    }
 
     /// <summary>The "forgot your master password" panel. Set by the shell.</summary>
     public ForgotPasswordViewModel Forgot { get; set; } = new();

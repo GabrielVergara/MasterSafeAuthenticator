@@ -374,6 +374,61 @@ public sealed partial class SettingsViewModel : ViewModelBase
         }
     }
 
+    /// <summary>True when the master password of this vault only works together with a key file.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(KeyFileSummary), nameof(CreateKeyFileText))]
+    private bool _hasKeyFile;
+
+    /// <summary>Says whether a key file is needed.</summary>
+    public string KeyFileSummary => HasKeyFile
+        ? Loc.T("On: the master password only opens this vault together with its key file.")
+        : Loc.T("Off: the master password alone opens this vault.");
+
+    /// <summary>Text of the button that makes a key file.</summary>
+    public string CreateKeyFileText => HasKeyFile ? Loc.T("Replace the key file...") : Loc.T("Create a key file...");
+
+    /// <summary>The master password, typed to turn the key file on, replace it or turn it off.</summary>
+    [ObservableProperty]
+    private string _keyFilePassword = string.Empty;
+
+    [ObservableProperty]
+    private string? _keyFileStatus;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CreateKeyFileCommand), nameof(RemoveKeyFileCommand))]
+    private bool _isChangingKeyFile;
+
+    /// <summary>Given the master password and true to make a new key file (false to stop needing one), returns a message.</summary>
+    public Func<SecretText, bool, Task<string>>? KeyFileHandler { get; set; }
+
+    private bool CanChangeKeyFile => !IsChangingKeyFile && KeyFileHandler is not null;
+
+    [RelayCommand(CanExecute = nameof(CanChangeKeyFile))]
+    private Task CreateKeyFileAsync() => ChangeKeyFileAsync(create: true);
+
+    [RelayCommand(CanExecute = nameof(CanChangeKeyFile))]
+    private Task RemoveKeyFileAsync() => ChangeKeyFileAsync(create: false);
+
+    private async Task ChangeKeyFileAsync(bool create)
+    {
+        if (KeyFileHandler is null || KeyFilePassword.Length == 0)
+        {
+            KeyFileStatus = Loc.T("Type your master password first.");
+            return;
+        }
+
+        IsChangingKeyFile = true;
+        try
+        {
+            KeyFileStatus = await KeyFileHandler(SecretText.From(KeyFilePassword), create);
+        }
+        finally
+        {
+            KeyFilePassword = string.Empty;
+            IsChangingKeyFile = false;
+        }
+    }
+
     [RelayCommand]
     private async Task ChangePasswordAsync()
     {
