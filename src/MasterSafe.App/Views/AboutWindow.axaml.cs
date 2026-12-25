@@ -4,6 +4,7 @@
 // License: See LICENSE
 
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
@@ -47,22 +48,52 @@ public partial class AboutWindow : Window
         SpinCrest();
     }
 
-    // The crest turns slowly like a coin, as on the author's site. Not when the system asks for less motion.
+    // The crest turns like a coin, as on the author's site: a 3D turn with perspective, the back the right way round and a
+    // little darker, a dark edge that gives it thickness, and a shadow that narrows as it turns. Still with reduced motion.
     private void SpinCrest()
     {
-        if (MotionPreference.IsReduced() || this.FindControl<Image>("Crest")?.RenderTransform is not ScaleTransform turn)
+        var face = this.FindControl<Image>("Crest");
+        var edge = this.FindControl<Image>("CrestEdge");
+        var shadow = this.FindControl<Ellipse>("CrestShadow");
+        if (face is null || edge is null || shadow?.RenderTransform is not ScaleTransform shadowScale)
         {
             return;
         }
 
+        edge.IsVisible = shadow.IsVisible = !MotionPreference.IsReduced();
+        if (!edge.IsVisible)
+        {
+            return;
+        }
+
+        var turn = new Rotate3DTransform(0, 0, 0, 0, 0, 0, CrestDepth);
+        var thin = new ScaleTransform();
+        face.RenderTransform = turn;
+        edge.RenderTransform = thin;
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
-        timer.Tick += (_, _) => turn.ScaleX = Math.Cos(clock.Elapsed.TotalSeconds * Math.PI * 2 / CrestTurnSeconds);
+        var timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(16) };
+        timer.Tick += (_, _) =>
+        {
+            var angle = clock.Elapsed.TotalSeconds * 360 / CrestTurnSeconds % 360;
+            var cos = Math.Cos(angle * Math.PI / 180);
+            var back = cos < 0;
+
+            // Seen from behind the turn mirrors the picture; flipping it back shows the back the right way round.
+            turn.AngleY = back ? angle - 180 : angle;
+            face.Opacity = back ? 0.85 : 1;
+
+            // The edge never gets thinner than the coin is thick, so edge-on it is a dark sliver, not nothing.
+            thin.ScaleX = Math.Max(Math.Abs(cos), 0.12);
+            shadowScale.ScaleX = 0.25 + 0.75 * Math.Abs(cos);
+            shadow.Opacity = 0.6 + 0.4 * Math.Abs(cos);
+        };
         Opened += (_, _) => timer.Start();
         Closed += (_, _) => timer.Stop();
     }
 
-    private const double CrestTurnSeconds = 6;
+    private const double CrestDepth = 190;
+
+    private const double CrestTurnSeconds = 7;
 
     private void InitializeComponent() => AvaloniaXamlLoader.Load(this);
 
