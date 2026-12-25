@@ -43,5 +43,5 @@ nothing from it is shipped). Both apply to Windows builds only.
 
 CI runs `dotnet list package --vulnerable --include-transitive` on Ubuntu and Windows. At the time of writing nothing is
 reported. `Tmds.DBus.Protocol` (used by Avalonia on Linux) was affected by GHSA-xrw6-gwf8-vvr9 (CVE-2026-39959). Avalonia 12 depends on the
-fixed 0.94.1 or newer, so no separate pin is needed any more. The Linux build has not been run on a Linux desktop yet, so
-test the Linux tray and notifications after each upgrade.
+fixed 0.94.1 or newer, so no separate pin is needed any more. The Linux build was tested on a Linux Mint desktop; test the Linux
+tray and notifications again after each upgrade.

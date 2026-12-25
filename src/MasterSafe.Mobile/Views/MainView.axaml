@@ -7,22 +7,49 @@
     <TextBlock DockPanel.Dock="Bottom" Classes="hint" Margin="0,8,0,0" Text="{Binding Message}"
                IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
+    <!-- Unlocked: the menu -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*,*,*" ColumnSpacing="6" Margin="0,0,0,12" IsVisible="{Binding IsUnlocked}">
+      <Button Content="Codes" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+              Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Codes}" />
+      <Button Grid.Column="1" Content="Add" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+              Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Add}" />
+      <Button Grid.Column="2" Content="Sync" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+              Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Sync}" />
+      <Button Grid.Column="3" Content="Lock" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+              Command="{Binding LockCommand}" />
+    </Grid>
+
     <Panel>
-      <!-- First run: choose the synced vault -->
-      <StackPanel Spacing="16" IsVisible="{Binding ShowChooseVault}" VerticalAlignment="Center">
-        <Image Source="avares://MasterSafe.Mobile/Assets/logo-256.png" Width="96" HorizontalAlignment="Center" />
-        <TextBlock Classes="h1" Text="MasterSafe Authenticator" HorizontalAlignment="Center" TextWrapping="Wrap" />
-        <TextBlock Classes="hint" Text="Test version. It opens the vault that MasterSafe on your computer syncs to a folder, such as Nextcloud, OneDrive or Google Drive, and shows its codes. The phone only reads the vault and never changes it." />
-        <Button Content="Choose your vault" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                Command="{Binding ChooseVaultCommand}" />
-      </StackPanel>
+      <!-- First run: make a vault here or bring one -->
+      <ScrollViewer IsVisible="{Binding ShowStart}">
+        <StackPanel Spacing="16" VerticalAlignment="Center">
+          <Image Source="avares://MasterSafe.Mobile/Assets/logo-256.png" Width="96" HorizontalAlignment="Center" />
+          <TextBlock Classes="h1" Text="MasterSafe Authenticator" HorizontalAlignment="Center" TextWrapping="Wrap" />
+          <StackPanel Spacing="12" IsVisible="{Binding !IsCreating}">
+            <TextBlock Classes="hint" Text="Test version. Make a vault on this phone, then add your accounts here or sync with MasterSafe on your computer through your WebDAV server." />
+            <Button Classes="accent" Content="Make a vault on this phone" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Command="{Binding StartCreateCommand}" />
+            <Button Content="Bring a vault file" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Command="{Binding ImportVaultCommand}" />
+            <TextBlock Classes="hint" Text="To use the vault from your computer, make a vault here with any master password, then open Sync and join with the computer's sync code. The accounts come over by themselves." />
+          </StackPanel>
+          <StackPanel Spacing="12" IsVisible="{Binding IsCreating}">
+            <TextBlock Classes="hint" Text="Choose a master password of at least 12 characters. Nobody can reset it, so keep it safe." />
+            <TextBox PasswordChar="●" PlaceholderText="Master password" Text="{Binding Password}" />
+            <TextBox PasswordChar="●" PlaceholderText="The same password again" Text="{Binding ConfirmPassword}" />
+            <Button Classes="accent" Content="Make the vault" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Command="{Binding CreateVaultCommand}" />
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+            <Button Content="Back" HorizontalAlignment="Center" Command="{Binding CancelCreateCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
 
       <!-- Sign in -->
       <StackPanel Spacing="14" IsVisible="{Binding ShowUnlock}" VerticalAlignment="Center">
         <Image Source="avares://MasterSafe.Mobile/Assets/logo-256.png" Width="80" HorizontalAlignment="Center" />
         <TextBlock Classes="h1" Text="Unlock your vault" HorizontalAlignment="Center" />
-        <TextBlock Classes="hint" Text="{Binding VaultName}" HorizontalAlignment="Center" />
-        <TextBox PasswordChar="●" Watermark="Master password" Text="{Binding Password}" />
+        <TextBox PasswordChar="●" PlaceholderText="Master password" Text="{Binding Password}" />
         <StackPanel Spacing="6" IsVisible="{Binding RequiresKeyFile}">
           <TextBlock Text="{Binding KeyFileText}" TextWrapping="Wrap" />
           <Button Content="Choose key file" Command="{Binding ChooseKeyFileCommand}" />
@@ -30,37 +57,104 @@
         <Button Content="Unlock" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                 Classes="accent" Command="{Binding UnlockCommand}" />
         <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
-        <Button Content="Use another vault" HorizontalAlignment="Center" Command="{Binding ForgetVaultCommand}" />
       </StackPanel>
 
       <!-- Codes -->
-      <DockPanel IsVisible="{Binding IsUnlocked}">
-        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
-          <TextBox Watermark="Search" Text="{Binding Filter}" />
-          <Button Grid.Column="1" Content="Lock" Margin="8,0,0,0" Command="{Binding LockCommand}" />
-        </Grid>
+      <DockPanel IsVisible="{Binding ShowCodes}">
+        <TextBox DockPanel.Dock="Top" PlaceholderText="Search" Text="{Binding Filter}" Margin="0,0,0,10" />
+        <Border DockPanel.Dock="Top" Classes="card" Padding="12" Margin="0,0,0,10" IsVisible="{Binding IsAskingDelete}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding DeleteQuestion}" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="danger" Content="Delete" Command="{Binding ConfirmDeleteCommand}" />
+              <Button Content="Keep it" Command="{Binding CancelDeleteCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
         <ScrollViewer>
           <ItemsControl ItemsSource="{Binding Codes}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:CodeRow">
-                <Button IsVisible="{Binding IsVisible}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                        Margin="0,0,0,8" Padding="14,10" IsEnabled="{Binding !IsCounterBased}"
-                        Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).CopyCommand}"
-                        CommandParameter="{Binding}">
-                  <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
-                    <TextBlock Text="{Binding Issuer}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Row="1" Text="{Binding Label}" Opacity="0.7" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="1" Grid.RowSpan="2" Text="{Binding Code}" FontSize="26" FontFamily="monospace"
-                               VerticalAlignment="Center" />
-                    <ProgressBar Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0" Minimum="0" Maximum="1" Height="4"
-                                 MinHeight="4" Value="{Binding Progress}" IsVisible="{Binding !IsCounterBased}" />
-                  </Grid>
-                </Button>
+                <Grid IsVisible="{Binding IsVisible}" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                  <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                          Padding="14,10" IsEnabled="{Binding !IsCounterBased}"
+                          Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).CopyCommand}"
+                          CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                      <TextBlock Text="{Binding Issuer}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Row="1" Text="{Binding Label}" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Grid.RowSpan="2" Text="{Binding Code}" FontSize="26" FontFamily="monospace"
+                                 VerticalAlignment="Center" />
+                      <ProgressBar Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0" Minimum="0" Maximum="1" Height="4"
+                                   MinHeight="4" Value="{Binding Progress}" IsVisible="{Binding !IsCounterBased}" />
+                    </Grid>
+                  </Button>
+                  <Button Grid.Column="1" Content="✕" Margin="6,0,0,0" VerticalAlignment="Stretch" Padding="12,0"
+                          AutomationProperties.Name="Delete"
+                          Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).AskDeleteCommand}"
+                          CommandParameter="{Binding}" />
+                </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </ScrollViewer>
       </DockPanel>
+
+      <!-- Add an account -->
+      <ScrollViewer IsVisible="{Binding ShowAdd}">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="h1" Text="Add an account" />
+          <TextBlock Classes="hint" Text="Paste the otpauth:// link that the site's QR code holds, or type the secret key the site shows under its QR code." />
+          <TextBox PlaceholderText="otpauth://totp/…" Text="{Binding AddLink}" TextWrapping="Wrap" />
+          <TextBlock Classes="hint" Text="Or type it in:" />
+          <TextBox PlaceholderText="Service, for example GitHub" Text="{Binding AddIssuer}" />
+          <TextBox PlaceholderText="Account name or email (optional)" Text="{Binding AddLabel}" />
+          <TextBox PasswordChar="●" PlaceholderText="Secret key" Text="{Binding AddSecret}" />
+          <Button Classes="accent" Content="Add" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Command="{Binding AddAccountCommand}" />
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Sync -->
+      <ScrollViewer IsVisible="{Binding ShowSync}">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="h1" Text="Sync" />
+          <TextBlock Classes="hint" Text="Keeps this vault the same as on your computers, through your WebDAV server. Only encrypted files go there, locked with a random sync code." />
+
+          <StackPanel Spacing="10" IsVisible="{Binding ShowSyncForm}">
+            <TextBox PlaceholderText="https://… (WebDAV folder)" Text="{Binding WebDavUrl}" />
+            <TextBox PlaceholderText="User name" Text="{Binding WebDavUser}" />
+            <TextBox PasswordChar="●" PlaceholderText="WebDAV password" Text="{Binding WebDavPassword}" />
+            <TextBlock Text="Already syncing on a computer? Type its sync code:" TextWrapping="Wrap" />
+            <TextBox PasswordChar="●" PlaceholderText="Sync code" Text="{Binding JoinCode}" />
+            <Button Classes="accent" Content="Join with this code" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Command="{Binding JoinSyncCommand}" />
+            <TextBlock Text="Or, for a vault started on this phone:" TextWrapping="Wrap" Margin="0,8,0,0" />
+            <Button Content="Start a new sync from this phone" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Command="{Binding StartSyncCommand}" />
+          </StackPanel>
+
+          <StackPanel Spacing="10" IsVisible="{Binding HasSync}">
+            <TextBlock Text="{Binding WebDavUrl}" TextWrapping="Wrap" />
+            <Button Classes="accent" Content="Sync now" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Command="{Binding SyncNowCommand}" />
+            <Button Content="Show or hide the sync code" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Command="{Binding ToggleSyncCodeCommand}" />
+            <Button Classes="danger" Content="Stop syncing on this phone" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Command="{Binding StopSyncCommand}" />
+          </StackPanel>
+
+          <StackPanel Spacing="8" IsVisible="{Binding IsCodeShown}">
+            <TextBlock TextWrapping="Wrap" Text="Type this code on your computers (Backup, Sync, Join with this code). Anyone with this code and access to the sync files can read your vault, so keep it like a password." />
+            <SelectableTextBlock Text="{Binding ShownCode}" FontFamily="monospace" TextWrapping="Wrap" />
+            <Button Content="Copy the code" Command="{Binding CopySyncCodeCommand}" />
+          </StackPanel>
+
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsSyncing}" />
+          <TextBlock Text="{Binding SyncStatus}" TextWrapping="Wrap"
+                     IsVisible="{Binding SyncStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </ScrollViewer>
     </Panel>
   </DockPanel>
 </UserControl>

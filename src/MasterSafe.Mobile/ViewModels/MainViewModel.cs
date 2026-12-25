@@ -8,6 +8,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using MasterSafe.Backup;
 using MasterSafe.Core;
 using MasterSafe.Crypto;
 using MasterSafe.Mobile.Services;
@@ -15,14 +16,17 @@ using MasterSafe.Mobile.Services;
 namespace MasterSafe.Mobile.ViewModels;
 
 /// <summary>
-/// The phone app, first version: opens the vault that the computer syncs, read-only, and shows its codes. The vault is
-/// read through the system file picker and copied into the app's private folder, so it still opens offline. The phone
-/// never writes the vault, so it cannot cause sync conflicts.
+/// The phone app. The phone keeps its own vault in the app's private folder: made on the phone, or a copy of a vault file
+/// chosen once. Accounts can be added and deleted (MainViewModel.Accounts.cs), and the vault can sync with the computers
+/// through WebDAV, by joining with a sync code or by starting a new sync from the phone (MainViewModel.Sync.cs).
 /// </summary>
 public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
     /// <summary>Vault files are far smaller than this.</summary>
     public const long MaxVaultBytes = 64L * 1024 * 1024;
+
+    /// <summary>The same rule as on the computer.</summary>
+    public const int MinPasswordLength = 12;
 
     /// <summary>How long a copied code stays on the clipboard.</summary>
     public static readonly TimeSpan ClipboardTime = TimeSpan.FromSeconds(30);
@@ -30,30 +34,48 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly IMobilePlatform _platform;
     private readonly IFilePicker _picker;
     private readonly Func<DateTimeOffset> _clock;
+    private readonly Argon2Parameters? _kdf;
     private readonly string _settingsPath;
-    private readonly string _vaultCopyPath;
+    private readonly string _vaultPath;
+    private readonly SemaphoreSlim _saveLock = new(1, 1);
     private MobileSettings _settings;
     private VaultService? _vault;
+    private byte[]? _key;
+    private VaultContents _contents = new();
     private CancellationTokenSource? _clipboardTimer;
 
-    public MainViewModel(IMobilePlatform platform, IFilePicker picker, Func<DateTimeOffset>? clock = null)
+    /// <param name="providerFactory">Makes the sync place from the settings; WebDAV when not given.</param>
+    /// <param name="kdf">Argon2id settings for a new vault; the standard ones when not given.</param>
+    public MainViewModel(
+        IMobilePlatform platform, IFilePicker picker, Func<DateTimeOffset>? clock = null,
+        Func<SyncSettings, IBackupProvider>? providerFactory = null, Argon2Parameters? kdf = null)
     {
         _platform = platform;
         _picker = picker;
         _clock = clock ?? (() => DateTimeOffset.UtcNow);
+        _providerFactory = providerFactory ?? CreateWebDavProvider;
+        _kdf = kdf;
         Directory.CreateDirectory(platform.DataFolder);
         _settingsPath = Path.Combine(platform.DataFolder, "mobile-settings.json");
-        _vaultCopyPath = Path.Combine(platform.DataFolder, "vault.sauth");
+        _vaultPath = Path.Combine(platform.DataFolder, "vault.sauth");
         _settings = LoadSettings();
         _ = RefreshVaultStateAsync();
+    }
+
+    /// <summary>The screens shown while unlocked.</summary>
+    public enum Screen
+    {
+        Codes,
+        Add,
+        Sync,
     }
 
     /// <summary>The codes, while unlocked.</summary>
     public ObservableCollection<CodeRow> Codes { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasVault), nameof(ShowChooseVault), nameof(ShowUnlock))]
-    private string? _vaultName;
+    [NotifyPropertyChangedFor(nameof(ShowStart), nameof(ShowUnlock))]
+    private bool _hasVault;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(KeyFileText))]
@@ -63,17 +85,30 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private bool _requiresKeyFile;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowChooseVault), nameof(ShowUnlock))]
-    [NotifyCanExecuteChangedFor(nameof(UnlockCommand))]
+    [NotifyPropertyChangedFor(nameof(ShowStart), nameof(ShowUnlock), nameof(ShowCodes), nameof(ShowAdd), nameof(ShowSync))]
+    [NotifyCanExecuteChangedFor(nameof(UnlockCommand), nameof(CreateVaultCommand))]
     private bool _isUnlocked;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(UnlockCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UnlockCommand), nameof(CreateVaultCommand))]
     private bool _isBusy;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(UnlockCommand))]
+    [NotifyCanExecuteChangedFor(nameof(UnlockCommand), nameof(CreateVaultCommand))]
     private string _password = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CreateVaultCommand))]
+    private string _confirmPassword = string.Empty;
+
+    /// <summary>The first screen shows the form for a new vault.</summary>
+    [ObservableProperty]
+    private bool _isCreating;
+
+    /// <summary>Which screen shows while unlocked.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowCodes), nameof(ShowAdd), nameof(ShowSync))]
+    private Screen _page;
 
     [ObservableProperty]
     private string? _message;
@@ -81,14 +116,17 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string _filter = string.Empty;
 
-    /// <summary>True once a vault has been chosen.</summary>
-    public bool HasVault => VaultName is not null;
-
-    /// <summary>The first screen: no vault yet.</summary>
-    public bool ShowChooseVault => !HasVault && !IsUnlocked;
+    /// <summary>The first screen: no vault on the phone yet.</summary>
+    public bool ShowStart => !HasVault && !IsUnlocked;
 
     /// <summary>The sign-in screen.</summary>
     public bool ShowUnlock => HasVault && !IsUnlocked;
+
+    public bool ShowCodes => IsUnlocked && Page == Screen.Codes;
+
+    public bool ShowAdd => IsUnlocked && Page == Screen.Add;
+
+    public bool ShowSync => IsUnlocked && Page == Screen.Sync;
 
     /// <summary>Which key file will be used.</summary>
     public string KeyFileText => KeyFileName is null ? "No key file chosen yet." : $"Key file: {KeyFileName}";
@@ -96,10 +134,77 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     partial void OnFilterChanged(string value) => ApplyFilter();
 
     [RelayCommand]
-    private async Task ChooseVaultAsync()
+    private void Show(Screen page)
     {
         Message = null;
-        var picked = await _picker.PickAsync("Choose your MasterSafe vault (vault.sauth)");
+        PendingDelete = null;
+        Page = page;
+    }
+
+    // ------------------------------------------------------------------ first screen
+
+    [RelayCommand]
+    private void StartCreate()
+    {
+        Message = null;
+        IsCreating = true;
+    }
+
+    [RelayCommand]
+    private void CancelCreate()
+    {
+        IsCreating = false;
+        Password = ConfirmPassword = string.Empty;
+    }
+
+    private bool CanCreate => !IsBusy && !IsUnlocked && Password.Length > 0 && ConfirmPassword.Length > 0;
+
+    /// <summary>Makes a new, empty vault on the phone and opens it.</summary>
+    [RelayCommand(CanExecute = nameof(CanCreate))]
+    private async Task CreateVaultAsync()
+    {
+        if (Password.Length < MinPasswordLength)
+        {
+            Message = $"The master password must be at least {MinPasswordLength} characters. A phrase of several words works well.";
+            return;
+        }
+
+        if (!string.Equals(Password, ConfirmPassword, StringComparison.Ordinal))
+        {
+            Message = "The two passwords are not the same.";
+            return;
+        }
+
+        IsBusy = true;
+        Message = null;
+        try
+        {
+            var vault = NewVault();
+            var password = SecretText.From(Password);
+            await Task.Run(() => vault.CreateAsync(password));
+            ConfirmPassword = string.Empty;
+            IsCreating = false;
+            HasVault = true;
+            await OpenAsync(vault, password);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException)
+        {
+            TryDelete(_vaultPath);
+            HasVault = false;
+            Message = $"The vault could not be made: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>Copies a vault file onto the phone once. From then on the phone's copy is its own vault.</summary>
+    [RelayCommand]
+    private async Task ImportVaultAsync()
+    {
+        Message = null;
+        var picked = await _picker.PickAsync("Choose a MasterSafe vault file (.sauth)");
         if (picked is null)
         {
             return;
@@ -112,16 +217,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        await File.WriteAllBytesAsync(_vaultCopyPath, bytes);
-        if (!await IsVaultAsync(_vaultCopyPath))
+        await File.WriteAllBytesAsync(_vaultPath, bytes);
+        if (!await IsVaultAsync(_vaultPath))
         {
-            File.Delete(_vaultCopyPath);
+            File.Delete(_vaultPath);
             Message = "That is not a MasterSafe vault.";
             return;
         }
 
-        _settings = _settings with { VaultBookmark = picked.Bookmark, VaultName = picked.Name };
-        SaveSettings();
         await RefreshVaultStateAsync();
     }
 
@@ -138,16 +241,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    [RelayCommand]
-    private void ForgetVault()
-    {
-        Lock();
-        _settings = new MobileSettings();
-        SaveSettings();
-        TryDelete(_vaultCopyPath);
-        VaultName = KeyFileName = null;
-        RequiresKeyFile = false;
-    }
+    // ------------------------------------------------------------------ unlock and lock
 
     private bool CanUnlock => !IsBusy && !IsUnlocked && Password.Length > 0;
 
@@ -158,13 +252,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Message = null;
         try
         {
-            // The latest copy from the synced folder; the one from last time when it cannot be reached.
-            var fresh = _settings.VaultBookmark is null ? null : await _picker.ReadAsync(_settings.VaultBookmark, MaxVaultBytes);
-            if (fresh is not null)
-            {
-                await File.WriteAllBytesAsync(_vaultCopyPath, fresh);
-            }
-
             var vault = NewVault();
             if (await vault.RequiresKeyFileAsync())
             {
@@ -178,22 +265,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 vault.UseKeyFile(keyFile);
             }
 
-            var contents = await Task.Run(() => vault.OpenContentsAsync(SecretText.From(Password)));
-            _vault = vault;
-            Codes.Clear();
-            foreach (var account in contents.Accounts.OrderBy(a => a.Issuer, StringComparer.CurrentCultureIgnoreCase))
-            {
-                Codes.Add(new CodeRow(account));
-            }
-
-            Password = string.Empty;
-            IsUnlocked = true;
-            Tick();
-            ApplyFilter();
-            if (fresh is null)
-            {
-                Message = "The synced vault could not be reached, so this is the copy from last time.";
-            }
+            await OpenAsync(vault, SecretText.From(Password));
         }
         catch (InvalidPasswordException)
         {
@@ -218,7 +290,33 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Locks: the codes and the key file are forgotten, and every secret left in memory becomes unreadable.</summary>
+    private async Task OpenAsync(VaultService vault, SecretText password)
+    {
+        var key = await Task.Run(() => vault.DeriveKeyAsync(password));
+        try
+        {
+            _contents = await vault.OpenWithKeyAsync(key);
+        }
+        catch
+        {
+            CryptographicOperations.ZeroMemory(key);
+            throw;
+        }
+
+        _vault = vault;
+        _key = key;
+        Password = string.Empty;
+        Page = Screen.Codes;
+        IsUnlocked = true;
+        ShowEntries();
+        LoadSyncForm();
+        if (HasSync)
+        {
+            _ = SyncNowAsync();
+        }
+    }
+
+    /// <summary>Locks: the codes, the vault key and the key file are forgotten, and every secret left in memory becomes unreadable.</summary>
     [RelayCommand]
     public void Lock()
     {
@@ -230,7 +328,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Codes.Clear();
         _vault?.UseKeyFile(null);
         _vault = null;
-        Password = string.Empty;
+        if (_key is not null)
+        {
+            CryptographicOperations.ZeroMemory(_key);
+            _key = null;
+        }
+
+        _contents = new VaultContents();
+        ClearForms();
         Filter = string.Empty;
         IsUnlocked = false;
         SecretText.ForgetAll();
@@ -242,11 +347,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         ArgumentNullException.ThrowIfNull(row);
         _platform.CopySecret(row.Code.Replace(" ", string.Empty, StringComparison.Ordinal));
         Message = $"Copied the {row.Issuer} code. It is removed from the clipboard in {ClipboardTime.TotalSeconds:0} seconds.";
-        _clipboardTimer?.Cancel();
-        _clipboardTimer = new CancellationTokenSource();
-        var token = _clipboardTimer.Token;
-        _ = Task.Delay(ClipboardTime, token).ContinueWith(
-            _ => _platform.ClearClipboard(), token, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+        ClearClipboardLater();
     }
 
     /// <summary>Updates the codes and their countdowns; called every second while unlocked.</summary>
@@ -275,6 +376,58 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         _clipboardTimer?.Dispose();
         Lock();
+        _saveLock.Dispose();
+        _syncLock.Dispose();
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private void ClearClipboardLater()
+    {
+        _clipboardTimer?.Cancel();
+        _clipboardTimer = new CancellationTokenSource();
+        var token = _clipboardTimer.Token;
+        _ = Task.Delay(ClipboardTime, token).ContinueWith(
+            _ => _platform.ClearClipboard(), token, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+    }
+
+    /// <summary>Writes the vault. False, with a message, when it could not be written.</summary>
+    private async Task<bool> SaveAsync(VaultContents contents)
+    {
+        if (_vault is not { } vault || _key is not { } key)
+        {
+            return false;
+        }
+
+        await _saveLock.WaitAsync();
+        try
+        {
+            var next = contents with { SaveCounter = contents.SaveCounter + 1 };
+            await vault.SaveWithKeyAsync(key, next);
+            _contents = next;
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException)
+        {
+            Message = $"Could not save the vault: {ex.Message}";
+            return false;
+        }
+        finally
+        {
+            _saveLock.Release();
+        }
+    }
+
+    private void ShowEntries()
+    {
+        Codes.Clear();
+        foreach (var account in _contents.Accounts.OrderBy(a => a.Issuer, StringComparer.CurrentCultureIgnoreCase))
+        {
+            Codes.Add(new CodeRow(account));
+        }
+
+        Tick();
+        ApplyFilter();
     }
 
     private void ApplyFilter()
@@ -303,7 +456,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     private VaultService NewVault()
-        => new(new FileVaultRepository(_vaultCopyPath), new AesGcmEncryptionService(), new MasterPasswordService());
+        => new(new FileVaultRepository(_vaultPath), new AesGcmEncryptionService(), new MasterPasswordService(), _kdf);
 
     private async Task<KeyFile?> ReadKeyFileAsync()
     {
@@ -337,10 +490,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private async Task RefreshVaultStateAsync()
     {
-        var exists = _settings.VaultName is not null && File.Exists(_vaultCopyPath);
-        VaultName = exists ? _settings.VaultName : null;
-        KeyFileName = exists ? _settings.KeyFileName : null;
-        RequiresKeyFile = exists && await NewVault().RequiresKeyFileAsync();
+        HasVault = File.Exists(_vaultPath);
+        KeyFileName = HasVault ? _settings.KeyFileName : null;
+        RequiresKeyFile = HasVault && await NewVault().RequiresKeyFileAsync();
     }
 
     private MobileSettings LoadSettings()
@@ -377,11 +529,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 }
 
-/// <summary>What the phone remembers: bookmarks to the chosen files, never a password or key.</summary>
+/// <summary>What the phone remembers outside the vault: a bookmark to the key file, never a password or key.</summary>
 public sealed record MobileSettings
 {
-    public string? VaultBookmark { get; init; }
-    public string? VaultName { get; init; }
     public string? KeyFileBookmark { get; init; }
     public string? KeyFileName { get; init; }
 }
@@ -392,10 +542,11 @@ internal sealed partial class MobileJson : System.Text.Json.Serialization.JsonSe
 /// <summary>One account on the codes screen.</summary>
 public sealed partial class CodeRow(OtpAccount account) : ObservableObject
 {
+    public OtpAccount Account { get; } = account;
     public string Issuer { get; } = account.Issuer.Length > 0 ? account.Issuer : account.Label;
     public string Label { get; } = account.Issuer.Length > 0 ? account.Label : string.Empty;
 
-    /// <summary>Counter-based (HOTP) codes need the counter saved after each use, which this read-only version cannot do.</summary>
+    /// <summary>Counter-based (HOTP) codes are shown on the computer for now.</summary>
     public bool IsCounterBased { get; } = account.Type != OtpType.Totp;
 
     [ObservableProperty]
@@ -418,10 +569,10 @@ public sealed partial class CodeRow(OtpAccount account) : ObservableObject
             return;
         }
 
-        var code = account.GenerateCode(now);
+        var code = Account.GenerateCode(now);
         Code = code.Length == 6 ? $"{code[..3]} {code[3..]}" : code;
-        var remaining = TotpGenerator.RemainingSeconds(now, account.Period);
-        Progress = (double)remaining / account.Period;
+        var remaining = TotpGenerator.RemainingSeconds(now, Account.Period);
+        Progress = (double)remaining / Account.Period;
         IsEndingSoon = remaining <= 5;
     }
 }

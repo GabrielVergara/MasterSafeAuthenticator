@@ -1,0 +1,121 @@
+// File:    MainViewModel.Accounts.cs
+// Project: MasterSafe
+// Author:  Gabriel Vergara Ezcurdia
+// License: See LICENSE
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MasterSafe.Core;
+using MasterSafe.Crypto;
+
+namespace MasterSafe.Mobile.ViewModels;
+
+/// <summary>Adding and deleting accounts on the phone. Each change is saved at once and, with sync set up, sent on.</summary>
+public sealed partial class MainViewModel
+{
+    /// <summary>An otpauth:// link, pasted from a QR code reader or a website.</summary>
+    [ObservableProperty]
+    private string _addLink = string.Empty;
+
+    [ObservableProperty]
+    private string _addIssuer = string.Empty;
+
+    [ObservableProperty]
+    private string _addLabel = string.Empty;
+
+    [ObservableProperty]
+    private string _addSecret = string.Empty;
+
+    /// <summary>The account waiting for "Delete" to be confirmed.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DeleteQuestion), nameof(IsAskingDelete))]
+    private CodeRow? _pendingDelete;
+
+    public bool IsAskingDelete => PendingDelete is not null;
+
+    public string DeleteQuestion => PendingDelete is null
+        ? string.Empty
+        : $"Delete {PendingDelete.Issuer}? Sign-in codes for it will stop working here and, after a sync, on your other devices.";
+
+    /// <summary>Adds the account from the link, or else from the issuer, name and secret key.</summary>
+    [RelayCommand]
+    private async Task AddAccountAsync()
+    {
+        OtpAccount? account;
+        string? error = null;
+        if (AddLink.Trim().Length > 0)
+        {
+            if (!OtpAuthParser.TryParse(AddLink.Trim(), out account) || account is null)
+            {
+                Message = "That is not an otpauth:// link. Copy the link again, or type the secret key below.";
+                return;
+            }
+        }
+        else
+        {
+            account = new OtpAccount
+            {
+                Issuer = AddIssuer.Trim(),
+                Label = AddLabel.Trim(),
+                Secret = SecretText.From(AddSecret.AsSpan().Trim()),
+            };
+        }
+
+        if (!account.IsValid(out error))
+        {
+            Message = error;
+            return;
+        }
+
+        if (await SaveAsync(_contents with { Accounts = [.. _contents.Accounts, account] }))
+        {
+            ClearAddForm();
+            ShowEntries();
+            Page = Screen.Codes;
+            Message = $"Added {(account.Issuer.Length > 0 ? account.Issuer : account.Label)}.";
+            SyncAfterChange();
+        }
+    }
+
+    [RelayCommand]
+    private void AskDelete(CodeRow row) => PendingDelete = row;
+
+    [RelayCommand]
+    private void CancelDelete() => PendingDelete = null;
+
+    /// <summary>Deletes the account. A tombstone tells the other devices to delete it too.</summary>
+    [RelayCommand]
+    private async Task ConfirmDeleteAsync()
+    {
+        if (PendingDelete is not { } row)
+        {
+            return;
+        }
+
+        PendingDelete = null;
+        var id = row.Account.Id;
+        var contents = _contents with
+        {
+            Accounts = _contents.Accounts.Where(a => a.Id != id).ToList(),
+            Tombstones = _contents.Tombstones.Prepend(new Tombstone { Id = id, DeletedUtc = _clock() }).Take(Tombstone.MaxKept).ToList(),
+        };
+
+        if (await SaveAsync(contents))
+        {
+            ShowEntries();
+            Message = $"Deleted {row.Issuer}.";
+            SyncAfterChange();
+        }
+    }
+
+    private void ClearAddForm() => AddLink = AddIssuer = AddLabel = AddSecret = string.Empty;
+
+    private void ClearForms()
+    {
+        ClearAddForm();
+        ClearSyncForm();
+        PendingDelete = null;
+        Password = ConfirmPassword = string.Empty;
+        Page = Screen.Codes;
+    }
+}

@@ -18,10 +18,16 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   system asks for less motion).
 
 ### Android (test version)
-- New `MasterSafe.Android` app, built with `scripts/build-android.ps1`. It opens the vault that the computer syncs
-  through the system file picker, read-only, with the master password and the key file, and shows and copies codes.
-  It has no permissions (not even internet), keeps no backup, blocks screenshots, locks and empties the clipboard when
-  it goes to the background, and removes a copied code after 30 seconds. Counter-based (HOTP) codes stay on the computer.
+- New `MasterSafe.Android` app, built with `scripts/build-android.ps1`. The phone keeps its own vault in the app's private
+  folder: made on the phone with a master password, or a vault file brought once through the system file picker (with
+  its key file when it has one). It shows and copies codes, and accounts can be added (an `otpauth://` link or the
+  secret key) and deleted.
+- Sync through WebDAV, the same sync as between computers: join with the sync code from a computer, or start a new sync
+  from the phone and type its code on the computers. The phone syncs after unlocking and after each change. The address,
+  login and sync key are kept inside the encrypted vault.
+- Its only permission is the internet, for sync (https only). It keeps no backup, blocks screenshots, locks and empties
+  the clipboard when it goes to the background, and removes a copied code after 30 seconds. Counter-based (HOTP) codes
+  stay on the computer.
 
 ### Build
 - Dependabot NuGet pull requests now run their own required checks after the lock files are refreshed. Before, the

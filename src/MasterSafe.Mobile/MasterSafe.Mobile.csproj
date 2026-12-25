@@ -15,5 +15,6 @@
   <ItemGroup>
     <ProjectReference Include="..\MasterSafe.Core\MasterSafe.Core.csproj" />
     <ProjectReference Include="..\MasterSafe.Crypto\MasterSafe.Crypto.csproj" />
+    <ProjectReference Include="..\MasterSafe.Backup\MasterSafe.Backup.csproj" />
   </ItemGroup>
 </Project>
