@@ -1,0 +1,49 @@
+// File:    App.axaml.cs
+// Project: MasterSafe
+// Author:  Gabriel Vergara Ezcurdia
+// License: See LICENSE
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
+using MasterSafe.Mobile.Services;
+using MasterSafe.Mobile.ViewModels;
+using MasterSafe.Mobile.Views;
+
+namespace MasterSafe.Mobile;
+
+public sealed class App : Application
+{
+    /// <summary>Set by the Android project before the app starts.</summary>
+    public static IMobilePlatform? Platform { get; set; }
+
+    /// <summary>The running app, so the Android activity can lock it when it goes to the background.</summary>
+    public static MainViewModel? Main { get; private set; }
+
+    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is ISingleViewApplicationLifetime single && Platform is not null)
+        {
+            var view = new MainView();
+            Main = new MainViewModel(Platform, new StorageFilePicker(() => TopLevel.GetTopLevel(view)?.StorageProvider));
+            view.DataContext = Main;
+            single.MainView = view;
+
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            timer.Tick += (_, _) =>
+            {
+                if (Main.IsUnlocked)
+                {
+                    Main.Tick();
+                }
+            };
+            timer.Start();
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+}

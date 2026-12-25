@@ -17,6 +17,12 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - About shows the Vergara family crest next to the author's name, turning slowly as on the author's site (still when the
   system asks for less motion).
 
+### Android (test version)
+- New `MasterSafe.Android` app, built with `scripts/build-android.ps1`. It opens the vault that the computer syncs
+  through the system file picker, read-only, with the master password and the key file, and shows and copies codes.
+  It has no permissions (not even internet), keeps no backup, blocks screenshots, locks and empties the clipboard when
+  it goes to the background, and removes a copied code after 30 seconds. Counter-based (HOTP) codes stay on the computer.
+
 ### Build
 - Dependabot NuGet pull requests now run their own required checks after the lock files are refreshed. Before, the
   build ran separately and the pull request did not count it, so it could not be merged without bypassing the rules.

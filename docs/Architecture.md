@@ -75,6 +75,7 @@ any host with `-p:MasterSafeTargetOs=linux`. Windows-only code sits behind `#if 
 | `SwitchableVaultRepository` (Crypto) | A vault repository whose file can change at run time |
 | `IFileDialogs`, `WindowFileDialogs` | File and folder pickers behind an interface |
 | `AppServices` | The bundle passed to the view models; absent in design and test mode |
+| `MainViewModel` (Mobile) | The Android test version: reads the synced vault read-only through the system file picker into the app's private folder, unlocks with the master password and key file, shows and copies codes; locks on background |
 | `KeyFile` (Crypto) | Optional key file needed with the master password: 32 random bytes mixed into the Argon2id key with HKDF; a check value in the password slot reports a wrong file before Argon2id; held for the session and wiped on lock |
 | `RecoveryKeyService`, `RecipientBackupService` (Backup) | Recovery key files and recovery backups |
 | `PaperKey`, `RecoveryKeySheet` | The recovery key as QR codes and text pieces, and the printable page that holds them |

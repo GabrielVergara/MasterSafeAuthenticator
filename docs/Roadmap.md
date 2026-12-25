@@ -71,7 +71,7 @@ All three change how a vault is opened, so they need migration and rollback test
 
 | Item | Notes |
 | --- | --- |
-| Android test version | First the codes only: open the synced vault, show and copy codes, unlock with a fingerprint. Then passwords. Same vault format and sync |
+| Android test version | Started: opens the synced vault read-only through the system file picker, with the master password and key file, and shows and copies codes. Next: fingerprint unlock, then passwords. Same vault format and sync |
 | Flathub | When the points in [Distribution.md](Distribution.md) are met: a source build, more history and licence 1.3 |
 | Linux hardware unlock | FIDO2 through libfido2 |
 | Ignore simulated input for copying (optional) | On Windows, input made by another program is marked. MasterSafe could refuse copies started that way. Off by default, because voice control and other assistive tools work like that |

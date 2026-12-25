@@ -182,6 +182,7 @@ targets `net10.0`. To build for Linux from any machine pass `-p:MasterSafeTarget
 | Microsoft Store package | `./installer/build-msix.ps1 -Version 1.2.0 -Source <portable zip>` (needs the Windows SDK) | `MasterSafe-Authenticator-<v>-win-x64.msix`, unsigned; the Store signs it |
 | Linux x64 | `bash installer/linux/build-linux.sh 1.2.0 linux-x64` | `MasterSafe-Authenticator-<v>-linux-x64.tar.gz` + `.sha256` |
 | Linux arm64 | `bash installer/linux/build-linux.sh 1.2.0 linux-arm64` | `MasterSafe-Authenticator-<v>-linux-arm64.tar.gz` + `.sha256` |
+| Android test version | `./scripts/build-android.ps1 [-Emulator]` (needs `dotnet workload install android` and the Android SDK) | `artifacts/android/io.github.gabrielvergara.mastersafe-Signed.apk` (debug-signed, for testing) |
 | Linux .deb | `bash installer/linux/build-deb.sh artifacts/MasterSafe-Authenticator-<v>-linux-x64.tar.gz` (needs `dpkg-deb`; on Windows run it in a `debian` container) | `mastersafe-authenticator_<v>_amd64.deb` + `.sha256` |
 
 All packages are self-contained, so users do not need to install .NET. The Linux script also runs on Windows
@@ -211,6 +212,8 @@ MasterSafe.slnx
 ├─ src/MasterSafe.Backup       # Encrypted .sauth backups (password or recovery key), local + WebDAV
 ├─ src/MasterSafe.Platform     # System tray abstraction, Windows Hello and FIDO2 security-key unlock providers
 ├─ src/MasterSafe.App          # Avalonia 12 MVVM desktop UI
+├─ src/MasterSafe.Mobile       # Phone screens and logic (Android test version), read-only, tested on the PC
+├─ src/MasterSafe.Android      # Android APK head: no permissions, no backup, no screenshots
 ├─ src/MasterSafe.Cli          # Release tools: verify-release, verify, fingerprint, check-installed, keygen, sign, manifest
 ├─ tests/MasterSafe.Tests      # Unit tests (RFC vectors, vault security, view models)
 ├─ installer/                  # Windows (Inno Setup) and Linux (tar.gz) packaging

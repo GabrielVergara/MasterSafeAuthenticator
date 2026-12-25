@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:MasterSafe.Mobile.ViewModels"
+             x:Class="MasterSafe.Mobile.Views.MainView"
+             x:DataType="vm:MainViewModel">
+  <DockPanel Margin="20,24,20,12">
+    <TextBlock DockPanel.Dock="Bottom" Classes="hint" Margin="0,8,0,0" Text="{Binding Message}"
+               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+    <Panel>
+      <!-- First run: choose the synced vault -->
+      <StackPanel Spacing="16" IsVisible="{Binding ShowChooseVault}" VerticalAlignment="Center">
+        <Image Source="avares://MasterSafe.Mobile/Assets/logo-256.png" Width="96" HorizontalAlignment="Center" />
+        <TextBlock Classes="h1" Text="MasterSafe Authenticator" HorizontalAlignment="Center" TextWrapping="Wrap" />
+        <TextBlock Classes="hint" Text="Test version. It opens the vault that MasterSafe on your computer syncs to a folder, such as Nextcloud, OneDrive or Google Drive, and shows its codes. The phone only reads the vault and never changes it." />
+        <Button Content="Choose your vault" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                Command="{Binding ChooseVaultCommand}" />
+      </StackPanel>
+
+      <!-- Sign in -->
+      <StackPanel Spacing="14" IsVisible="{Binding ShowUnlock}" VerticalAlignment="Center">
+        <Image Source="avares://MasterSafe.Mobile/Assets/logo-256.png" Width="80" HorizontalAlignment="Center" />
+        <TextBlock Classes="h1" Text="Unlock your vault" HorizontalAlignment="Center" />
+        <TextBlock Classes="hint" Text="{Binding VaultName}" HorizontalAlignment="Center" />
+        <TextBox PasswordChar="●" Watermark="Master password" Text="{Binding Password}" />
+        <StackPanel Spacing="6" IsVisible="{Binding RequiresKeyFile}">
+          <TextBlock Text="{Binding KeyFileText}" TextWrapping="Wrap" />
+          <Button Content="Choose key file" Command="{Binding ChooseKeyFileCommand}" />
+        </StackPanel>
+        <Button Content="Unlock" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                Classes="accent" Command="{Binding UnlockCommand}" />
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+        <Button Content="Use another vault" HorizontalAlignment="Center" Command="{Binding ForgetVaultCommand}" />
+      </StackPanel>
+
+      <!-- Codes -->
+      <DockPanel IsVisible="{Binding IsUnlocked}">
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+          <TextBox Watermark="Search" Text="{Binding Filter}" />
+          <Button Grid.Column="1" Content="Lock" Margin="8,0,0,0" Command="{Binding LockCommand}" />
+        </Grid>
+        <ScrollViewer>
+          <ItemsControl ItemsSource="{Binding Codes}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:CodeRow">
+                <Button IsVisible="{Binding IsVisible}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                        Margin="0,0,0,8" Padding="14,10" IsEnabled="{Binding !IsCounterBased}"
+                        Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).CopyCommand}"
+                        CommandParameter="{Binding}">
+                  <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
+                    <TextBlock Text="{Binding Issuer}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Row="1" Text="{Binding Label}" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Grid.RowSpan="2" Text="{Binding Code}" FontSize="26" FontFamily="monospace"
+                               VerticalAlignment="Center" />
+                    <ProgressBar Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0" Minimum="0" Maximum="1" Height="4"
+                                 MinHeight="4" Value="{Binding Progress}" IsVisible="{Binding !IsCounterBased}" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Panel>
+  </DockPanel>
+</UserControl>

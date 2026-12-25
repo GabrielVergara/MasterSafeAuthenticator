@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Phone test version. Not in MasterSafe.slnx: it needs the Android workload. Build with scripts/build-android.ps1. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <!-- Android 8.0 or newer; built for Android 16 (API 36) -->
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <TargetPlatformVersion>36</TargetPlatformVersion>
+    <ApplicationId>io.github.gabrielvergara.mastersafe</ApplicationId>
+    <ApplicationTitle>MasterSafe</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == '' And Exists('$(LOCALAPPDATA)\Android\Sdk')">$(LOCALAPPDATA)\Android\Sdk</AndroidSdkDirectory>
+    <!-- The vault format is read with reflection-based JSON, so trimming must keep it. -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- Safe here: MasterSafe.Core and MasterSafe.Crypto are kept whole below, so the reflection-based JSON finds its types.
+         Later: move the vault format to source-generated JSON and drop this. -->
+    <NoWarn>$(NoWarn);IL2026;IL3050</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <RuntimeIdentifiers Condition="'$(MasterSafeEmulator)' != 'true'">android-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifiers Condition="'$(MasterSafeEmulator)' == 'true'">android-arm64;android-x64</RuntimeIdentifiers>
+    <PublishTrimmed>true</PublishTrimmed>
+    <AndroidLinkMode>Full</AndroidLinkMode>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <TrimmerRootAssembly Include="MasterSafe.Core" RootMode="All" />
+    <TrimmerRootAssembly Include="MasterSafe.Crypto" RootMode="All" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Android" Version="12.2.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MasterSafe.Mobile\MasterSafe.Mobile.csproj" />
+  </ItemGroup>
+</Project>
