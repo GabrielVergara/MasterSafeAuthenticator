@@ -35,6 +35,7 @@ public sealed class VaultService : IVaultService
     private readonly IEncryptionService _encryption;
     private readonly IMasterPasswordService _masterPassword;
     private readonly Argon2Parameters _kdfParameters;
+    private KeyFile? _keyFile;
 
     public VaultService(
         IVaultRepository repository,
@@ -224,7 +225,8 @@ public sealed class VaultService : IVaultService
         {
             var contents = DecodeCurrent(vault, oldKey);
             var passwordSlot = FindSlot(vault, SlotTypes.Password);
-            var replacement = CreatePasswordSlot(vault.VaultId, newPassword, dataKey, kdf ?? StrongerOf(passwordSlot.Kdf));
+            var replacement = CreatePasswordSlot(
+                vault.VaultId, newPassword, dataKey, kdf ?? StrongerOf(passwordSlot.Kdf), passwordSlot.KeyFileCheck is null ? null : _keyFile);
 
             // A hardware slot wraps the old data key and can only be rewrapped with the hardware present, so it goes.
             var removed = newDataKey ? vault.Slots.Where(s => s.Type != SlotTypes.Password).ToList() : [];
@@ -241,6 +243,49 @@ public sealed class VaultService : IVaultService
         finally
         {
             CryptographicOperations.ZeroMemory(oldKey);
+        }
+    }
+
+    /// <inheritdoc />
+    public void UseKeyFile(KeyFile? keyFile)
+    {
+        if (!ReferenceEquals(_keyFile, keyFile))
+        {
+            _keyFile?.Dispose();
+        }
+        _keyFile = keyFile;
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> RequiresKeyFileAsync(CancellationToken cancellationToken = default)
+    {
+        var vault = await _repository.LoadAsync(cancellationToken).ConfigureAwait(false);
+        return vault is { Version: >= CurrentVersion } && vault.Slots.Any(s => s.Type == SlotTypes.Password && s.KeyFileCheck is not null);
+    }
+
+    /// <inheritdoc />
+    public async Task SetKeyFileAsync(SecretText masterPassword, KeyFile? newKeyFile, CancellationToken cancellationToken = default)
+    {
+        var vault = await LoadRequiredAsync(cancellationToken).ConfigureAwait(false);
+        if (vault.Version < CurrentVersion)
+        {
+            throw new InvalidOperationException("Upgrade the vault before adding a key file.");
+        }
+
+        var dataKey = UnwrapWithPassword(vault, masterPassword);
+        try
+        {
+            var contents = DecodeCurrent(vault, dataKey);
+            var passwordSlot = FindSlot(vault, SlotTypes.Password);
+            var replacement = CreatePasswordSlot(vault.VaultId, masterPassword, dataKey, StrongerOf(passwordSlot.Kdf), newKeyFile);
+            var slots = vault.Slots.Select(s => s.Id == passwordSlot.Id ? replacement : s).ToList();
+            await WriteCurrentAsync(vault.VaultId, slots, dataKey, contents, cancellationToken).ConfigureAwait(false);
+            await _repository.ForgetOldCopiesAsync(cancellationToken).ConfigureAwait(false);
+            UseKeyFile(newKeyFile);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(dataKey);
         }
     }
 
@@ -395,10 +440,10 @@ public sealed class VaultService : IVaultService
         }
     }
 
-    private KeySlot CreatePasswordSlot(string vaultId, SecretText masterPassword, byte[] dataKey, Argon2Parameters kdf)
+    private KeySlot CreatePasswordSlot(string vaultId, SecretText masterPassword, byte[] dataKey, Argon2Parameters kdf, KeyFile? keyFile = null)
     {
         var salt = _masterPassword.GenerateSalt();
-        var kek = _masterPassword.DeriveKey(masterPassword, salt, kdf);
+        var kek = PasswordKek(masterPassword, salt, kdf, keyFile);
         try
         {
             var id = NewId();
@@ -411,6 +456,7 @@ public sealed class VaultService : IVaultService
                 CreatedUtc = DateTimeOffset.UtcNow.ToString("O"),
                 Salt = Convert.ToBase64String(salt),
                 Kdf = kdf,
+                KeyFileCheck = keyFile?.Check(salt),
                 Nonce = Convert.ToBase64String(wrapped.Nonce),
                 Tag = Convert.ToBase64String(wrapped.Tag),
                 WrappedKey = Convert.ToBase64String(wrapped.Ciphertext),
@@ -437,10 +483,40 @@ public sealed class VaultService : IVaultService
         var kdf = slot.Kdf ?? throw new InvalidDataException("The password slot has no key-derivation parameters.");
         kdf.Validate();
 
-        var kek = _masterPassword.DeriveKey(masterPassword, Convert.FromBase64String(slot.Salt), kdf);
+        var salt = Convert.FromBase64String(slot.Salt);
+        KeyFile? keyFile = null;
+        if (slot.KeyFileCheck is not null)
+        {
+            keyFile = _keyFile ?? throw new KeyFileRequiredException();
+            if (!keyFile.Matches(slot.KeyFileCheck, salt))
+            {
+                throw new InvalidKeyFileException();
+            }
+        }
+
+        var kek = PasswordKek(masterPassword, salt, kdf, keyFile);
         try
         {
             return UnwrapSlot(vault.VaultId, slot, kek);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(kek);
+        }
+    }
+
+    /// <summary>Argon2id of the password, then, with a key file, HKDF with the file's bytes.</summary>
+    private byte[] PasswordKek(SecretText masterPassword, byte[] salt, Argon2Parameters kdf, KeyFile? keyFile)
+    {
+        var kek = _masterPassword.DeriveKey(masterPassword, salt, kdf);
+        if (keyFile is null)
+        {
+            return kek;
+        }
+
+        try
+        {
+            return keyFile.Bind(kek, salt);
         }
         finally
         {
