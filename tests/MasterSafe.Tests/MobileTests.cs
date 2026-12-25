@@ -35,9 +35,17 @@ public sealed class MobileTests : IDisposable
 
     public void Dispose()
     {
-        if (Directory.Exists(_root))
+        // A sync started by the last unlock may still be writing for a moment.
+        for (var i = 0; i < 20 && Directory.Exists(_root); i++)
         {
-            Directory.Delete(_root, recursive: true);
+            try
+            {
+                Directory.Delete(_root, recursive: true);
+            }
+            catch (IOException)
+            {
+                Thread.Sleep(100);
+            }
         }
     }
 
@@ -246,6 +254,7 @@ public sealed class MobileTests : IDisposable
         app.Lock();
         await UnlockedAsync(app);
         app.HasSync.Should().BeTrue();
+        await WaitForSyncAsync(app);
     }
 
     [Fact]
@@ -435,6 +444,61 @@ public sealed class MobileTests : IDisposable
         _phone.Opened.Should().Equal(MainViewModel.ArticleUrl);
     }
 
+    [Fact]
+    public async Task A_scanned_QR_code_adds_its_account_once()
+    {
+        var app = await NewPhoneVaultAsync();
+        _phone.Scanned = "otpauth://totp/GitHub:me?secret=JBSWY3DPEHPK3PXP&issuer=GitHub";
+        await app.ScanQrCommand.ExecuteAsync(null);
+        app.Codes.Select(c => c.Issuer).Should().Equal("GitHub");
+        app.ShowCodes.Should().BeTrue();
+        app.Codes[0].Initial.Should().Be("G");
+        app.Codes[0].SecondsLeft.Should().BeInRange(1, 30);
+
+        await app.ScanQrCommand.ExecuteAsync(null);
+        app.Codes.Should().ContainSingle();
+        app.Message.Should().Contain("already here");
+
+        _phone.Scanned = "https://example.com/not-a-code";
+        await app.ScanQrCommand.ExecuteAsync(null);
+        app.Message.Should().Contain("no sign-in code");
+
+        _phone.Scanned = null;
+        await app.ScanQrCommand.ExecuteAsync(null);
+        app.Codes.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task A_Google_Authenticator_export_QR_code_brings_its_accounts()
+    {
+        byte[] Bytes(int field, byte[] value) => [(byte)((field << 3) | 2), (byte)value.Length, .. value];
+        byte[] Number(int field, byte value) => [(byte)(field << 3), value];
+        byte[] Account(string issuer) => [.. Bytes(1, "0123456789"u8.ToArray()), .. Bytes(2, System.Text.Encoding.UTF8.GetBytes(issuer + ":me")),
+            .. Bytes(3, System.Text.Encoding.UTF8.GetBytes(issuer)), .. Number(4, 1), .. Number(5, 1), .. Number(6, 2)];
+        byte[] payload = [.. Bytes(1, Account("Mail")), .. Bytes(1, Account("Shop")), .. Number(2, 1)];
+        var app = await NewPhoneVaultAsync();
+
+        await app.AddScannedAsync("otpauth-migration://offline?data=" + Uri.EscapeDataString(Convert.ToBase64String(payload)));
+
+        app.Codes.Select(c => c.Issuer).Should().Equal("Mail", "Shop");
+        app.Message.Should().Be("Added 2 accounts.");
+    }
+
+    [Fact]
+    public async Task Leaving_the_app_from_the_camera_locks_and_close_locks_too()
+    {
+        var app = await NewPhoneVaultAsync();
+        _phone.IsOnScreen = false;
+        await app.ScanQrCommand.ExecuteAsync(null);
+        app.IsUnlocked.Should().BeFalse();
+
+        _phone.IsOnScreen = true;
+        await UnlockedAsync(app);
+        app.ExitCommand.Execute(null);
+        app.IsUnlocked.Should().BeFalse();
+        _phone.Exited.Should().BeTrue();
+    }
+
     private sealed class Phone(string folder) : IMobilePlatform
     {
         public string DataFolder { get; } = folder;
@@ -445,6 +509,12 @@ public sealed class MobileTests : IDisposable
         public void CopySecret(string text) => Clipboard = text;
         public void ClearClipboard() => Clipboard = null;
         public void OpenUrl(string url) => Opened.Add(url);
+        public bool CanScanQr => true;
+        public string? Scanned { get; set; }
+        public bool IsOnScreen { get; set; } = true;
+        public bool Exited { get; private set; }
+        public Task<string?> ScanQrAsync() => Task.FromResult(Scanned);
+        public void Exit() => Exited = true;
     }
 
     // Stands in for the phone's secure hardware: XOR with a key that "lives" here.

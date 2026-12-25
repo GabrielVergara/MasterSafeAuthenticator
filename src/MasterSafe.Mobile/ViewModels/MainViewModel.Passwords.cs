@@ -102,6 +102,8 @@ public sealed partial class PasswordRow(PasswordEntry entry) : ObservableObject
 {
     public PasswordEntry Entry { get; } = entry;
     public string Title { get; } = entry.Title;
+    public string Initial => Avatar.InitialOf(Title);
+    public Avalonia.Media.IBrush AvatarBrush => Avatar.BrushFor(Title);
     public string Detail { get; } = string.Join(" · ", new[] { entry.UserName, entry.Folder }.Where(s => s.Length > 0));
 
     [ObservableProperty]

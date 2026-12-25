@@ -51,6 +51,23 @@ internal sealed class AndroidPlatform(Context context) : IMobilePlatform
 
     public IQuickUnlock? QuickUnlock { get; } = OperatingSystem.IsAndroidVersionAtLeast(30) ? new AndroidQuickUnlock() : null;
 
+    public bool CanScanQr { get; } = context.PackageManager?.HasSystemFeature(global::Android.Content.PM.PackageManager.FeatureCameraAny) == true;
+
+    public bool IsOnScreen => MainActivity.Current?.IsStarted == true;
+
+    public async Task<string?> ScanQrAsync()
+    {
+        var activity = MainActivity.Current ?? throw new InvalidOperationException("MasterSafe is not on screen.");
+        if (!await activity.AllowCameraAsync())
+        {
+            throw new UnauthorizedAccessException("The camera was not allowed.");
+        }
+
+        return await ScanActivity.ScanAsync(activity);
+    }
+
+    public void Exit() => MainActivity.Current?.FinishAndRemoveTask();
+
     // Only the fixed links of About come here.
     public void OpenUrl(string url)
     {

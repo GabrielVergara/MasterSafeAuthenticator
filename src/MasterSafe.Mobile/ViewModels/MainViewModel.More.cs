@@ -65,10 +65,9 @@ public sealed partial class MainViewModel
 
         var copy = _key.ToArray();
         byte[]? blob;
-        _isPrompting = true;
         try
         {
-            blob = await quick.ProtectAsync(copy, "Turn on fingerprint unlock");
+            blob = await PromptAsync(() => quick.ProtectAsync(copy, "Turn on fingerprint unlock"));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -77,7 +76,6 @@ public sealed partial class MainViewModel
         }
         finally
         {
-            _isPrompting = false;
             CryptographicOperations.ZeroMemory(copy);
         }
 
@@ -111,10 +109,10 @@ public sealed partial class MainViewModel
 
         Message = null;
         byte[]? key;
-        _isPrompting = true;
+        var blob = await File.ReadAllBytesAsync(QuickUnlockPath);
         try
         {
-            key = await quick.UnprotectAsync(await File.ReadAllBytesAsync(QuickUnlockPath), "Unlock MasterSafe");
+            key = await PromptAsync(() => quick.UnprotectAsync(blob, "Unlock MasterSafe"));
         }
         catch (QuickUnlockInvalidatedException)
         {
@@ -127,13 +125,15 @@ public sealed partial class MainViewModel
             Message = $"Fingerprint unlock did not work: {ex.Message}. Use the master password.";
             return;
         }
-        finally
-        {
-            _isPrompting = false;
-        }
 
         if (key is null)
         {
+            return;
+        }
+
+        if (!_platform.IsOnScreen)
+        {
+            CryptographicOperations.ZeroMemory(key); // the person left the app meanwhile
             return;
         }
 
@@ -150,6 +150,42 @@ public sealed partial class MainViewModel
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    /// <summary>Locks and closes the app.</summary>
+    [RelayCommand]
+    private void Exit()
+    {
+        OnBackground();
+        _platform.Exit();
+    }
+
+    /// <summary>
+    /// Runs one of the phone's own screens (fingerprint, PIN, camera). Leaving MasterSafe for it does not lock, but if
+    /// the person left the app from there, it locks as soon as that screen closes.
+    /// </summary>
+    private async Task<T?> PromptAsync<T>(Func<Task<T?>> prompt)
+        where T : class
+    {
+        _isPrompting = true;
+        try
+        {
+            return await prompt();
+        }
+        finally
+        {
+            // The app's own screen can come back a moment after the phone's screen closes.
+            for (var i = 0; i < 10 && !_platform.IsOnScreen; i++)
+            {
+                await Task.Delay(100);
+            }
+
+            _isPrompting = false;
+            if (!_platform.IsOnScreen)
+            {
+                OnBackground();
+            }
         }
     }
 

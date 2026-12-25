@@ -22,6 +22,19 @@ public interface IMobilePlatform
 
     /// <summary>Unlock with a fingerprint or the phone's PIN; null where the phone cannot do it.</summary>
     IQuickUnlock? QuickUnlock { get; }
+
+    /// <summary>The phone has a camera to scan QR codes with.</summary>
+    bool CanScanQr { get; }
+
+    /// <summary>Asks for the camera the first time, then reads one QR code. Null when cancelled.</summary>
+    /// <exception cref="UnauthorizedAccessException">The camera was not allowed.</exception>
+    Task<string?> ScanQrAsync();
+
+    /// <summary>The app's screen is showing (not in the background).</summary>
+    bool IsOnScreen { get; }
+
+    /// <summary>Closes the app.</summary>
+    void Exit();
 }
 
 /// <summary>A file chosen by the user: its name and a bookmark to open it again later.</summary>

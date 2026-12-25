@@ -6,6 +6,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MasterSafe.Core;
+using MasterSafe.Core.Import;
 using MasterSafe.Crypto;
 
 namespace MasterSafe.Mobile.ViewModels;
@@ -36,6 +37,82 @@ public sealed partial class MainViewModel
     public string DeleteQuestion => PendingDelete is null
         ? string.Empty
         : $"Delete {PendingDelete.Issuer}? Sign-in codes for it will stop working here and, after a sync, on your other devices.";
+
+    public bool CanScanQr => _platform.CanScanQr;
+
+    /// <summary>Reads the site's QR code with the camera and adds its account (or all accounts of a Google Authenticator export).</summary>
+    [RelayCommand]
+    private async Task ScanQrAsync()
+    {
+        if (!IsUnlocked || !CanScanQr)
+        {
+            return;
+        }
+
+        Message = null;
+        string? text;
+        try
+        {
+            text = await PromptAsync(_platform.ScanQrAsync);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            Message = "MasterSafe may not use the camera. Allow it in the phone's settings, or paste the link instead.";
+            return;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Message = $"The camera could not be used: {ex.Message}";
+            return;
+        }
+
+        if (text is not null && IsUnlocked)
+        {
+            await AddScannedAsync(text.Trim());
+        }
+    }
+
+    /// <summary>Adds what a QR code holds: an otpauth:// link, or an otpauth-migration:// export. Accounts already here are skipped.</summary>
+    public async Task AddScannedAsync(string text)
+    {
+        List<OtpAccount> found = [];
+        if (text.StartsWith("otpauth-migration://", StringComparison.OrdinalIgnoreCase))
+        {
+            if (GoogleMigration.TryParse(text, out var accounts))
+            {
+                found = accounts;
+            }
+        }
+        else if (OtpAuthParser.TryParse(text, out var one) && one is not null)
+        {
+            found = [one];
+        }
+
+        found = found.Where(a => a.IsValid(out _)).ToList();
+        if (found.Count == 0)
+        {
+            Message = "That QR code holds no sign-in code. Scan the QR code the site shows when you turn on two-step sign-in.";
+            return;
+        }
+
+        var fresh = found.Where(a => !_contents.Accounts.Any(b => b.Secret == a.Secret && b.Issuer == a.Issuer && b.Label == a.Label)).ToList();
+        if (fresh.Count == 0)
+        {
+            Message = found.Count == 1 ? "That account is already here." : "Those accounts are already here.";
+            return;
+        }
+
+        if (await SaveAsync(_contents with { Accounts = [.. _contents.Accounts, .. fresh] }))
+        {
+            ClearAddForm();
+            ShowEntries();
+            Page = Screen.Codes;
+            Message = fresh.Count == 1 ? $"Added {NameOf(fresh[0])}." : $"Added {fresh.Count} accounts.";
+            SyncAfterChange();
+        }
+    }
+
+    private static string NameOf(OtpAccount account) => account.Issuer.Length > 0 ? account.Issuer : account.Label;
 
     /// <summary>Adds the account from the link, or else from the issuer, name and secret key.</summary>
     [RelayCommand]
@@ -72,7 +149,7 @@ public sealed partial class MainViewModel
             ClearAddForm();
             ShowEntries();
             Page = Screen.Codes;
-            Message = $"Added {(account.Issuer.Length > 0 ? account.Issuer : account.Label)}.";
+            Message = $"Added {NameOf(account)}.";
             SyncAfterChange();
         }
     }

@@ -89,7 +89,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private bool _requiresKeyFile;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowStart), nameof(ShowUnlock), nameof(ShowCodes), nameof(ShowPasswords), nameof(ShowAdd), nameof(ShowSync))]
+    [NotifyPropertyChangedFor(nameof(ShowStart), nameof(ShowUnlock), nameof(ShowCodes), nameof(ShowPasswords), nameof(ShowAdd), nameof(ShowSync), nameof(Title))]
     [NotifyCanExecuteChangedFor(nameof(UnlockCommand), nameof(CreateVaultCommand))]
     private bool _isUnlocked;
 
@@ -111,8 +111,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>Which screen shows while unlocked.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowStart), nameof(ShowUnlock), nameof(ShowCodes), nameof(ShowPasswords), nameof(ShowAdd), nameof(ShowSync), nameof(ShowMore))]
+    [NotifyPropertyChangedFor(nameof(ShowStart), nameof(ShowUnlock), nameof(ShowCodes), nameof(ShowPasswords), nameof(ShowAdd), nameof(ShowSync), nameof(ShowMore), nameof(Title))]
     private Screen _page;
+
+    /// <summary>The title of the top bar.</summary>
+    public string Title => Page switch
+    {
+        Screen.More => IsUnlocked ? "More" : "About",
+        _ when !IsUnlocked => "MasterSafe",
+        Screen.Passwords => "Passwords",
+        Screen.Add => "Add an account",
+        Screen.Sync => "Sync",
+        _ => "Codes",
+    };
 
     [ObservableProperty]
     private string? _message;
@@ -607,6 +618,15 @@ public sealed partial class CodeRow(OtpAccount account) : ObservableObject
     public OtpAccount Account { get; } = account;
     public string Issuer { get; } = account.Issuer.Length > 0 ? account.Issuer : account.Label;
     public string Label { get; } = account.Issuer.Length > 0 ? account.Label : string.Empty;
+    public string Initial => Avatar.InitialOf(Issuer);
+    public Avalonia.Media.IBrush AvatarBrush => Avatar.BrushFor(Issuer);
+
+    [ObservableProperty]
+    private int _secondsLeft;
+
+    /// <summary>The countdown ring, in degrees.</summary>
+    [ObservableProperty]
+    private double _sweep;
 
     /// <summary>Counter-based (HOTP) codes are shown on the computer for now.</summary>
     public bool IsCounterBased { get; } = account.Type != OtpType.Totp;
@@ -635,6 +655,31 @@ public sealed partial class CodeRow(OtpAccount account) : ObservableObject
         Code = code.Length == 6 ? $"{code[..3]} {code[3..]}" : code;
         var remaining = TotpGenerator.RemainingSeconds(now, Account.Period);
         Progress = (double)remaining / Account.Period;
+        SecondsLeft = remaining;
+        Sweep = 360.0 * remaining / Account.Period;
         IsEndingSoon = remaining <= 5;
+    }
+}
+
+/// <summary>The round letter in front of each account and password, in a colour picked from its name.</summary>
+public static class Avatar
+{
+    private static readonly Avalonia.Media.IBrush[] Colors =
+        [.. new uint[] { 0xFF17806B, 0xFF2D6CDF, 0xFF8E44AD, 0xFFC0392B, 0xFFD35400, 0xFF16A085, 0xFF2C3E50, 0xFF7F8C2D }
+            .Select(c => (Avalonia.Media.IBrush)new Avalonia.Media.Immutable.ImmutableSolidColorBrush(c))];
+
+    public static string InitialOf(string name)
+        => name.Trim() is { Length: > 0 } t ? char.ToUpperInvariant(t[0]).ToString() : "?";
+
+    // A stable hash (FNV-1a), so a name keeps its colour on every start.
+    public static Avalonia.Media.IBrush BrushFor(string name)
+    {
+        var hash = 2166136261u;
+        foreach (var c in name.ToUpperInvariant())
+        {
+            hash = (hash ^ c) * 16777619;
+        }
+
+        return Colors[(hash ^ (hash >> 16)) % (uint)Colors.Length];
     }
 }

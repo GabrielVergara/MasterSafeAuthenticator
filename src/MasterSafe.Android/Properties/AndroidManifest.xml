@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Two permissions: the internet, only for sync with the user's own WebDAV server (https only; no cleartext traffic),
-     and the fingerprint (USE_BIOMETRIC), only for the optional fingerprint or PIN unlock. Neither asks the user.
+<!-- Three permissions: the internet, only for sync with the user's own WebDAV server (https only; no cleartext traffic);
+     the fingerprint (USE_BIOMETRIC), only for the optional fingerprint or PIN unlock; and the camera, only to scan a QR
+     code, asked the first time "Scan" is used. The camera is optional, so phones without one can still install it.
      Files come only through the system file picker, which the user drives. No backup: the app's folder is never copied
      off the phone. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="internalOnly">
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-feature android:name="android.hardware.camera.any" android:required="false" />
   <application android:label="MasterSafe" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon"
                android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/no_backup"
                android:usesCleartextTraffic="false" android:supportsRtl="true" />

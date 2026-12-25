@@ -2,13 +2,85 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:MasterSafe.Mobile.ViewModels"
              x:Class="MasterSafe.Mobile.Views.MainView"
-             x:DataType="vm:MainViewModel">
-  <DockPanel Margin="20,24,20,12">
+             x:DataType="vm:MainViewModel"
+             Background="{DynamicResource PageBrush}">
+  <DockPanel>
+    <!-- Top bar: title, and add, scan, lock and close -->
+    <Border DockPanel.Dock="Top" Background="{DynamicResource BarBrush}" Padding="16,6,6,6">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Image Source="avares://MasterSafe.Mobile/Assets/logo-256.png" Width="30" Height="30" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="20" FontWeight="SemiBold" Margin="12,0"
+                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <StackPanel Grid.Column="2" Orientation="Horizontal">
+          <Button Classes="icon" AutomationProperties.Name="Scan a QR code" Command="{Binding ScanQrCommand}">
+            <Button.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="ShowCodes" />
+                <Binding Path="CanScanQr" />
+              </MultiBinding>
+            </Button.IsVisible>
+            <Path Classes="icon" Data="{StaticResource IconScan}" />
+          </Button>
+          <Button Classes="icon" AutomationProperties.Name="Add" IsVisible="{Binding ShowCodes}"
+                  Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Add}">
+            <Path Classes="icon" Data="{StaticResource IconPlus}" />
+          </Button>
+          <Button Classes="icon" AutomationProperties.Name="Lock" IsVisible="{Binding IsUnlocked}" Command="{Binding LockCommand}">
+            <Path Classes="icon" Data="{StaticResource IconLock}" />
+          </Button>
+          <Button Classes="icon" AutomationProperties.Name="Close MasterSafe" Command="{Binding ExitCommand}">
+            <Path Classes="icon" Data="{StaticResource IconPower}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Bottom tabs, while unlocked -->
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource BarBrush}" IsVisible="{Binding IsUnlocked}"
+            BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="*,*,*,*">
+        <Button Classes="tab" Classes.selected="{Binding ShowCodes}"
+                Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Codes}">
+          <StackPanel Spacing="2">
+            <Path Classes="icon" Data="{StaticResource IconCodes}" />
+            <TextBlock Text="Codes" />
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="1" Classes="tab" Classes.selected="{Binding ShowPasswords}"
+                Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Passwords}">
+          <StackPanel Spacing="2">
+            <Path Classes="icon" Data="{StaticResource IconKey}" />
+            <TextBlock Text="Passwords" />
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="2" Classes="tab" Classes.selected="{Binding ShowSync}"
+                Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Sync}">
+          <StackPanel Spacing="2">
+            <Path Classes="icon" Data="{StaticResource IconSync}" />
+            <TextBlock Text="Sync" />
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="3" Classes="tab" Classes.selected="{Binding ShowMore}"
+                Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.More}">
+          <StackPanel Spacing="2">
+            <Path Classes="icon dots" Data="{StaticResource IconMore}" />
+            <TextBlock Text="More" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+
+    <!-- Messages -->
+    <Border DockPanel.Dock="Bottom" Classes="card" Margin="16,0,16,10" Padding="12,10"
+            IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+    </Border>
+
     <!-- Test version: the error that stopped the app last time -->
-    <Border DockPanel.Dock="Top" Classes="card" Padding="12" Margin="0,0,0,12" IsVisible="{Binding HasCrashReport}">
+    <Border DockPanel.Dock="Top" Classes="card" Padding="12" Margin="16,12,16,0" IsVisible="{Binding HasCrashReport}">
       <StackPanel Spacing="8">
         <TextBlock Text="MasterSafe stopped because of an error. Copy it and send it, so it can be fixed. It holds no password or code." TextWrapping="Wrap" />
-        <TextBlock Text="{Binding CrashReport}" MaxLines="4" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" FontSize="12" Opacity="0.75" />
+        <TextBlock Text="{Binding CrashReport}" MaxLines="4" TextTrimming="CharacterEllipsis" TextWrapping="Wrap" FontSize="12" Classes="muted" />
         <StackPanel Orientation="Horizontal" Spacing="8">
           <Button Content="Copy the error" Command="{Binding CopyCrashReportCommand}" />
           <Button Content="Close" Command="{Binding DismissCrashReportCommand}" />
@@ -16,34 +88,14 @@
       </StackPanel>
     </Border>
 
-    <TextBlock DockPanel.Dock="Bottom" Classes="hint" Margin="0,8,0,0" Text="{Binding Message}"
-               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-
-    <!-- Unlocked: the menu -->
-    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="6"
-          Margin="0,0,0,12" IsVisible="{Binding IsUnlocked}">
-      <Button Content="Codes" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-              Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Codes}" />
-      <Button Grid.Column="1" Content="Passwords" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-              Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Passwords}" />
-      <Button Grid.Column="2" Content="Add" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-              Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Add}" />
-      <Button Grid.Row="1" Content="Sync" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-              Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Sync}" />
-      <Button Grid.Row="1" Grid.Column="1" Content="More" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-              Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.More}" />
-      <Button Grid.Row="1" Grid.Column="2" Content="Lock" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-              Command="{Binding LockCommand}" />
-    </Grid>
-
-    <Panel>
+    <Panel Margin="16,12,16,8">
       <!-- First run: make a vault here or bring one -->
       <ScrollViewer IsVisible="{Binding ShowStart}">
         <StackPanel Spacing="16" VerticalAlignment="Center">
           <Image Source="avares://MasterSafe.Mobile/Assets/logo-256.png" Width="96" HorizontalAlignment="Center" />
           <TextBlock Classes="h1" Text="MasterSafe Authenticator" HorizontalAlignment="Center" TextWrapping="Wrap" />
           <StackPanel Spacing="12" IsVisible="{Binding !IsCreating}">
-            <TextBlock Classes="hint" Text="Test version. Make a vault on this phone, then add your accounts here or sync with MasterSafe on your computer through your WebDAV server." />
+            <TextBlock Classes="hint" TextAlignment="Center" Text="Test version. Make a vault on this phone, then add your accounts here or sync with MasterSafe on your computer through your WebDAV server." />
             <Button Classes="accent" Content="Make a vault on this phone" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                     Command="{Binding StartCreateCommand}" />
             <Button Content="Bring a vault file" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
@@ -65,22 +117,30 @@
       </ScrollViewer>
 
       <!-- Sign in -->
-      <StackPanel Spacing="14" IsVisible="{Binding ShowUnlock}" VerticalAlignment="Center">
-        <Image Source="avares://MasterSafe.Mobile/Assets/logo-256.png" Width="80" HorizontalAlignment="Center" />
-        <TextBlock Classes="h1" Text="Unlock your vault" HorizontalAlignment="Center" />
-        <Button Classes="accent" Content="Unlock with fingerprint or PIN" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                Command="{Binding QuickUnlockCommand}" IsVisible="{Binding HasQuickUnlock}" />
-        <TextBox PasswordChar="●" PlaceholderText="Master password" Text="{Binding Password}" />
-        <StackPanel Spacing="6" IsVisible="{Binding RequiresKeyFile}">
-          <TextBlock Text="{Binding KeyFileText}" TextWrapping="Wrap" />
-          <Button Content="Choose key file" Command="{Binding ChooseKeyFileCommand}" />
+      <ScrollViewer IsVisible="{Binding ShowUnlock}">
+        <StackPanel Spacing="14" VerticalAlignment="Center">
+          <Image Source="avares://MasterSafe.Mobile/Assets/logo-256.png" Width="88" HorizontalAlignment="Center" />
+          <TextBlock Classes="h1" Text="Unlock your vault" HorizontalAlignment="Center" />
+          <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="56"
+                  Command="{Binding QuickUnlockCommand}" IsVisible="{Binding HasQuickUnlock}">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Path Classes="icon" Data="{StaticResource IconFingerprint}" />
+              <TextBlock Text="Unlock with fingerprint or PIN" VerticalAlignment="Center" FontSize="16" />
+            </StackPanel>
+          </Button>
+          <TextBlock Classes="hint" Text="Or with the master password:" HorizontalAlignment="Center" IsVisible="{Binding HasQuickUnlock}" />
+          <TextBox PasswordChar="●" PlaceholderText="Master password" Text="{Binding Password}" />
+          <StackPanel Spacing="6" IsVisible="{Binding RequiresKeyFile}">
+            <TextBlock Text="{Binding KeyFileText}" TextWrapping="Wrap" />
+            <Button Content="Choose key file" Command="{Binding ChooseKeyFileCommand}" />
+          </StackPanel>
+          <Button Content="Unlock" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Classes.accent="{Binding !HasQuickUnlock}" Command="{Binding UnlockCommand}" />
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+          <Button Content="About" HorizontalAlignment="Center"
+                  Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.More}" />
         </StackPanel>
-        <Button Content="Unlock" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                Classes="accent" Command="{Binding UnlockCommand}" />
-        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
-        <Button Content="About" HorizontalAlignment="Center"
-                Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.More}" />
-      </StackPanel>
+      </ScrollViewer>
 
       <!-- Codes -->
       <DockPanel IsVisible="{Binding ShowCodes}">
@@ -98,25 +158,37 @@
           <ItemsControl ItemsSource="{Binding Codes}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:CodeRow">
-                <Grid IsVisible="{Binding IsVisible}" ColumnDefinitions="*,Auto" Margin="0,0,0,8">
-                  <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                          Padding="14,10" IsEnabled="{Binding !IsCounterBased}"
-                          Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).CopyCommand}"
-                          CommandParameter="{Binding}">
-                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
-                      <TextBlock Text="{Binding Issuer}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Row="1" Text="{Binding Label}" Opacity="0.7" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="1" Grid.RowSpan="2" Text="{Binding Code}" FontSize="26" FontFamily="monospace"
-                                 VerticalAlignment="Center" />
-                      <ProgressBar Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,0" Minimum="0" Maximum="1" Height="4"
-                                   MinHeight="4" Value="{Binding Progress}" IsVisible="{Binding !IsCounterBased}" />
-                    </Grid>
-                  </Button>
-                  <Button Grid.Column="1" Content="✕" Margin="6,0,0,0" VerticalAlignment="Stretch" Padding="12,0"
-                          AutomationProperties.Name="Delete"
-                          Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).AskDeleteCommand}"
-                          CommandParameter="{Binding}" />
-                </Grid>
+                <Border Classes="row" IsVisible="{Binding IsVisible}">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <Button Classes="plain" IsEnabled="{Binding !IsCounterBased}"
+                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).CopyCommand}"
+                            CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Border Width="44" Height="44" CornerRadius="22" Background="{Binding AvatarBrush}" VerticalAlignment="Center">
+                          <TextBlock Classes="initial" Text="{Binding Initial}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Issuer}" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="muted" Text="{Binding Label}" TextTrimming="CharacterEllipsis"
+                                     IsVisible="{Binding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          <TextBlock Classes="code" Text="{Binding Code}" Margin="0,2,0,0"
+                                     Classes.muted="{Binding IsCounterBased}" />
+                        </StackPanel>
+                        <Panel Grid.Column="2" Width="36" Height="36" VerticalAlignment="Center" IsVisible="{Binding !IsCounterBased}">
+                          <Ellipse Stroke="{DynamicResource RingTrackBrush}" StrokeThickness="3" />
+                          <Arc StrokeThickness="3" StartAngle="-90"
+                               SweepAngle="{Binding Sweep}" Classes.ending="{Binding IsEndingSoon}" />
+                          <TextBlock Text="{Binding SecondsLeft}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Panel>
+                      </Grid>
+                    </Button>
+                    <Button Grid.Column="1" Classes="icon" AutomationProperties.Name="Delete" Foreground="{DynamicResource MutedBrush}"
+                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).AskDeleteCommand}"
+                            CommandParameter="{Binding}">
+                      <Path Classes="icon" Data="{StaticResource IconTrash}" />
+                    </Button>
+                  </Grid>
+                </Border>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
@@ -134,15 +206,21 @@
             <ItemsControl ItemsSource="{Binding Passwords}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:PasswordRow">
-                  <Button IsVisible="{Binding IsVisible}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
-                          Padding="14,10" Margin="0,0,0,8"
-                          Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).OpenEntryCommand}"
-                          CommandParameter="{Binding}">
-                    <StackPanel>
-                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Text="{Binding Detail}" Opacity="0.7" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                  </Button>
+                  <Border Classes="row" IsVisible="{Binding IsVisible}" Padding="12,10">
+                    <Button Classes="plain"
+                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).OpenEntryCommand}"
+                            CommandParameter="{Binding}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Border Width="40" Height="40" CornerRadius="20" Background="{Binding AvatarBrush}" VerticalAlignment="Center">
+                          <TextBlock Classes="initial" Text="{Binding Initial}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                      </Grid>
+                    </Button>
+                  </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
@@ -150,15 +228,15 @@
           <ScrollViewer IsVisible="{Binding IsPasswordOpen}">
             <StackPanel Spacing="10">
               <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Classes="h1" Text="{Binding OpenTitle}" TextWrapping="Wrap" />
+                <TextBlock Classes="h1" Text="{Binding OpenTitle}" TextWrapping="Wrap" VerticalAlignment="Center" />
                 <Button Grid.Column="1" Content="Back" VerticalAlignment="Center" Command="{Binding CloseEntryCommand}" />
               </Grid>
               <ItemsControl ItemsSource="{Binding OpenFields}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:FieldRow">
-                    <Border Classes="card" Padding="12" Margin="0,0,0,8">
+                    <Border Classes="row" Padding="14,10">
                       <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-                        <TextBlock Text="{Binding Name}" Opacity="0.7" FontSize="12" />
+                        <TextBlock Classes="muted" Text="{Binding Name}" FontSize="12" />
                         <TextBlock Grid.Row="1" Text="{Binding Shown}" TextWrapping="Wrap" FontSize="16" />
                         <StackPanel Grid.Column="1" Grid.RowSpan="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                           <Button Content="Show" IsVisible="{Binding IsSecret}"
@@ -173,9 +251,9 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <Border Classes="card" Padding="12" IsVisible="{Binding HasOpenNotes}">
+              <Border Classes="row" Padding="14,10" IsVisible="{Binding HasOpenNotes}">
                 <StackPanel Spacing="4">
-                  <TextBlock Text="Notes" Opacity="0.7" FontSize="12" />
+                  <TextBlock Classes="muted" Text="Notes" FontSize="12" />
                   <SelectableTextBlock Text="{Binding OpenNotes}" TextWrapping="Wrap" />
                 </StackPanel>
               </Border>
@@ -187,14 +265,21 @@
       <!-- Add an account -->
       <ScrollViewer IsVisible="{Binding ShowAdd}">
         <StackPanel Spacing="10">
-          <TextBlock Classes="h1" Text="Add an account" />
-          <TextBlock Classes="hint" Text="Paste the otpauth:// link that the site's QR code holds, or type the secret key the site shows under its QR code." />
+          <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="56"
+                  Command="{Binding ScanQrCommand}" IsVisible="{Binding CanScanQr}">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Path Classes="icon" Data="{StaticResource IconScan}" />
+              <TextBlock Text="Scan the QR code" VerticalAlignment="Center" FontSize="16" />
+            </StackPanel>
+          </Button>
+          <TextBlock Classes="hint" Text="Point the camera at the QR code the site shows when you turn on two-step sign-in. A Google Authenticator export QR code brings all its accounts." />
+          <TextBlock Text="Or paste the link:" Margin="0,8,0,0" />
           <TextBox PlaceholderText="otpauth://totp/…" Text="{Binding AddLink}" TextWrapping="Wrap" />
-          <TextBlock Classes="hint" Text="Or type it in:" />
+          <TextBlock Text="Or type it in:" Margin="0,8,0,0" />
           <TextBox PlaceholderText="Service, for example GitHub" Text="{Binding AddIssuer}" />
           <TextBox PlaceholderText="Account name or email (optional)" Text="{Binding AddLabel}" />
           <TextBox PasswordChar="●" PlaceholderText="Secret key" Text="{Binding AddSecret}" />
-          <Button Classes="accent" Content="Add" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+          <Button Content="Add" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                   Command="{Binding AddAccountCommand}" />
         </StackPanel>
       </ScrollViewer>
@@ -202,7 +287,6 @@
       <!-- Sync -->
       <ScrollViewer IsVisible="{Binding ShowSync}">
         <StackPanel Spacing="10">
-          <TextBlock Classes="h1" Text="Sync" />
           <TextBlock Classes="hint" Text="Keeps this vault the same as on your computers, through your WebDAV server. Only encrypted files go there, locked with a random sync code." />
 
           <StackPanel Spacing="10" IsVisible="{Binding ShowSyncForm}">
@@ -218,15 +302,18 @@
                     Command="{Binding StartSyncCommand}" />
           </StackPanel>
 
-          <StackPanel Spacing="10" IsVisible="{Binding HasSync}">
-            <TextBlock Text="{Binding WebDavUrl}" TextWrapping="Wrap" />
-            <Button Classes="accent" Content="Sync now" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                    Command="{Binding SyncNowCommand}" />
-            <Button Content="Show or hide the sync code" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                    Command="{Binding ToggleSyncCodeCommand}" />
-            <Button Classes="danger" Content="Stop syncing on this phone" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                    Command="{Binding StopSyncCommand}" />
-          </StackPanel>
+          <Border Classes="card" Padding="14" IsVisible="{Binding HasSync}">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="muted" Text="Syncing with" />
+              <TextBlock Text="{Binding WebDavUrl}" TextWrapping="Wrap" />
+              <Button Classes="accent" Content="Sync now" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      Command="{Binding SyncNowCommand}" />
+              <Button Content="Show or hide the sync code" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      Command="{Binding ToggleSyncCodeCommand}" />
+              <Button Classes="danger" Content="Stop syncing on this phone" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                      Command="{Binding StopSyncCommand}" />
+            </StackPanel>
+          </Border>
 
           <StackPanel Spacing="8" IsVisible="{Binding IsCodeShown}">
             <TextBlock TextWrapping="Wrap" Text="Type this code on your computers (Backup, Sync, Join with this code). Anyone with this code and access to the sync files can read your vault, so keep it like a password." />
@@ -248,7 +335,10 @@
 
           <Border Classes="card" Padding="14" IsVisible="{Binding IsUnlocked}">
             <StackPanel Spacing="8">
-              <TextBlock Text="Unlock with fingerprint or PIN" FontWeight="SemiBold" FontSize="16" />
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Path Classes="icon" Data="{StaticResource IconFingerprint}" Stroke="{DynamicResource AccentTextBrush}" />
+                <TextBlock Text="Unlock with fingerprint or PIN" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" />
+              </StackPanel>
               <TextBlock Text="{Binding QuickUnlockText}" TextWrapping="Wrap" IsVisible="{Binding CanQuickUnlock}" />
               <TextBlock Classes="hint" IsVisible="{Binding !CanQuickUnlock}"
                          Text="This phone has no screen lock or strong fingerprint set up. Set one up in the phone's settings to use it here." />
@@ -264,21 +354,25 @@
             </StackPanel>
           </Border>
 
-          <StackPanel Orientation="Horizontal" Spacing="14">
-            <Image Source="avares://MasterSafe.Mobile/Assets/logo-256.png" Width="64" Height="64" />
-            <StackPanel VerticalAlignment="Center" Spacing="2">
-              <TextBlock Text="MasterSafe Authenticator" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding VersionText}" Opacity="0.8" />
+          <Border Classes="card" Padding="14">
+            <StackPanel Spacing="12">
+              <StackPanel Orientation="Horizontal" Spacing="14">
+                <Image Source="avares://MasterSafe.Mobile/Assets/logo-256.png" Width="56" Height="56" />
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                  <TextBlock Text="MasterSafe Authenticator" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" Text="{Binding VersionText}" TextWrapping="Wrap" />
+                </StackPanel>
+              </StackPanel>
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                <Panel x:Name="CrestHost" VerticalAlignment="Center" AutomationProperties.Name="Vergara family crest" />
+                <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                  <TextBlock TextWrapping="Wrap"
+                             Text="Authenticator codes and passwords in one encrypted vault. Private, offline-first and built to be verified." />
+                  <TextBlock Classes="muted" Text="Written by Gabriel Vergara Ezcurdia" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
             </StackPanel>
-          </StackPanel>
-          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-            <Panel x:Name="CrestHost" VerticalAlignment="Center" AutomationProperties.Name="Vergara family crest" />
-            <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
-              <TextBlock TextWrapping="Wrap" Opacity="0.85"
-                         Text="Authenticator codes and passwords in one encrypted vault. Private, offline-first and built to be verified." />
-              <TextBlock Text="Written by Gabriel Vergara Ezcurdia" Opacity="0.85" TextWrapping="Wrap" />
-            </StackPanel>
-          </Grid>
+          </Border>
           <Button Classes="accent" Content="Read the article about MasterSafe" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                   Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static vm:MainViewModel.ArticleUrl}" />
           <Button Content="Support MasterSafe" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
@@ -287,8 +381,8 @@
                   Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static vm:MainViewModel.ProjectUrl}" />
           <Button Content="The author's site" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                   Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static vm:MainViewModel.WebsiteUrl}" />
-          <TextBlock Text="{Binding Copyright}" Opacity="0.85" />
-          <TextBlock Text="Free for personal, non-commercial use. See the licence for the terms." Opacity="0.65" FontSize="12" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{Binding Copyright}" />
+          <TextBlock Classes="muted" Text="Free for personal, non-commercial use. See the licence for the terms." FontSize="12" TextWrapping="Wrap" />
         </StackPanel>
       </ScrollViewer>
     </Panel>

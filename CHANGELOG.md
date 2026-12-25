@@ -25,6 +25,14 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - Sync through WebDAV, the same sync as between computers: join with the sync code from a computer, or start a new sync
   from the phone and type its code on the computers. The phone syncs after unlocking and after each change. The address,
   login and sync key are kept inside the encrypted vault.
+- Scan a QR code to add an account: the camera reads the site's QR code on the phone itself, with ZXing.Net and no
+  Google services, and adds the account; a Google Authenticator export QR code brings all its accounts. Accounts that
+  are already there are skipped. The camera is asked for the first time it is used; leaving the app from the scanner
+  locks it.
+- New look: a top bar with scan, add, lock and close; tabs at the bottom (Codes, Passwords, Sync, More); each account
+  with a round coloured letter, a large code and a countdown ring; MasterSafe's teal in light and dark, with readable
+  text on the main buttons.
+- A close button locks the vault and closes the app.
 - Passwords: the passwords from the vault are listed, with search, and each one opens to show and copy its user name,
   password, website, notes and extra fields. Secret fields stay hidden until shown. Adding and changing passwords is
   done on the computer for now.
@@ -34,7 +42,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   is added; then the master password is needed again. The master password is never stored.
 - More also shows About: version, the turning Vergara crest, the author, and links to the article, support, the source
   code and the author's site.
-- Its permissions are the internet, for sync (https only), and the fingerprint, for the optional unlock. It keeps no backup, blocks screenshots, locks and empties
+- Its permissions are the internet, for sync (https only), the fingerprint, for the optional unlock, and the camera,
+  only for scanning. It keeps no backup, blocks screenshots, locks and empties
   the clipboard when it goes to the background, and removes a copied code after 30 seconds. Counter-based (HOTP) codes
   stay on the computer.
 - Fixed: syncing closed the app. Release trimming removed parameter names that the vault's JSON reader needs; they are

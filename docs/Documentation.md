@@ -22,7 +22,7 @@ flowchart TD
     Data[MasterSafe.Data<br/>EF Core SQLite, unused by the app] --> Core
     Cli[MasterSafe.Cli<br/>release signing] --> PQ
     Mobile[MasterSafe.Mobile<br/>phone screens, own vault, passwords, sync] --> Backup
-    Android[MasterSafe.Android<br/>APK, internet and fingerprint] --> Mobile
+    Android[MasterSafe.Android<br/>APK, internet, fingerprint, camera] --> Mobile
     Tests[MasterSafe.Tests] -.-> App
     Tests -.-> Mobile
 ```
