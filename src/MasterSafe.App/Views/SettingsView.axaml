@@ -5,205 +5,246 @@
              xmlns:conv="clr-namespace:MasterSafe.App.Converters"
              x:Class="MasterSafe.App.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
-  <ScrollViewer>
-    <StackPanel Spacing="18" MaxWidth="{StaticResource PageMaxWidth}" HorizontalAlignment="Stretch">
-      <TextBlock Text="Settings" Classes="h1" />
-
-      <Border Classes="card">
-        <StackPanel Spacing="12">
-          <TextBlock Text="General" Classes="h2" />
-          <StackPanel>
-            <TextBlock Text="Language" Classes="label" />
-            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Languages}"
-                      SelectedItem="{Binding Language, Mode=TwoWay}">
-              <ComboBox.ItemTemplate>
-                <DataTemplate>
-                  <TextBlock Text="{Binding Converter={x:Static conv:LanguageNameConverter.Instance}}" />
-                </DataTemplate>
-              </ComboBox.ItemTemplate>
-            </ComboBox>
-            <TextBlock Classes="hint" Text="{Binding LanguageNote}" TextWrapping="Wrap" />
-          </StackPanel>
-          <StackPanel>
-            <TextBlock Text="Theme" Classes="label" />
-            <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Themes}"
-                      SelectedItem="{Binding SelectedTheme, Mode=TwoWay}">
-              <ComboBox.ItemTemplate>
-                <DataTemplate>
-                  <TextBlock Text="{Binding Converter={x:Static conv:ThemeNameConverter.Instance}}" />
-                </DataTemplate>
-              </ComboBox.ItemTemplate>
-            </ComboBox>
-          </StackPanel>
-          <StackPanel>
-            <TextBlock Text="Text and window size" Classes="label" />
-            <ComboBox HorizontalAlignment="Left" Width="200" ItemsSource="{Binding TextScaleOptions}"
-                      SelectedItem="{Binding TextScalePercent, Mode=TwoWay}">
-              <ComboBox.ItemTemplate>
-                <DataTemplate>
-                  <TextBlock Text="{Binding StringFormat='{}{0}%'}" />
-                </DataTemplate>
-              </ComboBox.ItemTemplate>
-            </ComboBox>
-            <TextBlock Classes="hint" TextWrapping="Wrap" Text="Makes everything larger. You can also press Ctrl and plus or minus at any time, and Ctrl and 0 to go back to normal." />
-          </StackPanel>
-          <CheckBox Content="Easier reading: more space between letters, words and lines"
-                    IsChecked="{Binding EasyReading, Mode=TwoWay}" />
-          <CheckBox Content="Show reminders on the codes page (recovery key, backups, updates)"
-                    IsChecked="{Binding ShowReminders, Mode=TwoWay}" />
-          <CheckBox Content="Keep running in the system tray when the window is closed or minimized"
-                    IsChecked="{Binding MinimizeToTray, Mode=TwoWay}" />
-          <StackPanel>
-            <TextBlock Text="Lock the vault after (minutes of inactivity)" Classes="label" />
-            <NumericUpDown Minimum="1" Maximum="120" HorizontalAlignment="Left" Width="160"
-                           Value="{Binding AutoLockMinutes, Mode=TwoWay}" />
-          </StackPanel>
-          <StackPanel>
-            <TextBlock Text="Clear the clipboard after copying a password or code" Classes="label" />
-            <ComboBox HorizontalAlignment="Left" Width="200" ItemsSource="{Binding ClipboardDelays}"
-                      SelectedItem="{Binding SelectedClipboardDelay, Mode=TwoWay}" />
-            <TextBlock Classes="hint" TextWrapping="Wrap"
-                       Text="Counted from the last copy: copying another secret starts the wait again. Anything else you copy yourself is left alone." />
-          </StackPanel>
-        </StackPanel>
-      </Border>
-
-      <Border Classes="card">
-        <StackPanel Spacing="12">
-          <TextBlock Text="Privacy and locking" Classes="h2" />
-          <CheckBox Content="Lock the vault when Windows is locked or the computer goes to sleep"
-                    IsChecked="{Binding LockOnSessionLock, Mode=TwoWay}" />
-          <CheckBox Content="Lock the vault when the window is minimized"
-                    IsChecked="{Binding LockOnMinimize, Mode=TwoWay}" />
-          <CheckBox Content="Lock the vault from any program with Ctrl+Alt+L (Windows)"
-                    IsChecked="{Binding GlobalLockHotkey, Mode=TwoWay}" />
-          <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding LockHotkeyNote}" TextWrapping="Wrap" />
-          <CheckBox Content="Keep this window out of screenshots and screen sharing (Windows)"
-                    IsChecked="{Binding BlockScreenCapture, Mode=TwoWay}" />
-          <TextBlock Classes="hint" TextWrapping="Wrap"
-                     Text="Screenshots and screen sharing show this window as black while this is on. Turn it off if you need to capture the window." />
-          <CheckBox Content="Hide authenticator codes until I click them"
-                    IsChecked="{Binding HideCodes, Mode=TwoWay}" />
-          <TextBlock Classes="hint" TextWrapping="Wrap"
-                     Text="Stops someone behind you from reading a code. A shown code hides again after 20 seconds. Copy code works without showing it." />
-          <CheckBox Content="Hide revealed passwords when this window loses focus"
-                    IsChecked="{Binding HideRevealedOnFocusLoss, Mode=TwoWay}" />
-          <TextBlock Classes="hint" TextWrapping="Wrap"
-                     Text="These settings and the ones above are kept inside your encrypted vault. A program that changes the settings file cannot turn them off once the vault is open." />
-          <CheckBox Content="Allow checking passwords against known data breaches (Password health page)"
-                    IsChecked="{Binding BreachCheckEnabled, Mode=TwoWay}" />
-          <TextBlock Classes="hint" TextWrapping="Wrap"
-                     Text="Off by default. When you run the check, only the first 5 characters of each password's SHA-1 hash are sent to api.pwnedpasswords.com (Have I Been Pwned). Your passwords never leave this computer." />
-          <CheckBox Content="Allow fetching a website's icon, one password at a time"
-                    IsChecked="{Binding WebsiteIconsEnabled, Mode=TwoWay}" />
-          <TextBlock Classes="hint" TextWrapping="Wrap"
-                     Text="Off by default. Nothing happens by itself: you press Use the site's icon on one password, see the icon, and accept it. The site, and anyone watching the network, can see that this computer asked for that site's icon. An icon does not prove a site is genuine." />
-        </StackPanel>
-      </Border>
-
-      <Border Classes="card">
-        <StackPanel Spacing="12">
-          <TextBlock Text="Updates" Classes="h2" />
-          <TextBlock TextWrapping="Wrap" Text="{Binding Updates.StoreText}" IsVisible="{Binding !Updates.UpdatesItself}" />
-          <TextBlock Classes="hint" TextWrapping="Wrap" IsVisible="{Binding Updates.UpdatesItself}"
-                     Text="Updates are never installed automatically. A download is checked against the project's signature before it is offered, and you run the installer yourself. Your vault is not touched." />
-          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Updates.UpdatesItself}">
-            <Button Content="Check for updates" Command="{Binding Updates.CheckCommand}" />
-            <Button Classes="accent" Content="Download and verify" Command="{Binding Updates.DownloadCommand}" IsVisible="{Binding Updates.HasUpdate}" />
-            <Button Content="Show the file" Command="{Binding Updates.ShowFileCommand}" IsVisible="{Binding Updates.HasVerifiedDownload}" />
-            <Button Content="Release page" Command="{Binding Updates.OpenReleasePageCommand}" IsVisible="{Binding Updates.HasUpdate}" />
-          </StackPanel>
-          <TextBlock Text="{Binding Updates.Status}" TextWrapping="Wrap"
-                     IsVisible="{Binding Updates.Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-          <CheckBox Content="Look for a new version once after I unlock (contacts github.com)"
-                    IsChecked="{Binding CheckForUpdatesOnStart, Mode=TwoWay}" IsVisible="{Binding Updates.UpdatesItself}" />
-        </StackPanel>
-      </Border>
-
-      <Border Classes="card">
-        <StackPanel Spacing="12">
-          <TextBlock Text="Unlock methods" Classes="h2" />
-          <TextBlock Classes="hint"
-                     Text="Besides your master password you can unlock with Windows Hello or a FIDO2 security key. The master password always keeps working." />
-          <ItemsControl ItemsSource="{Binding UnlockMethods}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:UnlockMethodRowViewModel">
-                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
-                  <StackPanel>
-                    <TextBlock Tag="data" Text="{Binding Label}" />
-                    <TextBlock Text="{Binding Added}" Classes="hint" />
-                  </StackPanel>
-                  <Button Grid.Column="1" Classes="danger" Content="Remove" IsVisible="{Binding CanRemove}"
-                          Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).RemoveMethodCommand}"
-                          CommandParameter="{Binding}" />
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <ItemsControl ItemsSource="{Binding AddableMethods}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:AddMethodOptionViewModel">
-                <Button Content="{Binding Text}" HorizontalAlignment="Left" Margin="0,0,0,6"
-                        Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).AddMethodCommand}"
-                        CommandParameter="{Binding}" />
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding UnlockMethodStatus}" TextWrapping="Wrap" />
-        </StackPanel>
-      </Border>
-
-      <Border Classes="card" IsVisible="{Binding Events, Converter={x:Static ObjectConverters.IsNotNull}}">
-        <StackPanel Spacing="8">
-          <TextBlock Text="Security events" Classes="h2" />
-          <TextBlock Classes="hint" TextWrapping="Wrap"
-                     Text="Unlocks, wrong passwords, exports and changes on this computer, kept inside the encrypted vault. If you see one you did not make, change your master password." />
-          <ItemsControl ItemsSource="{Binding Events.Lines}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="x:String">
-                <TextBlock Tag="data" Text="{Binding}" TextWrapping="Wrap" />
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
-      </Border>
-
-      <Border Classes="card">
-        <StackPanel Spacing="12">
-          <TextBlock Text="Strength of the password protection" Classes="h2" />
-          <TextBlock Text="{Binding ProtectionSummary}" TextWrapping="Wrap" />
-          <TextBlock Classes="hint" TextWrapping="Wrap"
-                     Text="A stronger setting makes guessing your master password slower for an attacker. MasterSafe tests this computer and picks the strongest setting that still unlocks in about a second. Your password does not change." />
-          <StackPanel>
-            <TextBlock Text="Master password" Classes="label" />
-            <v:SecretTextBox Classes="revealPasswordButton" Text="{Binding StrengthenPassword, Mode=TwoWay}" />
-          </StackPanel>
-          <Button Classes="accent" Content="Test and strengthen" HorizontalAlignment="Left" Command="{Binding StrengthenCommand}" />
-          <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding StrengthenStatus}" TextWrapping="Wrap" />
-        </StackPanel>
-      </Border>
-
-      <Border Classes="card">
-        <StackPanel Spacing="12">
-          <TextBlock Text="Change master password" Classes="h2" />
-          <TextBlock Classes="hint" Text="The new password protects your vault key from now on. Windows Hello keeps working. Choose a long passphrase you will remember." />
-          <StackPanel>
-            <TextBlock Text="Current password" Classes="label" />
-            <v:SecretTextBox Classes="revealPasswordButton" Text="{Binding CurrentPassword, Mode=TwoWay}" />
-          </StackPanel>
-          <StackPanel>
-            <TextBlock Text="New password" Classes="label" />
-            <v:SecretTextBox Classes="revealPasswordButton" Text="{Binding NewPassword, Mode=TwoWay}" />
-          </StackPanel>
-          <StackPanel>
-            <TextBlock Text="Confirm new password" Classes="label" />
-            <v:SecretTextBox Classes="revealPasswordButton" Text="{Binding ConfirmNewPassword, Mode=TwoWay}" />
-          </StackPanel>
-          <Button Classes="accent" Content="Change password" HorizontalAlignment="Left"
-                  Command="{Binding ChangePasswordCommand}" />
-          <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding PasswordChangeStatus}" TextWrapping="Wrap" />
-        </StackPanel>
-      </Border>
-    </StackPanel>
-  </ScrollViewer>
+  <UserControl.Styles>
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="Padding" Value="12,4" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <TextBlock DockPanel.Dock="Top" Text="Settings" Classes="h1" Margin="0,0,0,8" />
+    <TabControl x:Name="SettingsTabs" SelectedIndex="{Binding SelectedTab, Mode=TwoWay}">
+      <TabItem Header="General">
+        <ScrollViewer>
+          <Border Classes="card" Margin="0,12,0,0" MaxWidth="{StaticResource PageMaxWidth}" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="12">
+                <StackPanel>
+                  <TextBlock Text="Language" Classes="label" />
+                  <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Languages}"
+                            SelectedItem="{Binding Language, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding Converter={x:Static conv:LanguageNameConverter.Instance}}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <TextBlock Classes="hint" Text="{Binding LanguageNote}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="Theme" Classes="label" />
+                  <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Themes}"
+                            SelectedItem="{Binding SelectedTheme, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding Converter={x:Static conv:ThemeNameConverter.Instance}}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="Text and window size" Classes="label" />
+                  <ComboBox HorizontalAlignment="Left" Width="200" ItemsSource="{Binding TextScaleOptions}"
+                            SelectedItem="{Binding TextScalePercent, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding StringFormat='{}{0}%'}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <TextBlock Classes="hint" TextWrapping="Wrap" Text="Makes everything larger. You can also press Ctrl and plus or minus at any time, and Ctrl and 0 to go back to normal." />
+                </StackPanel>
+                <CheckBox Content="Easier reading: more space between letters, words and lines"
+                          IsChecked="{Binding EasyReading, Mode=TwoWay}" />
+                <CheckBox Content="Show reminders on the codes page (recovery key, backups, updates)"
+                          IsChecked="{Binding ShowReminders, Mode=TwoWay}" />
+                <CheckBox Content="Keep running in the system tray when the window is closed or minimized"
+                          IsChecked="{Binding MinimizeToTray, Mode=TwoWay}" />
+                <StackPanel>
+                  <TextBlock Text="Lock the vault after (minutes of inactivity)" Classes="label" />
+                  <NumericUpDown Minimum="1" Maximum="120" HorizontalAlignment="Left" Width="160"
+                                 Value="{Binding AutoLockMinutes, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="Clear the clipboard after copying a password or code" Classes="label" />
+                  <ComboBox HorizontalAlignment="Left" Width="200" ItemsSource="{Binding ClipboardDelays}"
+                            SelectedItem="{Binding SelectedClipboardDelay, Mode=TwoWay}" />
+                  <TextBlock Classes="hint" TextWrapping="Wrap"
+                             Text="Counted from the last copy: copying another secret starts the wait again. Anything else you copy yourself is left alone." />
+                </StackPanel>
+              </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Privacy and locking">
+        <ScrollViewer>
+          <Border Classes="card" Margin="0,12,0,0" MaxWidth="{StaticResource PageMaxWidth}" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="12">
+                <CheckBox Content="Lock the vault when Windows is locked or the computer goes to sleep"
+                          IsChecked="{Binding LockOnSessionLock, Mode=TwoWay}" />
+                <CheckBox Content="Lock the vault when the window is minimized"
+                          IsChecked="{Binding LockOnMinimize, Mode=TwoWay}" />
+                <CheckBox Content="Lock the vault from any program with Ctrl+Alt+L (Windows)"
+                          IsChecked="{Binding GlobalLockHotkey, Mode=TwoWay}" />
+                <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding LockHotkeyNote}" TextWrapping="Wrap" />
+                <CheckBox Content="Keep this window out of screenshots and screen sharing (Windows)"
+                          IsChecked="{Binding BlockScreenCapture, Mode=TwoWay}" />
+                <TextBlock Classes="hint" TextWrapping="Wrap"
+                           Text="Screenshots and screen sharing show this window as black while this is on. Turn it off if you need to capture the window." />
+                <CheckBox Content="Hide authenticator codes until I click them"
+                          IsChecked="{Binding HideCodes, Mode=TwoWay}" />
+                <TextBlock Classes="hint" TextWrapping="Wrap"
+                           Text="Stops someone behind you from reading a code. A shown code hides again after 20 seconds. Copy code works without showing it." />
+                <CheckBox Content="Hide revealed passwords when this window loses focus"
+                          IsChecked="{Binding HideRevealedOnFocusLoss, Mode=TwoWay}" />
+                <TextBlock Classes="hint" TextWrapping="Wrap"
+                           Text="These settings and the ones above are kept inside your encrypted vault. A program that changes the settings file cannot turn them off once the vault is open." />
+                <CheckBox Content="Allow checking passwords against known data breaches (Password health page)"
+                          IsChecked="{Binding BreachCheckEnabled, Mode=TwoWay}" />
+                <TextBlock Classes="hint" TextWrapping="Wrap"
+                           Text="Off by default. When you run the check, only the first 5 characters of each password's SHA-1 hash are sent to api.pwnedpasswords.com (Have I Been Pwned). Your passwords never leave this computer." />
+                <CheckBox Content="Allow fetching a website's icon, one password at a time"
+                          IsChecked="{Binding WebsiteIconsEnabled, Mode=TwoWay}" />
+                <TextBlock Classes="hint" TextWrapping="Wrap"
+                           Text="Off by default. Nothing happens by itself: you press Use the site's icon on one password, see the icon, and accept it. The site, and anyone watching the network, can see that this computer asked for that site's icon. An icon does not prove a site is genuine." />
+              </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Updates">
+        <ScrollViewer>
+          <Border Classes="card" Margin="0,12,0,0" MaxWidth="{StaticResource PageMaxWidth}" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="12">
+                <TextBlock TextWrapping="Wrap" Text="{Binding Updates.StoreText}" IsVisible="{Binding !Updates.UpdatesItself}" />
+                <TextBlock Classes="hint" TextWrapping="Wrap" IsVisible="{Binding Updates.UpdatesItself}"
+                           Text="Updates are never installed automatically. A download is checked against the project's signature before it is offered, and you run the installer yourself. Your vault is not touched." />
+                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Updates.UpdatesItself}">
+                  <Button Content="Check for updates" Command="{Binding Updates.CheckCommand}" />
+                  <Button Classes="accent" Content="Download and verify" Command="{Binding Updates.DownloadCommand}" IsVisible="{Binding Updates.HasUpdate}" />
+                  <Button Content="Show the file" Command="{Binding Updates.ShowFileCommand}" IsVisible="{Binding Updates.HasVerifiedDownload}" />
+                  <Button Content="Release page" Command="{Binding Updates.OpenReleasePageCommand}" IsVisible="{Binding Updates.HasUpdate}" />
+                </StackPanel>
+                <TextBlock Text="{Binding Updates.Status}" TextWrapping="Wrap"
+                           IsVisible="{Binding Updates.Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <CheckBox Content="Look for a new version once after I unlock (contacts github.com)"
+                          IsChecked="{Binding CheckForUpdatesOnStart, Mode=TwoWay}" IsVisible="{Binding Updates.UpdatesItself}" />
+              </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Unlock methods">
+        <ScrollViewer>
+          <Border Classes="card" Margin="0,12,0,0" MaxWidth="{StaticResource PageMaxWidth}" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="12">
+                <TextBlock Classes="hint"
+                           Text="Besides your master password you can unlock with Windows Hello or a FIDO2 security key. The master password always keeps working." />
+                <ItemsControl ItemsSource="{Binding UnlockMethods}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:UnlockMethodRowViewModel">
+                      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                        <StackPanel>
+                          <TextBlock Tag="data" Text="{Binding Label}" />
+                          <TextBlock Text="{Binding Added}" Classes="hint" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Classes="danger" Content="Remove" IsVisible="{Binding CanRemove}"
+                                Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).RemoveMethodCommand}"
+                                CommandParameter="{Binding}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding AddableMethods}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AddMethodOptionViewModel">
+                      <Button Content="{Binding Text}" HorizontalAlignment="Left" Margin="0,0,0,6"
+                              Command="{Binding $parent[ItemsControl].((vm:SettingsViewModel)DataContext).AddMethodCommand}"
+                              CommandParameter="{Binding}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding UnlockMethodStatus}" TextWrapping="Wrap" />
+              </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Security events" IsVisible="{Binding Events, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <ScrollViewer>
+          <Border Classes="card" Margin="0,12,0,0" MaxWidth="{StaticResource PageMaxWidth}" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="hint" TextWrapping="Wrap"
+                           Text="Unlocks, wrong passwords, exports and changes on this computer, kept inside the encrypted vault. If you see one you did not make, change your master password." />
+                <ItemsControl ItemsSource="{Binding Events.Lines}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <TextBlock Tag="data" Text="{Binding}" TextWrapping="Wrap" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Strength of the password protection">
+        <ScrollViewer>
+          <Border Classes="card" Margin="0,12,0,0" MaxWidth="{StaticResource PageMaxWidth}" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="12">
+                <TextBlock Text="{Binding ProtectionSummary}" TextWrapping="Wrap" />
+                <TextBlock Classes="hint" TextWrapping="Wrap"
+                           Text="A stronger setting makes guessing your master password slower for an attacker. MasterSafe tests this computer and picks the strongest setting that still unlocks in about a second. Your password does not change." />
+                <StackPanel>
+                  <TextBlock Text="Master password" Classes="label" />
+                  <v:SecretTextBox Classes="revealPasswordButton" Text="{Binding StrengthenPassword, Mode=TwoWay}" />
+                </StackPanel>
+                <Button Classes="accent" Content="Test and strengthen" HorizontalAlignment="Left" Command="{Binding StrengthenCommand}" />
+                <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding StrengthenStatus}" TextWrapping="Wrap" />
+              </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Key file">
+        <ScrollViewer>
+          <Border Classes="card" Margin="0,12,0,0" MaxWidth="{StaticResource PageMaxWidth}" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="12">
+                <TextBlock Text="{Binding KeyFileSummary}" TextWrapping="Wrap" />
+                <TextBlock Classes="hint" TextWrapping="Wrap"
+                           Text="A key file is a small file needed together with the master password, so someone who steals the vault cannot open it by guessing the password. Keep it apart from the vault, for example on a USB stick, and keep a copy somewhere safe. Windows Hello, the security key and the recovery key still open the vault without it. Other computers that open this vault need a copy of the file." />
+                <StackPanel>
+                  <TextBlock Text="Master password" Classes="label" />
+                  <v:SecretTextBox Classes="revealPasswordButton" Text="{Binding KeyFilePassword, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="accent" Content="{Binding CreateKeyFileText}" Command="{Binding CreateKeyFileCommand}" />
+                  <Button Content="Stop using a key file" IsVisible="{Binding HasKeyFile}" Command="{Binding RemoveKeyFileCommand}" />
+                </StackPanel>
+                <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding KeyFileStatus}" TextWrapping="Wrap" />
+              </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+      <TabItem Header="Change master password">
+        <ScrollViewer>
+          <Border Classes="card" Margin="0,12,0,0" MaxWidth="{StaticResource PageMaxWidth}" HorizontalAlignment="Stretch">
+              <StackPanel Spacing="12">
+                <TextBlock Classes="hint" Text="The new password protects your vault key from now on. Windows Hello keeps working. Choose a long passphrase you will remember." />
+                <StackPanel>
+                  <TextBlock Text="Current password" Classes="label" />
+                  <v:SecretTextBox Classes="revealPasswordButton" Text="{Binding CurrentPassword, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="New password" Classes="label" />
+                  <v:SecretTextBox Classes="revealPasswordButton" Text="{Binding NewPassword, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel>
+                  <TextBlock Text="Confirm new password" Classes="label" />
+                  <v:SecretTextBox Classes="revealPasswordButton" Text="{Binding ConfirmNewPassword, Mode=TwoWay}" />
+                </StackPanel>
+                <Button Classes="accent" Content="Change password" HorizontalAlignment="Left"
+                        Command="{Binding ChangePasswordCommand}" />
+                <TextBlock AutomationProperties.LiveSetting="Polite" Text="{Binding PasswordChangeStatus}" TextWrapping="Wrap" />
+              </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
 </UserControl>

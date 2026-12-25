@@ -903,3 +903,29 @@ A folder cannot be moved into itself or into one of its subfolders. => Kansiota 
 The folder is already there. => Kansio on jo siellä.
 A folder with that name already exists there. => Siellä on jo samanniminen kansio.
 Moved the folder to {0}. => Kansio siirretty kohteeseen {0}.
+
+# Key file (1.10)
+Key file => Avaintiedosto
+Key file: {0} => Avaintiedosto: {0}
+No key file chosen yet. => Avaintiedostoa ei ole vielä valittu.
+Choose key file... => Valitse avaintiedosto...
+Choose the key file => Valitse avaintiedosto
+MasterSafe key files => MasterSafen avaintiedostot
+On: the master password only opens this vault together with its key file. => Käytössä: pääsalasana avaa tämän holvin vain yhdessä sen avaintiedoston kanssa.
+Off: the master password alone opens this vault. => Ei käytössä: pääsalasana yksin avaa tämän holvin.
+Create a key file... => Luo avaintiedosto...
+Replace the key file... => Vaihda avaintiedosto...
+Stop using a key file => Lopeta avaintiedoston käyttö
+A key file is a small file needed together with the master password, so someone who steals the vault cannot open it by guessing the password. Keep it apart from the vault, for example on a USB stick, and keep a copy somewhere safe. Windows Hello, the security key and the recovery key still open the vault without it. Other computers that open this vault need a copy of the file. => Avaintiedosto on pieni tiedosto, jota tarvitaan pääsalasanan lisäksi, joten holvin varastanut ei voi avata sitä arvaamalla salasanaa. Säilytä se erillään holvista, esimerkiksi USB-tikulla, ja pidä kopio turvallisessa paikassa. Windows Hello, suojausavain ja palautusavain avaavat holvin edelleen ilman sitä. Muut tietokoneet, jotka avaavat tämän holvin, tarvitsevat kopion tiedostosta.
+This vault needs its key file. Choose it below the password. => Tämä holvi tarvitsee avaintiedostonsa. Valitse se salasanan alta.
+That is not the key file of this vault. Choose the right one. => Tämä ei ole tämän holvin avaintiedosto. Valitse oikea.
+The key file could not be read: {0} => Avaintiedostoa ei voitu lukea: {0}
+No key file was made. => Avaintiedostoa ei luotu.
+Save the key file => Tallenna avaintiedosto
+The key file could not be saved: {0} => Avaintiedostoa ei voitu tallentaa: {0}
+Sign in with the master password and the current key file first, then try again. => Kirjaudu ensin sisään pääsalasanalla ja nykyisellä avaintiedostolla ja yritä sitten uudelleen.
+The vault was not changed: {0} => Holvia ei muutettu: {0}
+Done. From now on the master password opens this vault only together with {0}. Keep a copy of it somewhere safe, apart from the vault. Older copies of the vault were deleted, because they open without it. => Valmis. Tästä lähtien pääsalasana avaa tämän holvin vain yhdessä tiedoston {0} kanssa. Pidä siitä kopio turvallisessa paikassa, erillään holvista. Holvin vanhat kopiot poistettiin, koska ne aukeavat ilman sitä.
+Done. The master password alone opens this vault again. => Valmis. Pääsalasana yksin avaa taas tämän holvin.
+
+Vergara family crest => Vergaran suvun vaakuna

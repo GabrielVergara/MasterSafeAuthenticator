@@ -8,6 +8,8 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Platform;
+using Avalonia.Threading;
+using MasterSafe.App.Services;
 using MasterSafe.App.ViewModels;
 
 namespace MasterSafe.App.Views;
@@ -42,6 +44,16 @@ public partial class AboutWindow : Window
 
         Width = Math.Min(maxWidth, BaseWidth * scale);
         MinWidth = Math.Min(Width, MinWidth * scale);
+        SpinCrest();
+    }
+
+    // The crest stays still when the system asks for less motion.
+    private void SpinCrest()
+    {
+        if (this.FindControl<SpinningCrest>("Crest") is { } crest)
+        {
+            crest.ReduceMotion = MotionPreference.IsReduced();
+        }
     }
 
     private void InitializeComponent() => AvaloniaXamlLoader.Load(this);

@@ -35,6 +35,12 @@
         </v:SecretTextBox>
       </StackPanel>
 
+      <StackPanel IsVisible="{Binding RequiresKeyFile}" Spacing="4">
+        <TextBlock Text="Key file" Classes="label" />
+        <TextBlock Text="{Binding KeyFileText}" TextWrapping="Wrap" />
+        <Button Content="Choose key file..." HorizontalAlignment="Left" Command="{Binding ChooseKeyFileCommand}" />
+      </StackPanel>
+
       <StackPanel IsVisible="{Binding IsCreateMode}">
         <TextBlock Text="Confirm master password" Classes="label" />
         <v:SecretTextBox Classes="revealPasswordButton"

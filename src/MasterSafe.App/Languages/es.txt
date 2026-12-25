@@ -905,3 +905,29 @@ A folder cannot be moved into itself or into one of its subfolders. => Una carpe
 The folder is already there. => La carpeta ya está ahí.
 A folder with that name already exists there. => Ya hay una carpeta con ese nombre ahí.
 Moved the folder to {0}. => Carpeta movida a {0}.
+
+# Key file (1.10)
+Key file => Archivo de clave
+Key file: {0} => Archivo de clave: {0}
+No key file chosen yet. => Aún no ha elegido el archivo de clave.
+Choose key file... => Elegir archivo de clave...
+Choose the key file => Elija el archivo de clave
+MasterSafe key files => Archivos de clave de MasterSafe
+On: the master password only opens this vault together with its key file. => Activado: la contraseña maestra solo abre esta bóveda junto con su archivo de clave.
+Off: the master password alone opens this vault. => Desactivado: la contraseña maestra abre esta bóveda por sí sola.
+Create a key file... => Crear un archivo de clave...
+Replace the key file... => Sustituir el archivo de clave...
+Stop using a key file => Dejar de usar el archivo de clave
+A key file is a small file needed together with the master password, so someone who steals the vault cannot open it by guessing the password. Keep it apart from the vault, for example on a USB stick, and keep a copy somewhere safe. Windows Hello, the security key and the recovery key still open the vault without it. Other computers that open this vault need a copy of the file. => Un archivo de clave es un archivo pequeño que se necesita junto con la contraseña maestra, para que quien robe la bóveda no pueda abrirla adivinando la contraseña. Guárdelo separado de la bóveda, por ejemplo en una memoria USB, y guarde una copia en un lugar seguro. Windows Hello, la llave de seguridad y la clave de recuperación siguen abriendo la bóveda sin él. Los demás ordenadores que abran esta bóveda necesitan una copia del archivo.
+This vault needs its key file. Choose it below the password. => Esta bóveda necesita su archivo de clave. Elíjalo debajo de la contraseña.
+That is not the key file of this vault. Choose the right one. => Ese no es el archivo de clave de esta bóveda. Elija el correcto.
+The key file could not be read: {0} => No se pudo leer el archivo de clave: {0}
+No key file was made. => No se creó ningún archivo de clave.
+Save the key file => Guardar el archivo de clave
+The key file could not be saved: {0} => No se pudo guardar el archivo de clave: {0}
+Sign in with the master password and the current key file first, then try again. => Entre primero con la contraseña maestra y el archivo de clave actual, y vuelva a intentarlo.
+The vault was not changed: {0} => La bóveda no se modificó: {0}
+Done. From now on the master password opens this vault only together with {0}. Keep a copy of it somewhere safe, apart from the vault. Older copies of the vault were deleted, because they open without it. => Hecho. A partir de ahora la contraseña maestra solo abre esta bóveda junto con {0}. Guarde una copia en un lugar seguro, separada de la bóveda. Se borraron las copias antiguas de la bóveda, porque se abren sin él.
+Done. The master password alone opens this vault again. => Hecho. La contraseña maestra vuelve a abrir esta bóveda por sí sola.
+
+Vergara family crest => Escudo de la familia Vergara

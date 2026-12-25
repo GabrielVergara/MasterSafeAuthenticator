@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:MasterSafe.App.ViewModels"
+        xmlns:v="clr-namespace:MasterSafe.App.Views"
         x:Class="MasterSafe.App.Views.AboutWindow"
         x:DataType="vm:AboutViewModel"
         Width="560" SizeToContent="Height"
@@ -29,8 +30,13 @@
           </StackPanel>
         </StackPanel>
 
-        <TextBlock Text="{Binding Tagline}" TextWrapping="Wrap" Opacity="0.85" />
-        <TextBlock Text="{Binding Author, StringFormat='Written by {0}'}" Opacity="0.85" />
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+          <v:SpinningCrest x:Name="Crest" Height="68" VerticalAlignment="Center" AutomationProperties.Name="Vergara family crest" />
+          <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Tagline}" TextWrapping="Wrap" Opacity="0.85" />
+            <TextBlock Text="{Binding Author, StringFormat='Written by {0}'}" Opacity="0.85" />
+          </StackPanel>
+        </Grid>
 
         <WrapPanel ItemSpacing="8" LineSpacing="8">
           <Button Classes="accent" Content="Read the article about MasterSafe"

@@ -20,6 +20,8 @@ namespace MasterSafe.App.ViewModels;
 public sealed partial class MainWindowViewModel : ViewModelBase
 {
     private readonly IVaultService? _vault;
+    private readonly IFileDialogs? _dialogs;
+    private readonly ISettingsStore? _settingsStore;
     private readonly IReadOnlyList<ISecretProvider> _providers;
     private readonly Func<DateTimeOffset> _clock;
     private readonly SemaphoreSlim _saveLock = new(1, 1);
@@ -224,6 +226,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         AppServices? services = null)
     {
         _vault = vault;
+        _dialogs = services?.Dialogs;
+        _settingsStore = services?.SettingsStore;
         _providers = providers?.ToList() ?? [];
         _clock = clock ?? (() => DateTimeOffset.UtcNow);
         _elapsed = clock is null ? ElapsedClock.System : ElapsedClock.From(clock);
@@ -412,6 +416,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         Guide = new GuideViewModel(GuideSteps, () => CurrentPage = Dashboard);
         Settings.ChangePasswordHandler = (current, next) => ChangeMasterPasswordAsync(current, next);
         Settings.StrengthenHandler = StrengthenProtectionAsync;
+        Settings.KeyFileHandler = ChangeKeyFileAsync;
+        Login.ChooseKeyFileRequested = ChooseKeyFileAsync;
         Settings.AddMethodHandler = AddUnlockMethodAsync;
         Settings.RemoveMethodHandler = RemoveUnlockMethodAsync;
 
@@ -599,7 +605,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 "update",
                 $"Version {_newerRelease.Version} is available.",
                 "Open Settings",
-                new RelayCommand(() => CurrentPage = Settings)));
+                new RelayCommand(() =>
+                {
+                    Settings.SelectedTab = 2;
+                    CurrentPage = Settings;
+                })));
         }
 
         if (Recovery.IsAvailable && Recovery.IsSupported && !Recovery.HasKey)
@@ -739,6 +749,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 await _vault.CreateAsync(password);
             }
 
+            if (Login.RequiresKeyFile && !UseChosenKeyFile())
+            {
+                return;
+            }
+
             var key = await _vault.DeriveKeyAsync(password);
             await CompleteUnlockWithKeyAsync(key);
             AfterSuccessfulUnlock("master password");
@@ -753,6 +768,16 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 : _throttle.AttemptsLeft > 0
                     ? $"Incorrect master password. {_throttle.AttemptsLeft} {(_throttle.AttemptsLeft == 1 ? "try" : "tries")} left before sign-in pauses."
                     : "Incorrect master password.";
+        }
+        catch (KeyFileRequiredException)
+        {
+            // The vault changed since the sign-in screen was shown, for example through sync.
+            Login.RequiresKeyFile = true;
+            Login.Error = Loc.T("This vault needs its key file. Choose it below the password.");
+        }
+        catch (InvalidKeyFileException)
+        {
+            Login.Error = Loc.T("That is not the key file of this vault. Choose the right one.");
         }
         catch (Exception ex)
         {
@@ -871,6 +896,178 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
         await RefreshUnlockMethodsAsync();
         return $"Done. The vault now uses {calibrated.MemorySizeKib / 1024} MiB and {calibrated.Iterations} passes. Unlocking takes about a second.";
+    }
+
+    // Reads the key file chosen on the sign-in screen into the vault service. False, with a message, when it cannot be used.
+    private bool UseChosenKeyFile()
+    {
+        if (Login.KeyFilePath is null)
+        {
+            Login.Error = Loc.T("This vault needs its key file. Choose it below the password.");
+            return false;
+        }
+
+        try
+        {
+            _vault!.UseKeyFile(ReadKeyFile(Login.KeyFilePath));
+            return true;
+        }
+        catch (InvalidKeyFileException)
+        {
+            Login.Error = Loc.T("That is not the key file of this vault. Choose the right one.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Login.Error = Loc.T($"The key file could not be read: {ex.Message}");
+        }
+
+        return false;
+    }
+
+    private static KeyFile ReadKeyFile(string path)
+    {
+        if (new FileInfo(path).Length > KeyFile.MaxFileSize)
+        {
+            throw new InvalidKeyFileException();
+        }
+
+        var bytes = File.ReadAllBytes(path);
+        try
+        {
+            return KeyFile.Parse(bytes);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(bytes);
+        }
+    }
+
+    private string? RememberedKeyFile(string? vaultId)
+        => vaultId is not null && _settingsStore?.Load().KeyFilePaths?.TryGetValue(vaultId, out var path) == true ? path : null;
+
+    private async Task RememberKeyFileAsync(string? path)
+    {
+        var vaultId = await _vault!.GetVaultIdAsync();
+        if (_settingsStore is null || vaultId is null)
+        {
+            return;
+        }
+
+        var settings = _settingsStore.Load();
+        settings.KeyFilePaths ??= [];
+        if (path is null)
+        {
+            settings.KeyFilePaths.Remove(vaultId);
+        }
+        else
+        {
+            settings.KeyFilePaths[vaultId] = path;
+        }
+
+        _settingsStore.Save(settings);
+    }
+
+    private async Task ChooseKeyFileAsync()
+    {
+        if (_dialogs is null)
+        {
+            return;
+        }
+
+        var path = await _dialogs.OpenFileAsync(Loc.T("Choose the key file"), Loc.T("MasterSafe key files"), "*" + KeyFile.Extension);
+        if (path is not null)
+        {
+            Login.KeyFilePath = path;
+            Login.Error = null;
+            await RememberKeyFileAsync(path);
+        }
+    }
+
+    /// <summary>Turns the key file on or replaces it (<paramref name="create"/>), or turns it off. Returns a message.</summary>
+    public async Task<string> ChangeKeyFileAsync(SecretText password, bool create)
+    {
+        if (_vault is null || _sessionKey is null)
+        {
+            return Loc.T("Unlock the vault first.");
+        }
+
+        string? path = null;
+        KeyFile? keyFile = null;
+        if (create)
+        {
+            if (_dialogs is null)
+            {
+                return Loc.T("No key file was made.");
+            }
+
+            path = await _dialogs.SaveFileAsync(Loc.T("Save the key file"), "MasterSafe" + KeyFile.Extension, KeyFile.Extension.TrimStart('.'));
+            if (path is null)
+            {
+                return Loc.T("No key file was made.");
+            }
+
+            keyFile = KeyFile.Create();
+            var bytes = keyFile.ToFileBytes();
+            try
+            {
+                await File.WriteAllBytesAsync(path, bytes);
+                ReadKeyFile(path).Dispose(); // It reads back before the vault depends on it.
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidKeyFileException)
+            {
+                keyFile.Dispose();
+                return Loc.T($"The key file could not be saved: {ex.Message}");
+            }
+            finally
+            {
+                CryptographicOperations.ZeroMemory(bytes);
+            }
+        }
+
+        await _saveLock.WaitAsync();
+        try
+        {
+            await _vault.SetKeyFileAsync(password, keyFile);
+        }
+        catch (Exception ex)
+        {
+            keyFile?.Dispose();
+            if (path is not null)
+            {
+                TryDelete(path);
+            }
+
+            return ex switch
+            {
+                InvalidPasswordException => Loc.T("Current password is incorrect."),
+                KeyFileRequiredException or InvalidKeyFileException
+                    => Loc.T("Sign in with the master password and the current key file first, then try again."),
+                _ => Loc.T($"The vault was not changed: {ex.Message}"),
+            };
+        }
+        finally
+        {
+            _saveLock.Release();
+        }
+
+        await RememberKeyFileAsync(path);
+        Login.KeyFilePath = path;
+        await RefreshUnlockMethodsAsync();
+        return create
+            ? Loc.T($"Done. From now on the master password opens this vault only together with {path}. Keep a copy of it somewhere safe, apart from the vault. Older copies of the vault were deleted, because they open without it.")
+            : Loc.T("Done. The master password alone opens this vault again.");
+    }
+
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Harmless: the vault never depended on this file.
+        }
     }
 
     public async Task<string?> ChangeMasterPasswordAsync(SecretText currentPassword, SecretText newPassword, Argon2Parameters? kdf = null)
@@ -1031,11 +1228,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         Login.UnlockMethods.Clear();
         Settings.UnlockMethods.Clear();
         Settings.AddableMethods.Clear();
+        Login.RequiresKeyFile = Settings.HasKeyFile = false;
 
         if (_vault is null || !await _vault.ExistsAsync())
         {
             return;
         }
+
+        Login.RequiresKeyFile = Settings.HasKeyFile = await _vault.RequiresKeyFileAsync();
+        Login.KeyFilePath = Login.RequiresKeyFile ? RememberedKeyFile(await _vault.GetVaultIdAsync()) : null;
 
         var slots = await _vault.ListSlotsAsync();
         foreach (var slot in slots)
@@ -1184,6 +1385,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         Login.MasterPassword = string.Empty;
         Login.ConfirmPassword = string.Empty;
         Login.Error = null;
+
+        _vault?.UseKeyFile(null);
 
         // Last: everything above has let go of the decrypted entries, and this makes any copy still in memory unreadable.
         _forgetSecrets();

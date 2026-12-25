@@ -5,10 +5,17 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 ## Unreleased
 
 ### Security
-- Key file, step 1 (core only, not in the app yet): a vault can need a small `.mskey` file together with the master
+- Key file: Settings, Key file creates a `.mskey` file, replaces it or stops using it (the master password is asked
+  each time). The sign-in screen then asks for the file and remembers where it is on this computer. A vault can need a small `.mskey` file together with the master
   password, so a stolen vault cannot be opened by guessing the password alone. Windows Hello, the security key and the
   recovery key still open it without the file. Turning it on, changing it or the password forgets the old copies of the
   vault file, which open without it. Versions 1.9 and older report a wrong password for such a vault.
+
+### Changed
+- Settings is split into tabs, so each part fits on the screen without scrolling. "Open Settings" in the update notice
+  opens the Updates tab.
+- About shows the Vergara family crest next to the author's name, turning slowly as on the author's site (still when the
+  system asks for less motion).
 
 ### Build
 - Dependabot NuGet pull requests now run their own required checks after the lock files are refreshed. Before, the
