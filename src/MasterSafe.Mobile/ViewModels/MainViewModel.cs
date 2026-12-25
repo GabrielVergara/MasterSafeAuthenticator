@@ -59,6 +59,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _settingsPath = Path.Combine(platform.DataFolder, "mobile-settings.json");
         _vaultPath = Path.Combine(platform.DataFolder, "vault.sauth");
         _settings = LoadSettings();
+        CrashLog.FilePath = Path.Combine(platform.DataFolder, "last-error.txt");
+        CrashReport = CrashLog.Read();
         _ = RefreshVaultStateAsync();
     }
 
@@ -115,6 +117,39 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     private string _filter = string.Empty;
+
+    /// <summary>The error that stopped the app last time, to copy and send. Test version only.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCrashReport))]
+    private string? _crashReport;
+
+    public bool HasCrashReport => CrashReport is not null;
+
+    [RelayCommand]
+    private void CopyCrashReport()
+    {
+        if (CrashReport is not null)
+        {
+            _platform.CopySecret(CrashReport);
+            Message = "Copied the error. Paste it in your message.";
+        }
+    }
+
+    [RelayCommand]
+    private void DismissCrashReport()
+    {
+        CrashLog.Clear();
+        CrashReport = null;
+    }
+
+    /// <summary>An error nothing else caught: kept for the report and shown, instead of closing the app.</summary>
+    public void OnUnexpectedError(Exception error)
+    {
+        CrashLog.Write(error);
+        CrashReport = CrashLog.Read();
+        IsBusy = false;
+        Message = $"Something went wrong: {error.GetType().Name}: {error.Message}";
+    }
 
     /// <summary>The first screen: no vault on the phone yet.</summary>
     public bool ShowStart => !HasVault && !IsUnlocked;

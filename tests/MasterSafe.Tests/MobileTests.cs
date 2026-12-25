@@ -312,6 +312,22 @@ public sealed class MobileTests : IDisposable
         NewApp().ShowUnlock.Should().BeTrue();
     }
 
+    [Fact]
+    public async Task An_unexpected_error_is_kept_and_shown_on_the_next_start()
+    {
+        var app = await NewPhoneVaultAsync();
+        app.OnUnexpectedError(new InvalidOperationException("boom"));
+        app.Message.Should().Contain("boom");
+        app.HasCrashReport.Should().BeTrue();
+
+        var again = NewApp();
+        again.CrashReport.Should().Contain("InvalidOperationException: boom").And.NotContain(Password);
+        again.CopyCrashReportCommand.Execute(null);
+        _phone.Clipboard.Should().Contain("boom");
+        again.DismissCrashReportCommand.Execute(null);
+        NewApp().HasCrashReport.Should().BeFalse();
+    }
+
     private static async Task WaitForSyncAsync(MainViewModel app)
     {
         for (var i = 0; i < 100 && (app.IsSyncing || app.SyncStatus is null or "Syncing..."); i++)

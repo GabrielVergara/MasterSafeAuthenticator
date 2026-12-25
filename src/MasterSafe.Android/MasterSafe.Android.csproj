@@ -29,6 +29,10 @@
     <TrimmerRootAssembly Include="MasterSafe.Core" RootMode="All" />
     <TrimmerRootAssembly Include="MasterSafe.Crypto" RootMode="All" />
     <TrimmerRootAssembly Include="MasterSafe.Backup" RootMode="All" />
+    <!-- Release trimming drops parameter names, and the reflection JSON reader needs them for KeyValuePair and records
+         (without this, reading a vault from sync failed with ConstructorContainsNullParameterNames). Can go once the
+         vault format uses source-generated JSON. -->
+    <_TrimmerKeepMetadata Include="parametername" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Android" Version="12.2.1" />

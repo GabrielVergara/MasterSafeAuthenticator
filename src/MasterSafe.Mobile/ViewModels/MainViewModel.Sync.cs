@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MasterSafe.Backup;
 using MasterSafe.Crypto;
+using MasterSafe.Mobile.Services;
 
 namespace MasterSafe.Mobile.ViewModels;
 
@@ -149,7 +150,9 @@ public sealed partial class MainViewModel
 
     private SyncSettings? SettingsFromForm(byte[] key)
     {
-        if (!Uri.TryCreate(WebDavUrl.Trim(), UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+        // http only to this device itself (a test server), as WebDavBackupProvider allows.
+        if (!Uri.TryCreate(WebDavUrl.Trim(), UriKind.Absolute, out var uri)
+            || !(uri.Scheme == Uri.UriSchemeHttps || (uri.Scheme == Uri.UriSchemeHttp && uri.IsLoopback)))
         {
             SyncStatus = "Enter the WebDAV folder address. It must start with https://.";
             return null;
@@ -223,6 +226,14 @@ public sealed partial class MainViewModel
             or UriFormatException or ArgumentException or TaskCanceledException or FormatException or InvalidDataException)
         {
             SyncStatus = $"Sync failed. Nothing was lost. {ex.Message}";
+            return false;
+        }
+        catch (Exception ex)
+        {
+            // Anything else must not close the app: it is kept so the error can be sent.
+            CrashLog.Write(ex);
+            CrashReport = CrashLog.Read();
+            SyncStatus = $"Sync failed. Nothing was lost. {ex.GetType().Name}: {ex.Message}";
             return false;
         }
         finally

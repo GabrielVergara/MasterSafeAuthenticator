@@ -33,6 +33,15 @@ public sealed class App : Application
             view.DataContext = Main;
             single.MainView = view;
 
+            // An error that nothing caught is kept and shown instead of closing the app (test version).
+            Dispatcher.UIThread.UnhandledException += (_, e) =>
+            {
+                Main.OnUnexpectedError(e.Exception);
+                e.Handled = true;
+            };
+            AppDomain.CurrentDomain.UnhandledException += (_, e) => CrashLog.Write(e.ExceptionObject);
+            TaskScheduler.UnobservedTaskException += (_, e) => CrashLog.Write(e.Exception);
+
             var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             timer.Tick += (_, _) =>
             {

@@ -28,6 +28,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - Its only permission is the internet, for sync (https only). It keeps no backup, blocks screenshots, locks and empties
   the clipboard when it goes to the background, and removes a copied code after 30 seconds. Counter-based (HOTP) codes
   stay on the computer.
+- Fixed: syncing closed the app. Release trimming removed parameter names that the vault's JSON reader needs; they are
+  kept now. An error that nothing catches is shown and kept, with a button to copy it, instead of closing the app.
 
 ### Build
 - Dependabot NuGet pull requests now run their own required checks after the lock files are refreshed. Before, the

@@ -22,7 +22,10 @@ public sealed class MainApplication : AvaloniaAndroidApplication<Mobile.App>
 
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
     {
-        Mobile.App.Platform = new AndroidPlatform(this);
+        var platform = new AndroidPlatform(this);
+        Mobile.App.Platform = platform;
+        Mobile.Services.CrashLog.FilePath = Path.Combine(platform.DataFolder, "last-error.txt");
+        global::Android.Runtime.AndroidEnvironment.UnhandledExceptionRaiser += (_, e) => Mobile.Services.CrashLog.Write(e.Exception);
         return base.CustomizeAppBuilder(builder).WithInterFont();
     }
 }
