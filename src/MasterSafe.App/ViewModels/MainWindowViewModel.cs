@@ -605,7 +605,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 "update",
                 $"Version {_newerRelease.Version} is available.",
                 "Open Settings",
-                new RelayCommand(() => CurrentPage = Settings)));
+                new RelayCommand(() =>
+                {
+                    Settings.SelectedTab = 2;
+                    CurrentPage = Settings;
+                })));
         }
 
         if (Recovery.IsAvailable && Recovery.IsSupported && !Recovery.HasKey)

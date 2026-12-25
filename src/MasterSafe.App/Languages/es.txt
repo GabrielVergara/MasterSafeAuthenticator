@@ -929,3 +929,5 @@ Sign in with the master password and the current key file first, then try again.
 The vault was not changed: {0} => La bóveda no se modificó: {0}
 Done. From now on the master password opens this vault only together with {0}. Keep a copy of it somewhere safe, apart from the vault. Older copies of the vault were deleted, because they open without it. => Hecho. A partir de ahora la contraseña maestra solo abre esta bóveda junto con {0}. Guarde una copia en un lugar seguro, separada de la bóveda. Se borraron las copias antiguas de la bóveda, porque se abren sin él.
 Done. The master password alone opens this vault again. => Hecho. La contraseña maestra vuelve a abrir esta bóveda por sí sola.
+
+Vergara family crest => Escudo de la familia Vergara

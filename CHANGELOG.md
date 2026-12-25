@@ -11,6 +11,12 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   recovery key still open it without the file. Turning it on, changing it or the password forgets the old copies of the
   vault file, which open without it. Versions 1.9 and older report a wrong password for such a vault.
 
+### Changed
+- Settings is split into tabs, so each part fits on the screen without scrolling. "Open Settings" in the update notice
+  opens the Updates tab.
+- About shows the Vergara family crest next to the author's name, turning slowly as on the author's site (still when the
+  system asks for less motion).
+
 ### Build
 - Dependabot NuGet pull requests now run their own required checks after the lock files are refreshed. Before, the
   build ran separately and the pull request did not count it, so it could not be merged without bypassing the rules.

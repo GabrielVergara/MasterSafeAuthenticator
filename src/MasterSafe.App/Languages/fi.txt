@@ -927,3 +927,5 @@ Sign in with the master password and the current key file first, then try again.
 The vault was not changed: {0} => Holvia ei muutettu: {0}
 Done. From now on the master password opens this vault only together with {0}. Keep a copy of it somewhere safe, apart from the vault. Older copies of the vault were deleted, because they open without it. => Valmis. Tästä lähtien pääsalasana avaa tämän holvin vain yhdessä tiedoston {0} kanssa. Pidä siitä kopio turvallisessa paikassa, erillään holvista. Holvin vanhat kopiot poistettiin, koska ne aukeavat ilman sitä.
 Done. The master password alone opens this vault again. => Valmis. Pääsalasana yksin avaa taas tämän holvin.
+
+Vergara family crest => Vergaran suvun vaakuna

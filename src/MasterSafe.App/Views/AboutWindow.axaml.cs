@@ -8,6 +8,8 @@ using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
 using Avalonia.Platform;
+using Avalonia.Threading;
+using MasterSafe.App.Services;
 using MasterSafe.App.ViewModels;
 
 namespace MasterSafe.App.Views;
@@ -42,7 +44,25 @@ public partial class AboutWindow : Window
 
         Width = Math.Min(maxWidth, BaseWidth * scale);
         MinWidth = Math.Min(Width, MinWidth * scale);
+        SpinCrest();
     }
+
+    // The crest turns slowly like a coin, as on the author's site. Not when the system asks for less motion.
+    private void SpinCrest()
+    {
+        if (MotionPreference.IsReduced() || this.FindControl<Image>("Crest")?.RenderTransform is not ScaleTransform turn)
+        {
+            return;
+        }
+
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
+        timer.Tick += (_, _) => turn.ScaleX = Math.Cos(clock.Elapsed.TotalSeconds * Math.PI * 2 / CrestTurnSeconds);
+        Opened += (_, _) => timer.Start();
+        Closed += (_, _) => timer.Stop();
+    }
+
+    private const double CrestTurnSeconds = 6;
 
     private void InitializeComponent() => AvaloniaXamlLoader.Load(this);
 

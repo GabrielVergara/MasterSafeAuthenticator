@@ -374,6 +374,11 @@ public sealed partial class SettingsViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The Settings tab shown: 0 General, 1 Privacy and locking, 2 Updates, 3 Unlock methods, 4 Security events,
+    /// 5 Strength, 6 Key file, 7 Change master password.</summary>
+    [ObservableProperty]
+    private int _selectedTab;
+
     /// <summary>True when the master password of this vault only works together with a key file.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(KeyFileSummary), nameof(CreateKeyFileText))]
