@@ -344,7 +344,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
 
         Dashboard.AccountsChanged += async (_, _) => await PersistAsync();
-        Passwords.EntriesChanged += async (_, _) => await PersistAsync();
+        Passwords.EntriesChanged += async (_, _) =>
+        {
+            Dashboard.ShowSiteIcons(Passwords.Snapshot());
+            await PersistAsync();
+        };
         Import.Dialogs = services?.Dialogs;
         Import.KeePass.Dialogs = services?.Dialogs;
         Passwords.Dialogs = services?.Dialogs;
@@ -1361,6 +1365,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         CurrentPage = Login;
 
         // The key is gone, so clearing these cannot trigger a save.
+        Dashboard.ShowSiteIcons([]);
         Dashboard.Load([]);
         Passwords.Load([]);
         Passwords.ClearFormCommand.Execute(null);
@@ -1451,6 +1456,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         Tombstones = Passwords.TombstoneSnapshot().Concat(Dashboard.TombstoneSnapshot())
             .OrderByDescending(t => t.DeletedUtc).Take(Tombstone.MaxKept).ToList(),
         Sync = Sync.Settings,
+        Devices = Sync.Devices,
         Events = SecurityLog.Snapshot(),
         AttachmentData = Passwords.AttachmentSnapshot(),
     };
@@ -1488,6 +1494,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         SecurityLog.Load(contents.Events);
         _failuresSeen = contents.SignInFailuresSeen.Where(p => p.Value >= 0).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
         Sync.Settings = contents.Sync;
+        Sync.Devices = contents.Devices;
         Recovery.TrustedKeyFingerprint = contents.RecoveryKeyFingerprint;
         Recovery.Refresh();
         Login.MasterPassword = string.Empty;

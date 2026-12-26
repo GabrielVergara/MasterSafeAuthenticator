@@ -25,5 +25,6 @@
     <ProjectReference Include="..\..\src\MasterSafe.Backup\MasterSafe.Backup.csproj" />
     <ProjectReference Include="..\..\src\MasterSafe.Platform\MasterSafe.Platform.csproj" />
     <ProjectReference Include="..\..\src\MasterSafe.App\MasterSafe.App.csproj" />
+    <ProjectReference Include="..\..\src\MasterSafe.Mobile\MasterSafe.Mobile.csproj" />
   </ItemGroup>
 </Project>

@@ -46,7 +46,11 @@ flowchart TD
 | Offers an old signed installer as new | No | The signed manifest binds the version |
 | Steals the sync files or the WebDAV password | No, not to read them | They are encrypted with a random 256-bit code. With the server password alone nothing can be deleted on a server that refuses deletion, which the author's own server does. A general server may allow it |
 | Runs a hostile sync server | Cannot read or change anything | Every file is authenticated, and the file name is bound in. It can withhold files, so a computer can miss changes without knowing |
-| Has the sync code and access to the files | Yes | Treat the code like a password. Old files stay readable until they are removed. To replace the code, stop syncing on every computer, start again and remove the old files |
+| Photographs the computer's "Add a phone" QR code | No, not without the PIN | It is encrypted under an 8-digit PIN through Argon2id (128 MiB), so guessing costs up to 100 million Argon2id runs; it also stops working after 10 minutes. With the PIN too, it gives the whole sync |
+| Has the sync code and access to the files | Yes | Treat the code like a password. Old files stay readable until they are removed. Backup, Sync, Make a new sync code replaces it: what is sent after that needs the new code. Remove the old files with the server's own tools |
+| Two vaults on one phone mix | Kept apart | Each has its own folder, master password, key file, sync settings (inside the vault) and Keystore key; only one is open at a time, and opening another locks it first. Autofill uses the vault chosen last |
+| An app on the phone asks autofill for a password | Only with the person, and only the one picked | Nothing is offered until the fingerprint or PIN; the list puts the same site or app first, and a password goes only where the person chooses. A browser that lies about the page address is not caught |
+| Has a lost or stolen phone or computer that syncs | Yes, until the code is changed | Make a new sync code on a computer; the lost device can no longer read what is sent after that. Its vault still needs its master password |
 | Runs a hostile web site with a password entry in the vault | Cannot reach this computer or the network | Only `/favicon.ico` over https, public addresses only, one same-site redirect, 256 KiB, 5 seconds, PNG or ICO, and only a picture redrawn by the app is kept. An icon proves nothing about a site |
 
 ## Recovery and old vaults

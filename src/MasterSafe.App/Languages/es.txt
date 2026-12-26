@@ -931,3 +931,21 @@ Done. From now on the master password opens this vault only together with {0}. K
 Done. The master password alone opens this vault again. => Hecho. La contraseña maestra vuelve a abrir esta bóveda por sí sola.
 
 Vergara family crest => Escudo de la familia Vergara
+# Add a phone (sync by QR code)
+Add a phone => Añadir un teléfono
+Shows a QR code and a one-time PIN for MasterSafe on your phone. Nothing to type there but the PIN. => Muestra un código QR y un PIN de un solo uso para MasterSafe en tu teléfono. Allí solo hay que escribir el PIN.
+On the phone, open MasterSafe, then Sync, Scan the computer's QR code. Then type this PIN: => En el teléfono, abre MasterSafe, luego Sync, Scan the computer's QR code. Después escribe este PIN:
+The QR code and the PIN together give the phone your sync, so show them only to your own phone. The QR code alone opens nothing. => El código QR y el PIN juntos dan al teléfono tu sincronización, así que muéstralos solo a tu propio teléfono. El código QR solo no abre nada.
+Works until {0}, then make a new one. => Sirve hasta las {0}; después crea uno nuevo.
+A phone syncs through WebDAV only. Sync this computer through a WebDAV server first. => Un teléfono solo se sincroniza por WebDAV. Sincroniza primero este equipo con un servidor WebDAV.
+# Devices that sync the vault
+Devices that sync this vault => Dispositivos que sincronizan esta bóveda
+This computer => Este equipo
+Each device adds itself when it syncs. Lost a phone or a computer? Make a new sync code: the others then cannot read anything sent after that. => Cada dispositivo se añade solo al sincronizar. ¿Perdiste un teléfono o un equipo? Crea un código de sincronización nuevo: los demás ya no podrán leer nada de lo que se envíe después.
+Make a new sync code => Crear un código de sincronización nuevo
+Every other computer and phone stops getting changes until it joins again with the new code. Files already on the server stay readable with the old code. Make a new code? => Los demás equipos y teléfonos dejan de recibir cambios hasta que se unan de nuevo con el código nuevo. Los archivos que ya están en el servidor siguen pudiéndose leer con el código antiguo. ¿Crear un código nuevo?
+Make the new code => Crear el código nuevo
+Phone, added {0}, last seen {1} => Teléfono, añadido el {0}, visto por última vez el {1}
+Computer, added {0}, last seen {1} => Equipo, añadido el {0}, visto por última vez el {1}
+Removed from the list. To stop it syncing, make a new sync code. => Quitado de la lista. Para que deje de sincronizar, crea un código de sincronización nuevo.
+New sync code made. Your other computers must join again with it, and a phone with Add a phone. => Código de sincronización nuevo creado. Tus otros equipos deben unirse de nuevo con él, y un teléfono con Añadir un teléfono.

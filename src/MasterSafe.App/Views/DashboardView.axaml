@@ -99,7 +99,7 @@
           <DataTemplate x:DataType="vm:OtpItemViewModel">
             <Border Classes="card" Margin="0,0,0,10">
               <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
-                <v:EntryIcon Text="{Binding Issuer}" Margin="0,2,12,0" />
+                <v:EntryIcon Text="{Binding Issuer}" Png="{Binding IconPng}" Margin="0,2,12,0" />
                 <StackPanel Grid.Column="1" Spacing="2">
                   <TextBlock Tag="data" Text="{Binding Issuer}" Classes="h2" AutomationProperties.HeadingLevel="2" />
                   <TextBlock Tag="data" Text="{Binding Label}" Classes="hint" />

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The "Fill with MasterSafe" offer under a sign-in field. Its own colours, since the phone's list style can leave the text
+     the same colour as the background. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/autofill_offer_text"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="48dp"
+    android:gravity="center_vertical"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:background="#FFFFFF"
+    android:textColor="#12263A"
+    android:textSize="16sp"
+    android:textStyle="bold" />

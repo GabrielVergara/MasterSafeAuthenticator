@@ -119,6 +119,7 @@ public static class VaultMerger
             Tombstones = tombstones.OrderByDescending(t => t.Value).ThenBy(t => t.Key).Take(Tombstone.MaxKept)
                 .Select(t => new Tombstone { Id = t.Key, DeletedUtc = t.Value }).ToList(),
             AttachmentData = attachments,
+            Devices = SyncDevices.Merge(local.Devices, remote.Devices),
         };
 
         return (merged2, new MergeSummary(added, updated, conflicts, removed));
@@ -141,7 +142,14 @@ public static class VaultMerger
             Tombstones = contents.Tombstones.OrderBy(t => t.Id).ToList(),
         };
 
-        return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(canonical)));
+        // The devices only count once there are any, so a vault from before the list keeps its fingerprint.
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(canonical);
+        if (contents.Devices.Count > 0)
+        {
+            bytes = [.. bytes, .. JsonSerializer.SerializeToUtf8Bytes(contents.Devices.OrderBy(d => d.Id).ToList())];
+        }
+
+        return Convert.ToHexString(SHA256.HashData(bytes));
     }
 
     private enum Outcome

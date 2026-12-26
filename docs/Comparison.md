@@ -17,7 +17,7 @@ In the tables, **?** means we could not confirm it from the sources we used. It 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stores | Passwords and codes | Passwords and codes | Passwords, and codes on Premium | Passwords and codes | Passwords, and codes on Plus | Codes only | Codes only |
 | Computers | Windows, Linux | Windows, macOS, Linux | All major systems | All major systems | All major systems | Windows, macOS, Linux | None |
-| Phones | No | Through other apps | Yes | Yes | Yes | Yes | Android |
+| Phones | Android test version (codes, passwords to look up, sync, autofill, several vaults) | Through other apps | Yes | Yes | Yes | Yes | Android |
 | Works with no account | Yes | Yes | No | No | No | Yes | Yes |
 | Where your data lives | A file on your computer | A file you control | Their cloud, or your own server | Their cloud | Their cloud | On the device, or in their cloud if you choose | On the device |
 | Price | Free for personal, non-commercial use | Free | Free, Premium about $20 a year | Paid | Free, Plus is paid | Free | Free |
@@ -39,7 +39,7 @@ In the tables, **?** means we could not confirm it from the sources we used. It 
 
 | | MasterSafe | KeePassXC | Bitwarden | 1Password | Proton Pass | Ente Auth | Aegis |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Browser autofill | No | Yes, by extension | Yes | Yes | Yes | Not applicable | Not applicable |
+| Browser autofill | No on computers; on Android through the phone's autofill (test version) | Yes, by extension | Yes | Yes | Yes | Not applicable | Not applicable |
 | Passkeys | No | Yes | Yes | Yes | Yes | Not applicable | Not applicable |
 | Sync between devices | Through a folder or WebDAV server of your choice | Through a cloud folder of your choice | Built in | Built in | Built in | Built in, optional | No, backups to a place you choose |
 | Weak and reused password checks | Yes | ? | Yes, on Premium | Yes (Watchtower) | Yes | Not applicable | Not applicable |

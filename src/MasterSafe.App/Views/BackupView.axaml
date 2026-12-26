@@ -129,9 +129,59 @@
             <WrapPanel>
               <Button Classes="accent" Content="Sync now" Margin="0,0,8,8" Command="{Binding SyncNowCommand}" />
               <Button Content="Show the sync code" Margin="0,0,8,8" Command="{Binding ShowCodeCommand}" />
+              <Button Content="Add a phone" Margin="0,0,8,8" Command="{Binding AddPhoneCommand}" IsVisible="{Binding CanAddPhone}"
+                      ToolTip.Tip="Shows a QR code and a one-time PIN for MasterSafe on your phone. Nothing to type there but the PIN." />
               <Button Classes="danger" Content="Stop syncing on this computer" Margin="0,0,8,8" Command="{Binding StopCommand}" />
             </WrapPanel>
+            <Border Classes="card" Padding="16" IsVisible="{Binding IsPairing}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="20">
+                <Border Background="White" Padding="8" CornerRadius="8" VerticalAlignment="Top">
+                  <Image Source="{Binding PairQr}" Width="240" Height="240" RenderOptions.BitmapInterpolationMode="None"
+                         AutomationProperties.Name="QR code to add a phone" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center">
+                  <TextBlock Text="Add a phone" Classes="h2" />
+                  <TextBlock TextWrapping="Wrap" Text="On the phone, open MasterSafe, then Sync, Scan the computer's QR code. Then type this PIN:" />
+                  <TextBlock Tag="data" Text="{Binding PairPin}" FontSize="32" FontWeight="SemiBold" LetterSpacing="3"
+                             FontFamily="Cascadia Mono, Consolas, Menlo, DejaVu Sans Mono, monospace" AutomationProperties.Name="PIN" />
+                  <TextBlock Text="{Binding PairUntil}" Classes="hint" />
+                  <TextBlock Classes="hint" TextWrapping="Wrap"
+                             Text="The QR code and the PIN together give the phone your sync, so show them only to your own phone. The QR code alone opens nothing." />
+                  <Button Content="Done" Command="{Binding EndPairingCommand}" />
+                </StackPanel>
+              </Grid>
+            </Border>
             <CheckBox Content="Sync by itself after I unlock and a little after each change" IsChecked="{Binding Automatic, Mode=TwoWay}" />
+            <TextBlock Text="Devices that sync this vault" Classes="label" Margin="0,6,0,0" IsVisible="{Binding HasDevices}" />
+            <ItemsControl ItemsSource="{Binding DeviceRows}" IsVisible="{Binding HasDevices}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DeviceRow">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                    <StackPanel VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Tag="data" Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Text="This computer" Classes="hint" IsVisible="{Binding IsThisDevice}" />
+                      </StackPanel>
+                      <TextBlock Text="{Binding Detail}" Classes="hint" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Remove" IsVisible="{Binding CanRemove}" VerticalAlignment="Center"
+                            Command="{Binding $parent[ItemsControl].((vm:SyncViewModel)DataContext).RemoveDeviceCommand}" CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="hint" TextWrapping="Wrap" IsVisible="{Binding HasDevices}"
+                       Text="Each device adds itself when it syncs. Lost a phone or a computer? Make a new sync code: the others then cannot read anything sent after that." />
+            <Button Content="Make a new sync code" HorizontalAlignment="Left" Command="{Binding AskNewCodeCommand}" IsVisible="{Binding !IsAskingNewCode}" />
+            <Border Classes="card" BorderBrush="{DynamicResource DangerBrush}" Padding="12" IsVisible="{Binding IsAskingNewCode}">
+              <StackPanel Spacing="8">
+                <TextBlock TextWrapping="Wrap" Text="Every other computer and phone stops getting changes until it joins again with the new code. Files already on the server stay readable with the old code. Make a new code?" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="danger" Content="Make the new code" Command="{Binding NewCodeCommand}" />
+                  <Button Content="Cancel" Command="{Binding CancelNewCodeCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
             <Border Classes="card" BorderBrush="{DynamicResource DangerBrush}" Padding="12" IsVisible="{Binding IsCodeShown}">
               <StackPanel Spacing="8">
                 <TextBlock TextWrapping="Wrap" Text="Type this code on your other computer. Anyone with this code and access to the sync files can read your vault, so keep it like a password." />

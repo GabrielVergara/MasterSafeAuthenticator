@@ -21,7 +21,10 @@ flowchart TD
     Backup --> PQ[MasterSafe.PostQuantum<br/>ML-KEM, hybrid KEM, ML-DSA]
     Data[MasterSafe.Data<br/>EF Core SQLite, unused by the app] --> Core
     Cli[MasterSafe.Cli<br/>release signing] --> PQ
+    Mobile[MasterSafe.Mobile<br/>phone screens, own vault, passwords, sync] --> Backup
+    Android[MasterSafe.Android<br/>APK, internet, fingerprint, camera] --> Mobile
     Tests[MasterSafe.Tests] -.-> App
+    Tests -.-> Mobile
 ```
 
 ## 2. Unlocking the vault
@@ -164,6 +167,7 @@ Where every file is kept: [FileLocations.md](FileLocations.md).
 | Build and test | `dotnet build MasterSafe.slnx -c Release` then `dotnet test MasterSafe.slnx -c Release` | same commands |
 | Test on Linux with Docker | `docker run --rm -v "${PWD}:/src:ro" mcr.microsoft.com/dotnet/sdk:10.0 bash /src/scripts/linux-check.sh`. Runs the tests and starts the real app as an ordinary user. It does not replace a test on a real desktop | n/a |
 | Run | `dotnet run --project src/MasterSafe.App` | same command |
+| Android test version (APK) | `./scripts/build-android.ps1 [-Emulator]` (needs `dotnet workload install android` and the Android SDK in `%LOCALAPPDATA%\Android\Sdk`). Install with `adb install -r artifacts/android/io.github.gabrielvergara.mastersafe-Signed.apk`. `MasterSafe.Android` is not in `MasterSafe.slnx`; `MasterSafe.Mobile` is, and its tests run in CI | the same `dotnet publish src/MasterSafe.Android -c Release` with the workload and SDK installed |
 | Installer | `./installer/build-windows.ps1 -Version <v>` (needs Inno Setup 6) | `bash installer/linux/build-linux.sh <v> linux-x64` (or `linux-arm64`) |
 | Cross-build for Linux from Windows | `dotnet publish src/MasterSafe.App -c Release -r linux-x64 --self-contained -p:MasterSafeTargetOs=linux` | n/a |
 | Sign a release file | `dotnet run --project src/MasterSafe.Cli -c Release -- sign <file> <key>` | same command |
@@ -180,7 +184,7 @@ Continuous integration (`.github/workflows/build.yml`) builds and tests on Ubunt
 request, and checks packages for known vulnerabilities. CodeQL, SBOM generation and release signing are separate
 workflows. `patch-watch` runs daily on the published release: it opens an issue when a newer .NET 10 security release
 or a newly known package vulnerability means it should be rebuilt. Before building a release on your own computer, run
-`bash scripts/check-dotnet-patch.sh` to check the SDK carries the newest .NET 10 runtime. Other targets (macOS, mobile) are not built yet; the core libraries are plain `net10.0` and the
+`bash scripts/check-dotnet-patch.sh` to check the SDK carries the newest .NET 10 runtime. An Android test version is built from `src/MasterSafe.Android` (see the table); macOS is not built yet. the core libraries are plain `net10.0` and the
 Windows-only code is isolated in `MasterSafe.Platform`.
 
 ## 8. Manual hardware checks

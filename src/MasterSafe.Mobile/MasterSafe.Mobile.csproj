@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The phone app's screens and logic, shared by MasterSafe.Android and the tests. No Android code here. -->
+  <PropertyGroup>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <DefineConstants>$(DefineConstants);MASTERSAFE_MOBILE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <EmbeddedResource Include="Languages\*.txt" LogicalName="Languages.%(Filename)%(Extension)" />
+    <!-- The turning Vergara crest of About, shared with the computer app. -->
+    <AvaloniaResource Include="..\MasterSafe.App\Assets\vergara-crest*.png" Link="Assets\%(Filename)%(Extension)" />
+    <Compile Include="..\MasterSafe.App\Views\SpinningCrest.cs" Link="Views\SpinningCrest.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MasterSafe.Core\MasterSafe.Core.csproj" />
+    <ProjectReference Include="..\MasterSafe.Crypto\MasterSafe.Crypto.csproj" />
+    <ProjectReference Include="..\MasterSafe.Backup\MasterSafe.Backup.csproj" />
+  </ItemGroup>
+</Project>

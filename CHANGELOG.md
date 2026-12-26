@@ -11,11 +11,75 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   recovery key still open it without the file. Turning it on, changing it or the password forgets the old copies of the
   vault file, which open without it. Versions 1.9 and older report a wrong password for such a vault.
 
+### Added
+- Backup, Sync, **Add a phone** (WebDAV sync only): shows a QR code and a one-time 8-digit PIN for MasterSafe on the
+  phone, for 10 minutes. The phone scans the code, asks for the PIN and joins the sync with nothing else to type. The code
+  is encrypted under the PIN with Argon2id, so a photo of it alone opens nothing; the computer forgets it when it is done,
+  when it runs out or when the vault locks.
+- Backup, Sync lists the **devices that sync the vault** (name, computer or phone, when added and last seen). Each device
+  adds itself when it syncs, and writes its line again only when it sends a change, or once a month, so the server does
+  not fill up. A device can be removed from the list, and **Make a new sync code** shuts all the others out: files sent
+  after that need the new code, so each kept computer joins again and a phone is added again.
+- Codes show the site's icon when a password of the same site has one (by its name or address), on the computer and on
+  the phone. Nothing is fetched for this.
+
 ### Changed
 - Settings is split into tabs, so each part fits on the screen without scrolling. "Open Settings" in the update notice
   opens the Updates tab.
 - About shows the Vergara family crest next to the author's name, turning slowly as on the author's site (still when the
   system asks for less motion).
+
+### Android (test version)
+- New `MasterSafe.Android` app, built with `scripts/build-android.ps1`. The phone keeps its own vault in the app's private
+  folder: made on the phone with a master password, or a vault file brought once through the system file picker (with
+  its key file when it has one). It shows and copies codes, and accounts can be added (an `otpauth://` link or the
+  secret key) and deleted.
+- Sync through WebDAV, the same sync as between computers: join with the sync code from a computer, or start a new sync
+  from the phone and type its code on the computers. The phone syncs after unlocking and after each change. The address,
+  login and sync key are kept inside the encrypted vault.
+- Join a computer's sync by its QR code: Sync, Scan the computer's QR code, then type the 8-digit PIN the computer shows.
+  The address, login and sync code are filled in and the phone joins. After 5 wrong PINs the scanned code is dropped.
+- Scan a QR code to add an account: the camera reads the site's QR code on the phone itself, with ZXing.Net and no
+  Google services, and adds the account; a Google Authenticator export QR code brings all its accounts. Accounts that
+  are already there are skipped. The camera is asked for the first time it is used; leaving the app from the scanner
+  locks it.
+- New look: a top bar with scan, add, lock and close; tabs at the bottom (Codes, Passwords, Sync, More); each account
+  with a round coloured letter, a large code and a countdown ring; MasterSafe's teal in light and dark, with readable
+  text on the main buttons.
+- A close button locks the vault and closes the app.
+- A start screen with the name, author and version, as on the computer; the sign-in screen shows "MasterSafe
+  Authenticator by Gabriel Vergara Ezcurdia".
+- Sync lists the devices that sync the vault, this phone marked; the phone adds itself with its own name.
+- Passwords and codes show the site icons saved on the computer.
+- **Fill passwords in other apps** with Android's autofill (More, Fill passwords in other apps, Turn on): a sign-in
+  screen offers "Fill with MasterSafe"; after the fingerprint or PIN the passwords for that site or app come first, and
+  the one picked is filled in. Passwords no longer need the clipboard, which Samsung phones keep in a history. It needs
+  fingerprint or PIN unlock; nothing is saved from other apps.
+- Starting the app shows only MasterSafe's colour, then its own start screen, without the system's icon screen first.
+- **In Spanish and Finnish**: the phone follows its own language, or the one chosen under More, Language (phone
+  language, English, Español, Suomi). The Finnish texts still need a native speaker's review. The fill screens and the fingerprint prompt are translated too; names, codes and notes are never changed.
+- **Several vaults on one phone** (Vaults, on the sign-in screen and under More): add one by making it or bringing a
+  vault file, open another (the open one locks first), rename or remove. Each has its own master password, key file,
+  sync and fingerprint unlock. The vault the phone had stays as the Main vault. Autofill fills from the vault chosen last.
+- Changing the language takes effect at once.
+- Autofill no longer stops on a field that another app leaves half described.
+- The "Fill with MasterSafe" offer has its own colours, so its text no longer disappears on some Samsung phones.
+- Passwords: the passwords from the vault are listed, with search, and each one opens to show and copy its user name,
+  password, website, notes and extra fields. Secret fields stay hidden until shown. Adding and changing passwords is
+  done on the computer for now.
+- Unlock with a fingerprint or the phone's PIN (Android 11 or newer), turned on under More. The vault key is encrypted
+  with an AES-256-GCM key in the Android Keystore (StrongBox when the phone has it) that works only right after a
+  strong fingerprint or the phone's PIN, only while the phone is unlocked, and is deleted by Android when a fingerprint
+  is added; then the master password is needed again. The master password is never stored.
+- More also shows About: version, the turning Vergara crest, the author, and links to the article, support, the source
+  code and the author's site.
+- Its permissions are the internet, for sync (https only), the fingerprint, for the optional unlock, and the camera,
+  only for scanning. It keeps no backup, blocks screenshots, locks and empties
+  the clipboard when it goes to the background, and removes a copied code after 30 seconds. Counter-based (HOTP) codes
+  stay on the computer.
+- Fixed: syncing closed the app. Release trimming removed parameter names that the vault's JSON reader needs; they are
+  kept now. An error that nothing catches is shown and kept, with a button to copy it, instead of closing the app.
+- Fixed: opening the app again while Android still held its old screen stopped the app; there is only one screen now.
 
 ### Build
 - Dependabot NuGet pull requests now run their own required checks after the lock files are refreshed. Before, the
