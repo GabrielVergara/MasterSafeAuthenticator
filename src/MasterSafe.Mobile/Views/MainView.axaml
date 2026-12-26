@@ -102,8 +102,10 @@
             <Button Content="Bring a vault file" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                     Command="{Binding ImportVaultCommand}" />
             <TextBlock Classes="hint" Text="To use the vault from your computer, make a vault here with any master password, then open Sync and join with the computer's sync code. The accounts come over by themselves." />
-            <Button Content="About" HorizontalAlignment="Center"
-                    Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.More}" />
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+              <Button Content="Vaults" Command="{Binding OpenVaultsCommand}" />
+              <Button Content="About" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.More}" />
+            </StackPanel>
           </StackPanel>
           <StackPanel Spacing="12" IsVisible="{Binding IsCreating}">
             <TextBlock Classes="hint" Text="Choose a master password of at least 12 characters. Nobody can reset it, so keep it safe." />
@@ -126,6 +128,7 @@
             <TextBlock Classes="muted" Text="by Gabriel Vergara Ezcurdia" HorizontalAlignment="Center" />
           </StackPanel>
           <TextBlock Text="Unlock your vault" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,6,0,0" />
+          <TextBlock Tag="data" Text="{Binding VaultName}" Classes="muted" HorizontalAlignment="Center" IsVisible="{Binding HasManyVaults}" />
           <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="56"
                   Command="{Binding QuickUnlockCommand}" IsVisible="{Binding HasQuickUnlock}">
             <StackPanel Orientation="Horizontal" Spacing="10">
@@ -142,8 +145,10 @@
           <Button Content="Unlock" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                   Classes.accent="{Binding !HasQuickUnlock}" Command="{Binding UnlockCommand}" />
           <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
-          <Button Content="About" HorizontalAlignment="Center"
-                  Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.More}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+            <Button Content="Vaults" Command="{Binding OpenVaultsCommand}" />
+            <Button Content="About" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.More}" />
+          </StackPanel>
         </StackPanel>
       </ScrollViewer>
 
@@ -389,11 +394,70 @@
         </StackPanel>
       </ScrollViewer>
 
+      <!-- Vaults: several on one phone, one open at a time -->
+      <ScrollViewer IsVisible="{Binding ShowVaults}">
+        <StackPanel Spacing="12">
+          <Button Content="Back" HorizontalAlignment="Left"
+                  Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Codes}" />
+          <TextBlock Classes="hint" Text="Each vault has its own master password, sync and fingerprint unlock. Only one is open at a time: opening another locks this one." />
+          <ItemsControl ItemsSource="{Binding Vaults}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:VaultRow">
+                <Border Classes="card" Padding="14" Margin="0,0,0,10">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Tag="data" Text="{Binding Name}" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="muted" Text="Open now" IsVisible="{Binding IsCurrent}" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBlock Classes="muted" Text="{Binding Detail}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <Button Classes="accent" Content="Open" IsVisible="{Binding IsOther}"
+                              Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).OpenVaultCommand}" CommandParameter="{Binding}" />
+                      <Button Content="Remove" Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).AskRemoveVaultCommand}" CommandParameter="{Binding}" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Border Classes="card" Padding="12" IsVisible="{Binding IsAskingRemoveVault}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{Binding RemoveVaultQuestion}" TextWrapping="Wrap" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="danger" Content="Remove it" Command="{Binding ConfirmRemoveVaultCommand}" />
+                <Button Content="Keep it" Command="{Binding CancelRemoveVaultCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <Button Classes="accent" Content="Add a vault" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Command="{Binding AddVaultCommand}" />
+          <Border Classes="card" Padding="14">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Name of the open vault" FontWeight="SemiBold" />
+              <TextBox Text="{Binding VaultNameText}" MaxLength="40" />
+              <Button Content="Rename" Command="{Binding RenameVaultCommand}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
       <!-- More: fingerprint unlock and About -->
       <ScrollViewer IsVisible="{Binding ShowMore}">
         <StackPanel Spacing="12">
           <Button Content="Back" HorizontalAlignment="Left" IsVisible="{Binding !IsUnlocked}"
                   Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Codes}" />
+
+          <Border Classes="card" Padding="14" IsVisible="{Binding IsUnlocked}">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="Vaults" FontWeight="SemiBold" FontSize="16" />
+                <TextBlock Tag="data" Classes="muted" Text="{Binding VaultName}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <Button Grid.Column="1" Content="Change or add" Command="{Binding OpenVaultsCommand}" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
 
           <Border Classes="card" Padding="14" IsVisible="{Binding IsUnlocked}">
             <StackPanel Spacing="8">

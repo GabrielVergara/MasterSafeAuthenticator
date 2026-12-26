@@ -178,3 +178,25 @@ MasterSafe stopped because of an error. Copy it and send it, so it can be fixed.
 Copy the error => Copiar el error
 Copied the error. Paste it in your message. => Se copió el error. Péguelo en su mensaje.
 Something went wrong: {0} => Algo salió mal: {0}
+
+# Vaults
+Vaults => Bóvedas
+Vault => Bóveda
+Vault {0} => Bóveda {0}
+Main vault => Bóveda principal
+Open => Abrir
+Open now => Abierta ahora
+Remove => Quitar
+Remove it => Quitarla
+Add a vault => Añadir una bóveda
+Change or add => Cambiar o añadir
+Name of the open vault => Nombre de la bóveda abierta
+Rename => Renombrar
+Not made yet => Aún no se ha creado
+Fingerprint or PIN unlock is on => El desbloqueo con huella o PIN está activado
+Unlocks with the master password => Se desbloquea con la contraseña maestra
+Each vault has its own master password, sync and fingerprint unlock. Only one is open at a time: opening another locks this one. => Cada bóveda tiene su propia contraseña maestra, sincronización y desbloqueo con huella. Solo hay una abierta a la vez: al abrir otra, esta se bloquea.
+Remove {0} from this phone? Its accounts and passwords are deleted here. They stay only where it syncs to, or in a backup. => ¿Quitar {0} de este teléfono? Sus cuentas y contraseñas se eliminan aquí. Solo quedan donde se sincroniza o en una copia de seguridad.
+Type a name for the vault. => Escriba un nombre para la bóveda.
+The vault is now called {0}. => La bóveda ahora se llama {0}.
+Removed {0} from this phone. => Se quitó {0} de este teléfono.

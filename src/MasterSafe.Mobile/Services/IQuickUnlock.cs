@@ -14,15 +14,18 @@ public interface IQuickUnlock
     /// <summary>True when the phone has a secure lock (a strong fingerprint or a PIN) that can guard a key.</summary>
     bool IsSupported { get; }
 
-    /// <summary>Asks for the fingerprint or PIN, then encrypts <paramref name="secret"/>. Null when cancelled.</summary>
-    Task<byte[]?> ProtectAsync(byte[] secret, string title);
+    /// <summary>
+    /// Asks for the fingerprint or PIN, then encrypts <paramref name="secret"/> with a new hardware key for
+    /// <paramref name="slot"/> (one per vault, so turning it on for one vault leaves the others as they are). Null when cancelled.
+    /// </summary>
+    Task<byte[]?> ProtectAsync(string slot, byte[] secret, string title);
 
     /// <summary>Asks for the fingerprint or PIN, then decrypts. Null when cancelled.</summary>
     /// <exception cref="QuickUnlockInvalidatedException">The phone's fingerprints or lock changed, so the key is gone.</exception>
-    Task<byte[]?> UnprotectAsync(byte[] blob, string title);
+    Task<byte[]?> UnprotectAsync(string slot, byte[] blob, string title);
 
-    /// <summary>Deletes the hardware key.</summary>
-    void Reset();
+    /// <summary>Deletes the hardware key of <paramref name="slot"/>.</summary>
+    void Reset(string slot);
 }
 
 /// <summary>The hardware key can no longer be used (a fingerprint was added or the phone's lock was removed).</summary>

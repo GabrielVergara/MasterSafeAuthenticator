@@ -41,10 +41,10 @@ internal sealed class AndroidQuickUnlock : IQuickUnlock
         }
     }
 
-    public async Task<byte[]?> ProtectAsync(byte[] secret, string title)
+    public async Task<byte[]?> ProtectAsync(string slot, byte[] secret, string title)
     {
         var cipher = Cipher.GetInstance(Transformation)!;
-        cipher.Init(CipherMode.EncryptMode, NewKey());
+        cipher.Init(CipherMode.EncryptMode, NewKey(AliasOf(slot)));
         var done = await AuthenticateAsync(cipher, title);
         if (done is null)
         {
@@ -56,10 +56,10 @@ internal sealed class AndroidQuickUnlock : IQuickUnlock
         return [.. nonce, .. sealedBytes];
     }
 
-    public async Task<byte[]?> UnprotectAsync(byte[] blob, string title)
+    public async Task<byte[]?> UnprotectAsync(string slot, byte[] blob, string title)
     {
         ArgumentNullException.ThrowIfNull(blob);
-        if (blob.Length <= NonceLength || LoadKey() is not { } key)
+        if (blob.Length <= NonceLength || LoadKey(AliasOf(slot)) is not { } key)
         {
             throw new QuickUnlockInvalidatedException();
         }
@@ -78,40 +78,50 @@ internal sealed class AndroidQuickUnlock : IQuickUnlock
         return done?.DoFinal(blob[NonceLength..]);
     }
 
-    public void Reset()
+    public void Reset(string slot)
     {
+        var alias = AliasOf(slot);
         var store = KeyStore.GetInstance("AndroidKeyStore")!;
         store.Load(null);
-        if (store.ContainsAlias(Alias))
+        if (store.ContainsAlias(alias))
         {
-            store.DeleteEntry(Alias);
+            store.DeleteEntry(alias);
         }
     }
 
-    private static IKey? LoadKey()
+    // The first vault keeps the key name it always had; the others get their own.
+    private static string AliasOf(string slot) => slot == Mobile.ViewModels.PhoneVault.MainId ? Alias : $"{Alias}.{slot}";
+
+    private static IKey? LoadKey(string alias)
     {
         var store = KeyStore.GetInstance("AndroidKeyStore")!;
         store.Load(null);
-        return store.GetKey(Alias, null);
+        return store.GetKey(alias, null);
     }
 
     // A new key each time it is turned on, so an old blob never opens again.
-    private IKey NewKey()
+    private IKey NewKey(string alias)
     {
-        Reset();
+        var store = KeyStore.GetInstance("AndroidKeyStore")!;
+        store.Load(null);
+        if (store.ContainsAlias(alias))
+        {
+            store.DeleteEntry(alias);
+        }
+
         try
         {
-            return Generate(strongBox: OperatingSystem.IsAndroidVersionAtLeast(28));
+            return Generate(alias, strongBox: OperatingSystem.IsAndroidVersionAtLeast(28));
         }
         catch (StrongBoxUnavailableException)
         {
-            return Generate(strongBox: false);
+            return Generate(alias, strongBox: false);
         }
     }
 
-    private static IKey Generate(bool strongBox)
+    private static IKey Generate(string alias, bool strongBox)
     {
-        var spec = new KeyGenParameterSpec.Builder(Alias, KeyStorePurpose.Encrypt | KeyStorePurpose.Decrypt)
+        var spec = new KeyGenParameterSpec.Builder(alias, KeyStorePurpose.Encrypt | KeyStorePurpose.Decrypt)
             .SetBlockModes(KeyProperties.BlockModeGcm)
             .SetEncryptionPaddings(KeyProperties.EncryptionPaddingNone)
             .SetKeySize(256)

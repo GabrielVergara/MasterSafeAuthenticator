@@ -679,6 +679,94 @@ public sealed class MobileTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task A_second_vault_has_its_own_accounts_password_and_fingerprint_unlock()
+    {
+        var app = await NewPhoneVaultAsync();
+        app.AddIssuer = "Main account";
+        app.AddSecret = "JBSWY3DPEHPK3PXP";
+        await app.AddAccountCommand.ExecuteAsync(null);
+        await app.TurnOnQuickUnlockCommand.ExecuteAsync(null);
+        app.HasManyVaults.Should().BeFalse();
+
+        // Adding a vault locks the first and shows the first screen for the new one.
+        app.OpenVaultsCommand.Execute(null);
+        app.Vaults.Should().ContainSingle().Which.IsCurrent.Should().BeTrue();
+        await app.AddVaultCommand.ExecuteAsync(null);
+        app.IsUnlocked.Should().BeFalse();
+        app.ShowStart.Should().BeTrue();
+        app.HasQuickUnlock.Should().BeFalse("the new vault has none yet");
+        app.StartCreateCommand.Execute(null);
+        app.Password = app.ConfirmPassword = "another long master password";
+        await app.CreateVaultCommand.ExecuteAsync(null);
+        app.IsUnlocked.Should().BeTrue(app.Message);
+        app.Codes.Should().BeEmpty("the accounts of the first vault are not here");
+        app.VaultNameText = "  Work\u0007 ";
+        app.RenameVaultCommand.Execute(null);
+        app.VaultName.Should().Be("Work");
+        await app.TurnOnQuickUnlockCommand.ExecuteAsync(null);
+        var second = app.Vaults.Single(v => v.IsCurrent).Id;
+        _phone.Quick.Slots.Should().Equal(PhoneVault.MainId, second);
+        File.Exists(Path.Combine(_phone.DataFolder, "vaults", second, "vault.sauth")).Should().BeTrue();
+
+        // Back to the first: its own password, its accounts, and its fingerprint unlock still works.
+        await app.OpenVaultCommand.ExecuteAsync(app.Vaults.Single(v => v.Id == PhoneVault.MainId));
+        app.IsUnlocked.Should().BeFalse("opening another vault locks the open one");
+        app.ShowUnlock.Should().BeTrue();
+        app.HasManyVaults.Should().BeTrue();
+        app.Password = "another long master password";
+        await app.UnlockCommand.ExecuteAsync(null);
+        app.IsUnlocked.Should().BeFalse("each vault has its own password");
+        await app.QuickUnlockCommand.ExecuteAsync(null);
+        app.IsUnlocked.Should().BeTrue(app.Message);
+        app.Codes.Select(c => c.Issuer).Should().Equal("Main account");
+
+        // A new start opens the one chosen last, and autofill uses it too.
+        app.Lock();
+        var again = NewApp();
+        await Task.Delay(50);
+        again.VaultName.Should().Be(PhoneVault.NewMain().Name);
+        (await Autofill.OpenAsync(_phone.DataFolder, _phone.Quick)).Result.Should().Be(AutofillOpen.Opened);
+        _phone.Quick.Slots[^1].Should().Be(PhoneVault.MainId);
+
+        // Removing the second deletes its file and its hardware key only.
+        _phone.Quick.ResetSlots.Clear();
+        again.OpenVaultsCommand.Execute(null);
+        again.AskRemoveVaultCommand.Execute(again.Vaults.Single(v => v.Id == second));
+        again.RemoveVaultQuestion.Should().Contain("Work");
+        await again.ConfirmRemoveVaultCommand.ExecuteAsync(null);
+        Directory.Exists(Path.Combine(_phone.DataFolder, "vaults", second)).Should().BeFalse();
+        _phone.Quick.ResetSlots.Should().Equal(second);
+        again.Vaults.Should().ContainSingle().Which.Id.Should().Be(PhoneVault.MainId);
+        File.Exists(Path.Combine(_phone.DataFolder, "quick-unlock.bin")).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Settings_from_before_the_vault_list_keep_the_key_file_and_odd_entries_are_ignored()
+    {
+        var settingsPath = Path.Combine(_phone.DataFolder, MobileSettings.FileName);
+        Directory.CreateDirectory(_phone.DataFolder);
+        File.WriteAllText(settingsPath, """{"KeyFileBookmark":"kf","KeyFileName":"my.mskey"}""");
+        var old = PhoneVault.All(MobileSettings.Read(settingsPath)).Single();
+        old.Id.Should().Be(PhoneVault.MainId);
+        old.KeyFileName.Should().Be("my.mskey");
+        old.FolderIn(_phone.DataFolder).Should().Be(_phone.DataFolder, "the first vault stays where it always was");
+
+        // A settings file changed by hand cannot point a vault outside the app's folder.
+        File.WriteAllText(settingsPath, """{"Vaults":[{"Id":"../../x","Name":"Bad"},{"Id":"main","Name":""},{"Id":"main","Name":"Twice"}],"CurrentVault":"../../x"}""");
+        var list = PhoneVault.All(MobileSettings.Read(settingsPath));
+        list.Should().ContainSingle().Which.Id.Should().Be(PhoneVault.MainId);
+        PhoneVault.Current(MobileSettings.Read(settingsPath)).Id.Should().Be(PhoneVault.MainId);
+
+        // Bringing a file never replaces a vault that is already here.
+        await ComputerVaultAsync();
+        var app = await NewPhoneVaultAsync();
+        app.Lock();
+        var before = await File.ReadAllBytesAsync(Path.Combine(_phone.DataFolder, "vault.sauth"));
+        await app.ImportVaultCommand.ExecuteAsync(null);
+        (await File.ReadAllBytesAsync(Path.Combine(_phone.DataFolder, "vault.sauth"))).Should().Equal(before);
+    }
+
     private sealed class Phone(string folder) : IMobilePlatform
     {
         public string DataFolder { get; } = folder;
@@ -709,14 +797,18 @@ public sealed class MobileTests : IDisposable
         public Action? DuringPrompt { get; set; }
         public bool IsSupported => true;
 
-        public Task<byte[]?> ProtectAsync(byte[] secret, string title)
+        public List<string> Slots { get; } = [];
+
+        public Task<byte[]?> ProtectAsync(string slot, byte[] secret, string title)
         {
+            Slots.Add(slot);
             LastSecret = secret.ToArray();
             return Task.FromResult<byte[]?>(Cancel ? null : Xor(secret));
         }
 
-        public Task<byte[]?> UnprotectAsync(byte[] blob, string title)
+        public Task<byte[]?> UnprotectAsync(string slot, byte[] blob, string title)
         {
+            Slots.Add(slot);
             DuringPrompt?.Invoke();
             if (Invalidated)
             {
@@ -726,9 +818,9 @@ public sealed class MobileTests : IDisposable
             return Task.FromResult<byte[]?>(Cancel ? null : Xor(blob));
         }
 
-        public void Reset()
-        {
-        }
+        public List<string> ResetSlots { get; } = [];
+
+        public void Reset(string slot) => ResetSlots.Add(slot);
 
         private byte[] Xor(byte[] data) => data.Select((b, i) => (byte)(b ^ _pad[i])).ToArray();
     }

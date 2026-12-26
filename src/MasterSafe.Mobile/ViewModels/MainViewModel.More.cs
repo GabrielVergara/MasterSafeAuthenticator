@@ -25,8 +25,6 @@ public sealed partial class MainViewModel
     public const string ProjectUrl = "https://github.com/GabrielVergara/MasterSafeAuthenticator";
     public const string SupportUrl = "https://www.gabriel-vergara.com/support-mastersafe/";
 
-    private string QuickUnlockPath => Path.Combine(_platform.DataFolder, "quick-unlock.bin");
-
     // True while the phone's own fingerprint or PIN screen is open: leaving for it must not lock the vault.
     private bool _isPrompting;
 
@@ -113,7 +111,7 @@ public sealed partial class MainViewModel
         byte[]? blob;
         try
         {
-            blob = await PromptAsync(() => quick.ProtectAsync(copy, "Turn on fingerprint unlock"));
+            blob = await PromptAsync(() => quick.ProtectAsync(QuickSlot, copy, "Turn on fingerprint unlock"));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -158,7 +156,7 @@ public sealed partial class MainViewModel
         var blob = await File.ReadAllBytesAsync(QuickUnlockPath);
         try
         {
-            key = await PromptAsync(() => quick.UnprotectAsync(blob, "Unlock MasterSafe"));
+            key = await PromptAsync(() => quick.UnprotectAsync(QuickSlot, blob, "Unlock MasterSafe"));
         }
         catch (QuickUnlockInvalidatedException)
         {
@@ -238,7 +236,7 @@ public sealed partial class MainViewModel
     private void ForgetQuickUnlock()
     {
         TryDelete(QuickUnlockPath);
-        _platform.QuickUnlock?.Reset();
+        _platform.QuickUnlock?.Reset(QuickSlot);
         HasQuickUnlock = false;
     }
 }

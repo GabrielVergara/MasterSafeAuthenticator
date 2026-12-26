@@ -36,7 +36,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly Func<DateTimeOffset> _clock;
     private readonly Argon2Parameters? _kdf;
     private readonly string _settingsPath;
-    private readonly string _vaultPath;
     private readonly SemaphoreSlim _saveLock = new(1, 1);
     private MobileSettings _settings;
     private VaultService? _vault;
@@ -57,7 +56,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _kdf = kdf;
         Directory.CreateDirectory(platform.DataFolder);
         _settingsPath = Path.Combine(platform.DataFolder, MobileSettings.FileName);
-        _vaultPath = Path.Combine(platform.DataFolder, "vault.sauth");
         _settings = LoadSettings();
         CrashLog.FilePath = Path.Combine(platform.DataFolder, "last-error.txt");
         CrashReport = CrashLog.Read();
@@ -72,6 +70,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Add,
         Sync,
         More,
+        Vaults,
     }
 
     /// <summary>The codes, while unlocked.</summary>
@@ -111,13 +110,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>Which screen shows while unlocked.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowStart), nameof(ShowUnlock), nameof(ShowCodes), nameof(ShowPasswords), nameof(ShowAdd), nameof(ShowSync), nameof(ShowMore), nameof(Title))]
+    [NotifyPropertyChangedFor(nameof(ShowStart), nameof(ShowUnlock), nameof(ShowCodes), nameof(ShowPasswords), nameof(ShowAdd), nameof(ShowSync), nameof(ShowMore), nameof(ShowVaults), nameof(Title))]
     private Screen _page;
 
     /// <summary>The title of the top bar.</summary>
     public string Title => Page switch
     {
         Screen.More => IsUnlocked ? "More" : "About",
+        Screen.Vaults => "Vaults",
         _ when !IsUnlocked => "MasterSafe",
         Screen.Passwords => "Passwords",
         Screen.Add => "Add an account",
@@ -165,10 +165,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>The first screen: no vault on the phone yet.</summary>
-    public bool ShowStart => !HasVault && !IsUnlocked && Page != Screen.More;
+    public bool ShowStart => !HasVault && !IsUnlocked && Page is not (Screen.More or Screen.Vaults);
 
     /// <summary>The sign-in screen.</summary>
-    public bool ShowUnlock => HasVault && !IsUnlocked && Page != Screen.More;
+    public bool ShowUnlock => HasVault && !IsUnlocked && Page is not (Screen.More or Screen.Vaults);
 
     public bool ShowCodes => IsUnlocked && Page == Screen.Codes;
 
@@ -180,6 +180,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public bool ShowMore => Page == Screen.More;
 
     public bool ShowSync => IsUnlocked && Page == Screen.Sync;
+
+    /// <summary>The vaults on this phone, open while locked too.</summary>
+    public bool ShowVaults => Page == Screen.Vaults;
 
     /// <summary>Which key file will be used.</summary>
     public string KeyFileText => KeyFileName is null ? "No key file chosen yet." : $"Key file: {KeyFileName}";
@@ -244,7 +247,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException)
         {
-            TryDelete(_vaultPath);
+            TryDelete(VaultPath);
             HasVault = false;
             Message = $"The vault could not be made: {ex.Message}";
         }
@@ -258,6 +261,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task ImportVaultAsync()
     {
+        // Only into an empty place: a vault already here is never replaced.
+        if (HasVault || IsUnlocked)
+        {
+            return;
+        }
+
         Message = null;
         var picked = await _picker.PickAsync("Choose a MasterSafe vault file (.sauth)");
         if (picked is null)
@@ -273,10 +282,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         ForgetQuickUnlock();
-        await File.WriteAllBytesAsync(_vaultPath, bytes);
-        if (!await IsVaultAsync(_vaultPath))
+        Directory.CreateDirectory(VaultFolder);
+        await File.WriteAllBytesAsync(VaultPath, bytes);
+        if (!await IsVaultAsync(VaultPath))
         {
-            File.Delete(_vaultPath);
+            File.Delete(VaultPath);
             Message = "That is not a MasterSafe vault.";
             return;
         }
@@ -290,8 +300,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var picked = await _picker.PickAsync("Choose the vault's key file (.mskey)");
         if (picked is not null)
         {
-            _settings = _settings with { KeyFileBookmark = picked.Bookmark, KeyFileName = picked.Name };
-            SaveSettings();
+            UpdateCurrentVault(v => v with { KeyFileBookmark = picked.Bookmark, KeyFileName = picked.Name });
             KeyFileName = picked.Name;
             Message = null;
         }
@@ -529,17 +538,17 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     private VaultService NewVault()
-        => new(new FileVaultRepository(_vaultPath), new AesGcmEncryptionService(), new MasterPasswordService(), _kdf);
+        => new(new FileVaultRepository(VaultPath), new AesGcmEncryptionService(), new MasterPasswordService(), _kdf);
 
     private async Task<KeyFile?> ReadKeyFileAsync()
     {
-        if (_settings.KeyFileBookmark is null)
+        if (CurrentVault.KeyFileBookmark is not { } bookmark)
         {
             Message = "This vault needs its key file. Choose it below the password.";
             return null;
         }
 
-        var bytes = await _picker.ReadAsync(_settings.KeyFileBookmark, KeyFile.MaxFileSize);
+        var bytes = await _picker.ReadAsync(bookmark, KeyFile.MaxFileSize);
         if (bytes is null)
         {
             Message = "The key file could not be read. Choose it again.";
@@ -563,8 +572,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private async Task RefreshVaultStateAsync()
     {
-        HasVault = File.Exists(_vaultPath);
-        KeyFileName = HasVault ? _settings.KeyFileName : null;
+        HasVault = File.Exists(VaultPath);
+        KeyFileName = HasVault ? CurrentVault.KeyFileName : null;
+        OnPropertyChanged(nameof(VaultName));
+        OnPropertyChanged(nameof(HasManyVaults));
         HasQuickUnlock = HasVault && CanQuickUnlock && File.Exists(QuickUnlockPath);
         RequiresKeyFile = HasVault && await NewVault().RequiresKeyFileAsync();
     }
@@ -594,8 +605,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 /// <summary>What the phone remembers outside the vault: a bookmark to the key file, never a password or key.</summary>
 public sealed record MobileSettings
 {
+    /// <summary>Before 0.1.0-preview.11 the only vault's key file; now kept in <see cref="Vaults"/>.</summary>
     public string? KeyFileBookmark { get; init; }
     public string? KeyFileName { get; init; }
+
+    /// <summary>The vaults on this phone. Null in settings from before there was a list: then there is only the main one.</summary>
+    public List<PhoneVault>? Vaults { get; init; }
+
+    /// <summary>The vault the sign-in screen and autofill open.</summary>
+    public string? CurrentVault { get; init; }
 
     /// <summary>This phone's id in the list of devices, from the computer that added it.</summary>
     public Guid? DeviceId { get; init; }
@@ -623,6 +641,7 @@ public sealed record MobileSettings
 }
 
 [System.Text.Json.Serialization.JsonSerializable(typeof(MobileSettings))]
+[System.Text.Json.Serialization.JsonSerializable(typeof(PhoneVault))]
 internal sealed partial class MobileJson : System.Text.Json.Serialization.JsonSerializerContext;
 
 /// <summary>One account on the codes screen.</summary>

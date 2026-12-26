@@ -151,7 +151,10 @@ format 3 the next time the vault is unlocked with the master password.
 - **Site icons on the phone** are only the icons saved with passwords on a computer (already redrawn there as a 32 by 32
   PNG). The phone reads only PNG pictures up to 512 pixels and fetches nothing.
 - **Fingerprint or phone PIN unlock** keeps the vault key encrypted by an Android Keystore key that needs a strong
-  fingerprint or the phone's PIN for each use and is deleted when a fingerprint is added.
+  fingerprint or the phone's PIN for each use and is deleted when a fingerprint is added. Each vault on the phone has
+  its own Keystore key and its own folder, so turning the unlock on or off, or removing a vault, never touches another.
+  The vault folders come only from MasterSafe's own names (`main` or 32 hex letters), so a changed settings file cannot
+  point outside the app's storage, and bringing a vault file never replaces one already there.
 
 ## Recovery
 

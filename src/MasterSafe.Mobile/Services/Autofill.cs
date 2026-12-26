@@ -7,6 +7,8 @@ using System.Security.Cryptography;
 using MasterSafe.Core;
 using MasterSafe.Crypto;
 
+using MasterSafe.Mobile.ViewModels;
+
 namespace MasterSafe.Mobile.Services;
 
 /// <summary>What opening the vault for autofill gave.</summary>
@@ -32,11 +34,17 @@ public enum AutofillOpen
 /// </summary>
 public static class Autofill
 {
-    /// <summary>Opens the vault with fingerprint or PIN unlock and returns its passwords (not deleted ones).</summary>
+    /// <summary>
+    /// Opens the vault last chosen on the phone with its fingerprint or PIN unlock and returns its passwords (not deleted
+    /// ones).
+    /// </summary>
     public static async Task<(AutofillOpen Result, IReadOnlyList<PasswordEntry> Passwords)> OpenAsync(string dataFolder, IQuickUnlock? quick)
     {
-        var blobPath = Path.Combine(dataFolder, "quick-unlock.bin");
-        var vaultPath = Path.Combine(dataFolder, "vault.sauth");
+        var vaultInfo = PhoneVault.Current(MobileSettings.Read(Path.Combine(dataFolder, MobileSettings.FileName)));
+        var slot = vaultInfo.Id;
+        var folder = vaultInfo.FolderIn(dataFolder);
+        var blobPath = Path.Combine(folder, PhoneVault.QuickUnlockFile);
+        var vaultPath = Path.Combine(folder, PhoneVault.VaultFile);
         if (quick is null || !File.Exists(blobPath) || !File.Exists(vaultPath))
         {
             return (AutofillOpen.NotSetUp, []);
@@ -45,11 +53,11 @@ public static class Autofill
         byte[]? key;
         try
         {
-            key = await quick.UnprotectAsync(await File.ReadAllBytesAsync(blobPath), "Fill a password with MasterSafe");
+            key = await quick.UnprotectAsync(slot, await File.ReadAllBytesAsync(blobPath), "Fill a password with MasterSafe");
         }
         catch (QuickUnlockInvalidatedException)
         {
-            Forget(blobPath, quick);
+            Forget(blobPath, slot, quick);
             return (AutofillOpen.TurnedOff, []);
         }
 
@@ -66,7 +74,7 @@ public static class Autofill
         }
         catch (Exception ex) when (ex is InvalidPasswordException or CryptographicException or InvalidDataException)
         {
-            Forget(blobPath, quick);
+            Forget(blobPath, slot, quick);
             return (AutofillOpen.TurnedOff, []);
         }
         finally
@@ -125,12 +133,12 @@ public static class Autofill
 
     private static readonly HashSet<string> SecondLevel = new(StringComparer.Ordinal) { "co", "com", "org", "net", "gov", "gob", "edu", "ac", "ne", "or" };
 
-    private static void Forget(string blobPath, IQuickUnlock quick)
+    private static void Forget(string blobPath, string slot, IQuickUnlock quick)
     {
         try
         {
             File.Delete(blobPath);
-            quick.Reset();
+            quick.Reset(slot);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
