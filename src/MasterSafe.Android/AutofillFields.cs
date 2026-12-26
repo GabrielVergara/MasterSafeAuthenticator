@@ -52,7 +52,7 @@ internal sealed record AutofillFields(AutofillId? User, AutofillId? Password, st
                 domain ??= d;
             }
 
-            switch (KindOf(node))
+            switch (SafeKindOf(node))
             {
                 case Kind.Password when password is null:
                     password = node.AutofillId;
@@ -111,6 +111,19 @@ internal sealed record AutofillFields(AutofillId? User, AutofillId? Password, st
     }
 #pragma warning restore CA1422, CS0618
 
+    // One odd field from another app must not stop the others from being found.
+    private static Kind SafeKindOf(AssistStructure.ViewNode node)
+    {
+        try
+        {
+            return KindOf(node);
+        }
+        catch (Exception ex) when (ex is NullReferenceException or Java.Lang.Exception)
+        {
+            return Kind.None;
+        }
+    }
+
     private static Kind KindOf(AssistStructure.ViewNode node)
     {
         if (node.AutofillId is null || (int)node.AutofillType != 1) // 1: text
@@ -118,9 +131,10 @@ internal sealed record AutofillFields(AutofillId? User, AutofillId? Password, st
             return Kind.None;
         }
 
+        // Other apps fill these in as they like: any part may be missing.
         foreach (var hint in node.GetAutofillHints() ?? [])
         {
-            var h = hint.ToLowerInvariant();
+            var h = hint?.ToLowerInvariant() ?? string.Empty;
             if (h.Contains("password", StringComparison.Ordinal))
             {
                 return Kind.Password;
@@ -137,8 +151,8 @@ internal sealed record AutofillFields(AutofillId? User, AutofillId? Password, st
             var kind = Kind.Text;
             foreach (var pair in html.Attributes ?? [])
             {
-                var name = pair.First?.ToString()?.ToLowerInvariant();
-                var value = pair.Second?.ToString()?.ToLowerInvariant() ?? string.Empty;
+                var name = pair?.First?.ToString()?.ToLowerInvariant();
+                var value = pair?.Second?.ToString()?.ToLowerInvariant() ?? string.Empty;
                 if (name == "type")
                 {
                     if (value == "password")
