@@ -104,6 +104,8 @@ public sealed partial class PasswordRow(PasswordEntry entry) : ObservableObject
     public string Title { get; } = entry.Title;
     public string Initial => Avatar.InitialOf(Title);
     public Avalonia.Media.IBrush AvatarBrush => Avatar.BrushFor(Title);
+    public Avalonia.Media.Imaging.Bitmap? Icon { get; } = Avatar.Picture(entry.IconPng);
+    public bool HasIcon => Icon is not null;
     public string Detail { get; } = string.Join(" · ", new[] { entry.UserName, entry.Folder }.Where(s => s.Length > 0));
 
     [ObservableProperty]

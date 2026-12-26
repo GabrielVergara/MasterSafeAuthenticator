@@ -35,6 +35,9 @@ public interface IMobilePlatform
 
     /// <summary>Closes the app.</summary>
     void Exit();
+
+    /// <summary>The phone's name, for the list of devices, for example Galaxy A34 5G.</summary>
+    string DeviceName { get; }
 }
 
 /// <summary>A file chosen by the user: its name and a bookmark to open it again later.</summary>

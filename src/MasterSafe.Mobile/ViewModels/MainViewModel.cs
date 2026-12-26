@@ -487,9 +487,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void ShowEntries()
     {
         Codes.Clear();
+        var icons = SiteIcon.Collect(_contents.Passwords);
         foreach (var account in _contents.Accounts.OrderBy(a => a.Issuer, StringComparer.CurrentCultureIgnoreCase))
         {
-            Codes.Add(new CodeRow(account));
+            Codes.Add(new CodeRow(account) { Icon = Avatar.Picture(SiteIcon.Find(icons, account.Issuer.Length > 0 ? account.Issuer : account.Label)) });
         }
 
         Tick();
@@ -608,9 +609,8 @@ public sealed record MobileSettings
     public string? KeyFileBookmark { get; init; }
     public string? KeyFileName { get; init; }
 
-    /// <summary>This phone's id and name, from the computer that added it; for the list of devices.</summary>
+    /// <summary>This phone's id in the list of devices, from the computer that added it.</summary>
     public Guid? DeviceId { get; init; }
-    public string? DeviceName { get; init; }
 }
 
 [System.Text.Json.Serialization.JsonSerializable(typeof(MobileSettings))]
@@ -624,6 +624,10 @@ public sealed partial class CodeRow(OtpAccount account) : ObservableObject
     public string Label { get; } = account.Issuer.Length > 0 ? account.Label : string.Empty;
     public string Initial => Avatar.InitialOf(Issuer);
     public Avalonia.Media.IBrush AvatarBrush => Avatar.BrushFor(Issuer);
+
+    /// <summary>The site's icon, from a password of the same site; null for the letter.</summary>
+    public Avalonia.Media.Imaging.Bitmap? Icon { get; init; }
+    public bool HasIcon => Icon is not null;
 
     [ObservableProperty]
     private int _secondsLeft;
@@ -685,5 +689,56 @@ public static class Avatar
         }
 
         return Colors[(hash ^ (hash >> 16)) % (uint)Colors.Length];
+    }
+
+    private const int MaxIconText = 64 * 1024;
+    private static readonly Dictionary<string, Avalonia.Media.Imaging.Bitmap?> Pictures = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// A saved site icon (a small PNG in Base64) as a picture, or null. Each one is read once. The icons were made into a
+    /// 32 by 32 PNG by MasterSafe on a computer; anything else, or too large, is left out.
+    /// </summary>
+    public static Avalonia.Media.Imaging.Bitmap? Picture(string? png)
+    {
+        if (string.IsNullOrEmpty(png) || png.Length > MaxIconText)
+        {
+            return null;
+        }
+
+        lock (Pictures)
+        {
+            if (Pictures.TryGetValue(png, out var known))
+            {
+                return known;
+            }
+
+            Avalonia.Media.Imaging.Bitmap? picture = null;
+            try
+            {
+                var bytes = Convert.FromBase64String(png);
+                if (bytes.AsSpan().StartsWith((ReadOnlySpan<byte>)[0x89, 0x50, 0x4E, 0x47]))
+                {
+                    using var stream = new MemoryStream(bytes);
+                    picture = new Avalonia.Media.Imaging.Bitmap(stream);
+                    if (picture.PixelSize.Width > 512 || picture.PixelSize.Height > 512)
+                    {
+                        picture.Dispose();
+                        picture = null;
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is FormatException or ArgumentException or InvalidOperationException or NotSupportedException or IOException)
+            {
+                picture = null;
+            }
+
+            if (Pictures.Count >= 1000)
+            {
+                Pictures.Clear();
+            }
+
+            Pictures[png] = picture;
+            return picture;
+        }
     }
 }

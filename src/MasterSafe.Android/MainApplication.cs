@@ -68,6 +68,11 @@ internal sealed class AndroidPlatform(Context context) : IMobilePlatform
 
     public void Exit() => MainActivity.Current?.FinishAndRemoveTask();
 
+    // The name the owner gave the phone in its settings, or else its model.
+    public string DeviceName => global::Android.Provider.Settings.Global.GetString(global::Android.App.Application.Context.ContentResolver, "device_name") is { Length: > 0 } name
+        ? name
+        : global::Android.OS.Build.Model ?? "Phone";
+
     // Only the fixed links of About come here.
     public void OpenUrl(string url)
     {

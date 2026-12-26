@@ -153,7 +153,7 @@ public sealed partial class MainViewModel
         WebDavPassword = info.WebDavPassword;
         JoinCode = SyncCode.Format(key);
         System.Security.Cryptography.CryptographicOperations.ZeroMemory(key);
-        _settings = _settings with { DeviceId = info.DeviceId, DeviceName = info.DeviceName };
+        _settings = _settings with { DeviceId = info.DeviceId };
         SaveSettings();
         await JoinSyncAsync();
     }

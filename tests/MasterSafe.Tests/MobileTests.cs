@@ -529,6 +529,9 @@ public sealed class MobileTests : IDisposable
         app.Codes.Select(c => c.Issuer).Should().Equal("GitHub");
         app.WebDavPassword.Should().BeEmpty();
         File.ReadAllText(Path.Combine(_phone.DataFolder, "mobile-settings.json")).Should().Contain(info.DeviceId.ToString()).And.NotContain("pw");
+        app.Devices.Should().ContainSingle().Which.Should().Be(new DeviceLine("Test phone", app.Devices[0].Detail, IsThisPhone: true),
+            "the phone adds itself to the list with the id the computer gave it");
+        app.Devices[0].Detail.Should().StartWith("Phone");
         await WaitForSyncAsync(app);
     }
 
@@ -567,6 +570,8 @@ public sealed class MobileTests : IDisposable
         public bool Exited { get; private set; }
         public Task<string?> ScanQrAsync() => Task.FromResult(Scanned);
         public void Exit() => Exited = true;
+
+        public string DeviceName => "Test phone";
     }
 
     // Stands in for the phone's secure hardware: XOR with a key that "lives" here.

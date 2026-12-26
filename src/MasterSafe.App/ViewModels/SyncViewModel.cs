@@ -102,7 +102,7 @@ public sealed partial class SyncViewModel : ViewModelBase
 
     /// <summary>True while a sync runs.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SyncNowCommand), nameof(StartCommand), nameof(JoinCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SyncNowCommand), nameof(StartCommand), nameof(JoinCommand), nameof(NewCodeCommand))]
     private bool _isBusy;
 
     /// <summary>Sync after unlocking and a short time after a change.</summary>
@@ -131,6 +131,7 @@ public sealed partial class SyncViewModel : ViewModelBase
         _loading = true;
         Automatic = value?.Automatic == true;
         _loading = false;
+        ListDevices();
     }
 
     private bool _loading;
@@ -349,6 +350,8 @@ public sealed partial class SyncViewModel : ViewModelBase
     public void ClearSecrets()
     {
         EndPairing();
+        IsAskingNewCode = false;
+        Devices = [];
         Settings = null;
         ShownCode = null;
         JoinCode = WebDavPassword = string.Empty;

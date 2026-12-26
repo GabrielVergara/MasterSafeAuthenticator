@@ -124,6 +124,11 @@ public static class SyncPackage
 /// <param name="Accepted">Files that were opened and merged.</param>
 /// <param name="FilesInPlace">How many sync files are in the place now.</param>
 /// <param name="UploadError">Why the file could not be written, when that failed. What was merged is still good.</param>
+/// <summary>The device a sync runs on, for the list of devices.</summary>
+/// <param name="Name">Its name, for example the computer name.</param>
+/// <param name="IsPhone">True for a phone or tablet.</param>
+public sealed record SyncSelf(string Name, bool IsPhone);
+
 public sealed record SyncResult(
     VaultContents Contents, MergeSummary Summary, string? Uploaded, int Rejected, int Accepted, int FilesInPlace, string? UploadError);
 
@@ -154,7 +159,11 @@ public sealed partial class SyncService(IEncryptionService encryption, Func<Date
 
     /// <summary>Reads what is new, merges it into <paramref name="local"/> and writes a new file when the others need one.</summary>
     /// <exception cref="BackupProviderException">The place could not be reached.</exception>
-    public async Task<SyncResult> RunAsync(VaultContents local, IBackupProvider provider, CancellationToken cancellationToken = default)
+    /// <param name="local">This vault.</param>
+    /// <param name="provider">The folder or server.</param>
+    /// <param name="self">This device, for the list of devices; null to leave the list alone.</param>
+    /// <param name="cancellationToken">Stops the run.</param>
+    public async Task<SyncResult> RunAsync(VaultContents local, IBackupProvider provider, SyncSelf? self = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(local);
         ArgumentNullException.ThrowIfNull(provider);
@@ -199,13 +208,26 @@ public sealed partial class SyncService(IEncryptionService encryption, Func<Date
                 seen.Add(name);
             }
 
-            var state = VaultMerger.StateHash(merged);
             var hasData = merged.Accounts.Count > 0 || merged.Passwords.Count > 0;
-            string? uploaded = null;
-            string? uploadError = null;
+
+            // Joining with a code that opens none of the files there must change nothing. Once a device has synced, files
+            // in another code (from a device that was shut out with a new code) are only ignored.
+            var wrongCode = rejected > 0 && accepted == 0 && settings.SeenFiles.Count == 0;
+            var deviceId = settings.DeviceId ?? (self is null ? null : Guid.NewGuid());
 
             // Nothing is written when the place already holds this state, so two computers do not answer each other for ever.
-            if (hasData && state != settings.LastStateHash && !remoteStates.Contains(state) && !(rejected > 0 && accepted == 0))
+            var state = VaultMerger.StateHash(merged);
+            bool ShouldSend() => hasData && !wrongCode && state != settings.LastStateHash && !remoteStates.Contains(state);
+            if (self is not null && !wrongCode)
+            {
+                var now = new DateTimeOffset(_utcNow(), TimeSpan.Zero);
+                merged = merged with { Devices = SyncDevices.Touch(merged.Devices, deviceId!.Value, self.Name, self.IsPhone, now, ShouldSend()) };
+                state = VaultMerger.StateHash(merged);
+            }
+
+            string? uploaded = null;
+            string? uploadError = null;
+            if (ShouldSend())
             {
                 try
                 {
@@ -229,6 +251,7 @@ public sealed partial class SyncService(IEncryptionService encryption, Func<Date
                 SeenFiles = seen.OrderDescending(StringComparer.Ordinal).Take(MaxSeenKept).ToList(),
                 LastStateHash = uploadError is null ? state : settings.LastStateHash,
                 LastSyncUtc = new DateTimeOffset(_utcNow(), TimeSpan.Zero),
+                DeviceId = deviceId,
             };
 
             return new SyncResult(merged with { Sync = updated }, summary, uploaded, rejected, accepted, filesInPlace, uploadError);

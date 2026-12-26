@@ -936,3 +936,14 @@ On the phone, open MasterSafe, then Sync, Scan the computer's QR code. Then type
 The QR code and the PIN together give the phone your sync, so show them only to your own phone. The QR code alone opens nothing. => QR-koodi ja PIN-koodi yhdessä antavat puhelimelle synkronointisi, joten näytä ne vain omalle puhelimellesi. Pelkkä QR-koodi ei avaa mitään.
 Works until {0}, then make a new one. => Toimii kello {0} asti, tee sitten uusi.
 A phone syncs through WebDAV only. Sync this computer through a WebDAV server first. => Puhelin synkronoi vain WebDAVin kautta. Synkronoi ensin tämä tietokone WebDAV-palvelimen kautta.
+# Devices that sync the vault
+Devices that sync this vault => Laitteet, jotka synkronoivat tämän holvin
+This computer => Tämä tietokone
+Each device adds itself when it syncs. Lost a phone or a computer? Make a new sync code: the others then cannot read anything sent after that. => Jokainen laite lisää itsensä synkronoidessaan. Katosiko puhelin tai tietokone? Luo uusi synkronointikoodi: muut eivät sen jälkeen voi lukea mitään myöhemmin lähetettyä.
+Make a new sync code => Luo uusi synkronointikoodi
+Every other computer and phone stops getting changes until it joins again with the new code. Files already on the server stay readable with the old code. Make a new code? => Kaikki muut tietokoneet ja puhelimet lakkaavat saamasta muutoksia, kunnes ne liittyvät uudelleen uudella koodilla. Palvelimella jo olevat tiedostot voi yhä lukea vanhalla koodilla. Luodaanko uusi koodi?
+Make the new code => Luo uusi koodi
+Phone, added {0}, last seen {1} => Puhelin, lisätty {0}, viimeksi nähty {1}
+Computer, added {0}, last seen {1} => Tietokone, lisätty {0}, viimeksi nähty {1}
+Removed from the list. To stop it syncing, make a new sync code. => Poistettu luettelosta. Jotta se lakkaa synkronoimasta, luo uusi synkronointikoodi.
+New sync code made. Your other computers must join again with it, and a phone with Add a phone. => Uusi synkronointikoodi luotu. Muiden tietokoneidesi on liityttävä uudelleen sillä, ja puhelimen kohdasta Lisää puhelin.

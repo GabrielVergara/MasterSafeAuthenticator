@@ -16,6 +16,12 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   phone, for 10 minutes. The phone scans the code, asks for the PIN and joins the sync with nothing else to type. The code
   is encrypted under the PIN with Argon2id, so a photo of it alone opens nothing; the computer forgets it when it is done,
   when it runs out or when the vault locks.
+- Backup, Sync lists the **devices that sync the vault** (name, computer or phone, when added and last seen). Each device
+  adds itself when it syncs, and writes its line again only when it sends a change, or once a month, so the server does
+  not fill up. A device can be removed from the list, and **Make a new sync code** shuts all the others out: files sent
+  after that need the new code, so each kept computer joins again and a phone is added again.
+- Codes show the site's icon when a password of the same site has one (by its name or address), on the computer and on
+  the phone. Nothing is fetched for this.
 
 ### Changed
 - Settings is split into tabs, so each part fits on the screen without scrolling. "Open Settings" in the update notice
@@ -41,6 +47,10 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   with a round coloured letter, a large code and a countdown ring; MasterSafe's teal in light and dark, with readable
   text on the main buttons.
 - A close button locks the vault and closes the app.
+- A start screen with the name, author and version, as on the computer; the sign-in screen shows "MasterSafe
+  Authenticator by Gabriel Vergara Ezcurdia".
+- Sync lists the devices that sync the vault, this phone marked; the phone adds itself with its own name.
+- Passwords and codes show the site icons saved on the computer.
 - Passwords: the passwords from the vault are listed, with search, and each one opens to show and copy its user name,
   password, website, notes and extra fields. Secret fields stay hidden until shown. Adding and changing passwords is
   done on the computer for now.

@@ -14,7 +14,25 @@ public sealed partial class MainView : UserControl
 {
     private MainViewModel? _model;
 
+    /// <summary>How long the start screen shows.</summary>
+    public static readonly TimeSpan SplashTime = TimeSpan.FromSeconds(1.4);
+
     public MainView() => AvaloniaXamlLoader.Load(this);
+
+    // The start screen fades out, then leaves the tree so it costs nothing.
+    protected override async void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        if (this.FindControl<Border>("Splash") is not { } splash || splash.Parent is not Panel root)
+        {
+            return;
+        }
+
+        await Task.Delay(SplashTime);
+        splash.Opacity = 0;
+        await Task.Delay(400);
+        root.Children.Remove(splash);
+    }
 
     // The crest turns on every frame, so it is only on screen while About shows; hidden, it would keep the phone busy.
     protected override void OnDataContextChanged(EventArgs e)

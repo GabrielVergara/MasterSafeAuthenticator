@@ -136,6 +136,12 @@ format 3 the next time the vault is unlocked with the master password.
   computer forgets it after that or when it locks, and the phone drops it after 5 wrong PINs. The QR code and the PIN
   together give the whole sync, so they should be shown only to one's own phone. A code that asks for Argon2id settings
   above 1 GiB, 10 passes or 16 lanes is refused.
+- **Devices and a new sync code:** each device writes its name and dates inside the encrypted vault, so the list is only
+  readable with the sync code. Removing a device from the list does not stop it: every device shares one sync key. Make a
+  new sync code does, for everything sent after it (old files on the server stay readable with the old code until they
+  are removed). Files in another code are then ignored, and they no longer stop this computer from sending.
+- **Site icons on the phone** are only the icons saved with passwords on a computer (already redrawn there as a 32 by 32
+  PNG). The phone reads only PNG pictures up to 512 pixels and fetches nothing.
 - **Fingerprint or phone PIN unlock** keeps the vault key encrypted by an Android Keystore key that needs a strong
   fingerprint or the phone's PIN for each use and is deleted when a fingerprint is added.
 

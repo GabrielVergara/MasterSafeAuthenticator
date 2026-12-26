@@ -3,6 +3,7 @@
 // Author:  Gabriel Vergara Ezcurdia
 // License: See LICENSE
 
+using System.Collections.ObjectModel;
 using System.Security.Cryptography;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -184,7 +185,9 @@ public sealed partial class MainViewModel
         {
             var session = _key;
             var before = _contents;
-            var result = await Task.Run(() => _syncService.RunAsync(before with { Sync = settings }, _providerFactory(settings)));
+            settings = settings with { DeviceId = settings.DeviceId ?? _settings.DeviceId };
+            var self = new SyncSelf(_platform.DeviceName, IsPhone: true);
+            var result = await Task.Run(() => _syncService.RunAsync(before with { Sync = settings }, _providerFactory(settings), self));
 
             // Locked during the wait: what came back must not be shown or saved.
             if (!ReferenceEquals(session, _key))
@@ -243,9 +246,21 @@ public sealed partial class MainViewModel
         }
     }
 
+    /// <summary>The computers and phones that sync this vault. Removing one is done on a computer.</summary>
+    public ObservableCollection<DeviceLine> Devices { get; } = [];
+
+    public bool HasDevices => Devices.Count > 0;
+
     private void LoadSyncForm()
     {
         var sync = _contents.Sync;
+        Devices.Clear();
+        foreach (var d in _contents.Devices.Where(d => d.IsListed && sync is not null))
+        {
+            Devices.Add(new DeviceLine(d.Name, $"{(d.IsPhone ? "Phone" : "Computer")} · last seen {d.LastSeenUtc.ToLocalTime():d}", d.Id == sync!.DeviceId));
+        }
+
+        OnPropertyChanged(nameof(HasDevices));
         HasSync = sync is { UseWebDav: true };
         WebDavUrl = sync?.WebDavUrl ?? string.Empty;
         WebDavUser = sync?.WebDavUser ?? string.Empty;
@@ -263,5 +278,10 @@ public sealed partial class MainViewModel
         WebDavUrl = WebDavUser = WebDavPassword = JoinCode = string.Empty;
         ShownCode = SyncStatus = null;
         HasSync = false;
+        Devices.Clear();
+        OnPropertyChanged(nameof(HasDevices));
     }
 }
+
+/// <summary>One device in the list.</summary>
+public sealed record DeviceLine(string Name, string Detail, bool IsThisPhone);
