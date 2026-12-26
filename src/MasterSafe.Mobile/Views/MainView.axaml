@@ -480,6 +480,23 @@
             </StackPanel>
           </Border>
 
+          <Border Classes="card" Padding="14" IsVisible="{Binding IsUnlocked}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Lock after leaving the app" FontWeight="SemiBold" FontSize="16" />
+              <TextBlock Classes="hint" TextWrapping="Wrap" Text="Time to paste a code in another app. Turning the screen off always locks at once." />
+              <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <RadioButton GroupName="LockDelay" Content="At once" Command="{Binding ChooseLockDelayCommand}" CommandParameter="0"
+                             IsChecked="{Binding LockDelayChoice, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=0}" />
+                <RadioButton GroupName="LockDelay" Content="30 seconds" Command="{Binding ChooseLockDelayCommand}" CommandParameter="30"
+                             IsChecked="{Binding LockDelayChoice, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=30}" />
+                <RadioButton GroupName="LockDelay" Content="1 minute" Command="{Binding ChooseLockDelayCommand}" CommandParameter="60"
+                             IsChecked="{Binding LockDelayChoice, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=60}" />
+                <RadioButton GroupName="LockDelay" Content="5 minutes" Command="{Binding ChooseLockDelayCommand}" CommandParameter="300"
+                             IsChecked="{Binding LockDelayChoice, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=300}" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+
           <Border Classes="card" Padding="14">
             <Border.IsVisible>
               <MultiBinding Converter="{x:Static BoolConverters.And}">

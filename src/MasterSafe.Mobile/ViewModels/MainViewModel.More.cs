@@ -56,6 +56,28 @@ public sealed partial class MainViewModel
     [RelayCommand]
     private void TurnOnAutofill() => _platform.OpenAutofillSettings();
 
+    /// <summary>The times offered for locking after leaving the app, in seconds.</summary>
+    public static readonly IReadOnlyList<int> LockDelays = [0, 30, 60, 300];
+
+    /// <summary>How long the vault stays open after leaving the app. Never more than 5 minutes.</summary>
+    public int LockDelaySeconds => LockDelays.Contains(_settings.LockDelaySeconds) ? _settings.LockDelaySeconds : 0;
+
+    /// <summary>The chosen time as text, for the choice buttons.</summary>
+    public string LockDelayChoice => LockDelaySeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    [RelayCommand]
+    private void ChooseLockDelay(string seconds)
+    {
+        if (int.TryParse(seconds, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var s)
+            && LockDelays.Contains(s))
+        {
+            _settings = _settings with { LockDelaySeconds = s };
+            SaveSettings();
+            OnPropertyChanged(nameof(LockDelaySeconds));
+            OnPropertyChanged(nameof(LockDelayChoice));
+        }
+    }
+
     /// <summary>The language chosen in More: <c>System</c>, <c>en</c> or <c>es</c>.</summary>
     public string Language => _settings.Language ?? "System";
 
@@ -201,7 +223,7 @@ public sealed partial class MainViewModel
     [RelayCommand]
     private void Exit()
     {
-        OnBackground();
+        LockNow();
         _platform.Exit();
     }
 

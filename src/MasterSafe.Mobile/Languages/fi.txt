@@ -201,3 +201,11 @@ Remove {0} from this phone? Its accounts and passwords are deleted here. They st
 Type a name for the vault. => Kirjoita holville nimi.
 The vault is now called {0}. => Holvin nimi on nyt {0}.
 Removed {0} from this phone. => {0} poistettu tästä puhelimesta.
+
+# Lock after leaving the app
+Lock after leaving the app => Lukitse sovelluksesta poistuttaessa
+Time to paste a code in another app. Turning the screen off always locks at once. => Aikaa liittää koodi toiseen sovellukseen. Näytön sammuttaminen lukitsee aina heti.
+At once => Heti
+30 seconds => 30 sekuntia
+1 minute => 1 minuutti
+5 minutes => 5 minuuttia

@@ -62,6 +62,9 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   vault file, open another (the open one locks first), rename or remove. Each has its own master password, key file,
   sync and fingerprint unlock. The vault the phone had stays as the Main vault. Autofill fills from the vault chosen last.
 - Changing the language takes effect at once.
+- **Lock after leaving the app** (More): at once (as before), or after 30 seconds, 1 minute or 5 minutes, so a code
+  can be pasted in another app. Turning the screen off always locks at once; the clipboard is emptied when it locks. The
+  computer app already locks after a chosen idle time.
 - Autofill no longer stops on a field that another app leaves half described.
 - The "Fill with MasterSafe" offer has its own colours, so its text no longer disappears on some Samsung phones.
 - Passwords: the passwords from the vault are listed, with search, and each one opens to show and copy its user name,

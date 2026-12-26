@@ -200,3 +200,11 @@ Remove {0} from this phone? Its accounts and passwords are deleted here. They st
 Type a name for the vault. => Escriba un nombre para la bóveda.
 The vault is now called {0}. => La bóveda ahora se llama {0}.
 Removed {0} from this phone. => Se quitó {0} de este teléfono.
+
+# Lock after leaving the app
+Lock after leaving the app => Bloquear al salir de la app
+Time to paste a code in another app. Turning the screen off always locks at once. => Tiempo para pegar un código en otra app. Al apagar la pantalla se bloquea siempre al instante.
+At once => Al instante
+30 seconds => 30 segundos
+1 minute => 1 minuto
+5 minutes => 5 minutos

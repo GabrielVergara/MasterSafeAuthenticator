@@ -430,14 +430,54 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Called when the app goes to the background: the vault locks and the clipboard is emptied.</summary>
-    public void OnBackground()
+    /// <summary>
+    /// Called when the app goes to the background: the vault locks and the clipboard is emptied, at once or after the
+    /// time chosen under More. When the screen goes off it always locks at once.
+    /// </summary>
+    public void OnBackground(bool screenOff = false)
     {
         if (_isPrompting)
         {
             return;
         }
 
+        _backgroundLock?.Cancel();
+        var delay = TimeSpan.FromSeconds(screenOff ? 0 : LockDelaySeconds);
+        if (delay == TimeSpan.Zero || !IsUnlocked)
+        {
+            LockNow();
+            return;
+        }
+
+        var cancel = _backgroundLock = new CancellationTokenSource();
+        var context = SynchronizationContext.Current;
+        _ = Task.Delay(delay, cancel.Token).ContinueWith(_ =>
+        {
+            if (context is null)
+            {
+                LockNow();
+            }
+            else
+            {
+                context.Post(_ => { if (!cancel.IsCancellationRequested) { LockNow(); } }, null);
+            }
+        }, cancel.Token, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+    }
+
+    /// <summary>Called when the app is on screen again: a lock still waiting is called off.</summary>
+    public void OnForeground()
+    {
+        _backgroundLock?.Cancel();
+        _backgroundLock = null;
+    }
+
+    private CancellationTokenSource? _backgroundLock;
+
+    /// <summary>Locks now and empties the clipboard.</summary>
+    public void LockNow()
+    {
+        _backgroundLock?.Cancel();
+        _backgroundLock = null;
         if (IsUnlocked)
         {
             _clipboardTimer?.Cancel();
@@ -450,6 +490,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _clipboardTimer?.Dispose();
+        _backgroundLock?.Cancel();
         Lock();
         _saveLock.Dispose();
         _syncLock.Dispose();
@@ -617,6 +658,9 @@ public sealed record MobileSettings
 
     /// <summary>This phone's id in the list of devices, from the computer that added it.</summary>
     public Guid? DeviceId { get; init; }
+
+    /// <summary>How long the vault stays open after leaving the app: 0 (at once), 30, 60 or 300 seconds.</summary>
+    public int LockDelaySeconds { get; init; }
 
     /// <summary>The app's language: <c>System</c> (the phone's), <c>en</c>, <c>es</c> or <c>fi</c>.</summary>
     public string? Language { get; init; }

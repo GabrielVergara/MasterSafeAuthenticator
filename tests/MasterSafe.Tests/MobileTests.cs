@@ -411,7 +411,7 @@ public sealed class MobileTests : IDisposable
 
         // Leaving for the phone's PIN screen does not lock.
         again.Lock();
-        _phone.Quick.DuringPrompt = again.OnBackground;
+        _phone.Quick.DuringPrompt = () => again.OnBackground();
         await again.QuickUnlockCommand.ExecuteAsync(null);
         again.IsUnlocked.Should().BeTrue();
     }
@@ -775,10 +775,34 @@ public sealed class MobileTests : IDisposable
         (await File.ReadAllBytesAsync(Path.Combine(_phone.DataFolder, "vault.sauth"))).Should().Equal(before);
     }
 
+    [Fact]
+    public async Task With_a_lock_delay_a_code_can_be_pasted_elsewhere_but_the_screen_off_locks_at_once()
+    {
+        var app = await NewPhoneVaultAsync();
+        app.LockDelaySeconds.Should().Be(0, "at once unless chosen");
+        app.ChooseLockDelayCommand.Execute("7");
+        app.LockDelaySeconds.Should().Be(0, "only the times offered");
+        app.ChooseLockDelayCommand.Execute("30");
+        app.LockDelayChoice.Should().Be("30");
+        NewApp().LockDelaySeconds.Should().Be(30, "the choice is kept");
+
+        _phone.Clipboard = "123456";
+        app.OnBackground();
+        app.IsUnlocked.Should().BeTrue("there are 30 seconds to paste the code");
+        _phone.Clipboard.Should().Be("123456");
+        app.OnForeground();
+        await Task.Delay(50);
+        app.IsUnlocked.Should().BeTrue();
+
+        app.OnBackground(screenOff: true);
+        app.IsUnlocked.Should().BeFalse("turning the screen off locks at once");
+        _phone.Clipboard.Should().BeNull();
+    }
+
     private sealed class Phone(string folder) : IMobilePlatform
     {
         public string DataFolder { get; } = folder;
-        public string? Clipboard { get; private set; }
+        public string? Clipboard { get; set; }
         public List<string> Opened { get; } = [];
         public FakeQuickUnlock Quick { get; } = new();
         public IQuickUnlock? QuickUnlock => Quick;
