@@ -49,20 +49,20 @@ public sealed class AutofillActivity : Activity
         var layout = new LinearLayout(this) { Orientation = Orientation.Vertical };
         layout.SetPadding(pad, pad, pad, pad);
         layout.AddView(new TextView(this) { Text = "MasterSafe", TextSize = 20 });
-        _status = new TextView(this) { Text = $"Fill a password into {_fields.Target}" };
+        _status = new TextView(this) { Text = string.Format(Loc.T("Fill a password into {0}"), _fields.Target) };
         _status.SetPadding(0, pad / 2, 0, pad / 2);
         layout.AddView(_status);
-        _search = new EditText(this) { Hint = "Search", Visibility = ViewStates.Gone };
+        _search = new EditText(this) { Hint = Loc.T("Search"), Visibility = ViewStates.Gone };
         _search.SetSingleLine(true);
         _search.TextChanged += (_, _) => Show(Filter(_all));
         layout.AddView(_search);
         _list = new ListView(this);
         _list.ItemClick += (_, e) => Fill(_shown[e.Position]);
         layout.AddView(_list, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, 0, 1));
-        _showAll = new Button(this) { Text = "Show all passwords", Visibility = ViewStates.Gone };
+        _showAll = new Button(this) { Text = Loc.T("Show all passwords"), Visibility = ViewStates.Gone };
         _showAll.Click += (_, _) => ShowAll();
         layout.AddView(_showAll);
-        _close = new Button(this) { Text = "Cancel" };
+        _close = new Button(this) { Text = Loc.T("Cancel") };
         _close.Click += (_, _) => Finish();
         layout.AddView(_close);
         SetContentView(layout);
@@ -108,7 +108,7 @@ public sealed class AutofillActivity : Activity
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             CrashLog.Write(ex);
-            Say("The vault could not be opened. Open MasterSafe and try again.");
+            Say(Loc.T("The vault could not be opened. Open MasterSafe and try again."));
             return;
         }
         finally
@@ -122,10 +122,10 @@ public sealed class AutofillActivity : Activity
                 Finish();
                 return;
             case AutofillOpen.NotSetUp:
-                Say("To fill passwords, open MasterSafe, then More, and turn on Unlock with fingerprint or PIN.");
+                Say(Loc.T("To fill passwords, open MasterSafe, then More, and turn on Unlock with fingerprint or PIN."));
                 return;
             case AutofillOpen.TurnedOff:
-                Say("The phone's fingerprints or lock changed, so fingerprint unlock was turned off. Open MasterSafe, unlock with the master password and turn it on again under More.");
+                Say(Loc.T("The phone's fingerprints or lock changed, so fingerprint unlock was turned off. Open MasterSafe, unlock with the master password and turn it on again under More."));
                 return;
         }
 
@@ -133,13 +133,13 @@ public sealed class AutofillActivity : Activity
         var matches = Autofill.Matches(_all, _fields!.WebDomain, _fields.Package);
         if (matches.Count > 0)
         {
-            _status!.Text = $"Passwords for {_fields.Target}:";
+            _status!.Text = string.Format(Loc.T("Passwords for {0}:"), _fields.Target);
             _showAll!.Visibility = ViewStates.Visible;
             Show(matches);
         }
         else
         {
-            _status!.Text = $"No password saved for {_fields.Target}. Pick one, and check that the site is the right one:";
+            _status!.Text = string.Format(Loc.T("No password saved for {0}. Pick one, and check that the site is the right one:"), _fields.Target);
             ShowAll();
         }
     }
@@ -171,7 +171,7 @@ public sealed class AutofillActivity : Activity
     private void Say(string text)
     {
         _status!.Text = text;
-        _close!.Text = "Close";
+        _close!.Text = Loc.T("Close");
     }
 
     private void Fill(PasswordEntry entry)

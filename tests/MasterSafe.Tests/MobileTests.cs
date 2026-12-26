@@ -597,6 +597,88 @@ public sealed class MobileTests : IDisposable
         app.HasSync.Should().BeFalse();
     }
 
+    private static string RepoFile(string relative, [System.Runtime.CompilerServices.CallerFilePath] string here = "")
+        => Path.Combine(Path.GetDirectoryName(here)!, "..", "..", relative);
+
+    private static Dictionary<string, string> SpanishLines() => File.ReadAllLines(RepoFile("src/MasterSafe.Mobile/Languages/es.txt"))
+        .Where(l => l.Length > 0 && l[0] != '#' && l.Contains(" => ", StringComparison.Ordinal))
+        .ToDictionary(l => l[..l.IndexOf(" => ", StringComparison.Ordinal)], l => l[(l.IndexOf(" => ", StringComparison.Ordinal) + 4)..]);
+
+    [Fact]
+    public void Every_text_of_the_phone_screens_has_a_Spanish_translation()
+    {
+        var spanish = SpanishLines();
+        var texts = new SortedSet<string>(StringComparer.Ordinal);
+        var xaml = File.ReadAllText(RepoFile("src/MasterSafe.Mobile/Views/MainView.axaml"));
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(xaml,
+                     @"\s(Text|Content|PlaceholderText|AutomationProperties\.Name)=""([^""{][^""]*)"""))
+        {
+            texts.Add(m.Groups[2].Value);
+        }
+
+        // Plain messages in the screens' code, and the Android screens' own texts.
+        var code = Directory.GetFiles(RepoFile("src/MasterSafe.Mobile/ViewModels"), "*.cs")
+            .Concat(Directory.GetFiles(RepoFile("src/MasterSafe.Android"), "*.cs")).Select(File.ReadAllText);
+        foreach (var source in code)
+        {
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(source,
+                         @"(?:Message|SyncStatus|Say\(|Loc\.T\()\s*=?\s*""([^""]+)"""))
+            {
+                texts.Add(m.Groups[1].Value);
+            }
+        }
+
+        // Names and links stay as they are.
+        texts.ExceptWith(["MasterSafe Authenticator", "English", "Español", "otpauth://totp/…", "MasterSafe"]);
+        texts.Should().HaveCountGreaterThan(60);
+        texts.Where(t => !spanish.ContainsKey(t)).Should().BeEmpty("every phone text needs a line in Languages/es.txt");
+    }
+
+    [Fact]
+    public void Spanish_messages_keep_their_changing_parts()
+    {
+        foreach (var (english, spanish) in SpanishLines())
+        {
+            var parts = System.Text.RegularExpressions.Regex.Matches(english, @"\{\d\}").Select(m => m.Value).Order();
+            System.Text.RegularExpressions.Regex.Matches(spanish, @"\{\d\}").Select(m => m.Value).Order()
+                .Should().Equal(parts, english);
+            spanish.Should().NotBeNullOrWhiteSpace(english);
+        }
+    }
+
+    [Fact]
+    public void The_language_chosen_in_More_is_kept_and_used_by_the_screens()
+    {
+        try
+        {
+            var app = NewApp();
+            app.Language.Should().Be("System");
+            app.ChooseLanguageCommand.Execute("xx");
+            app.Language.Should().Be("System");
+
+            var rebuilt = 0;
+            app.LanguageChanged += (_, _) => rebuilt++;
+            app.ChooseLanguageCommand.Execute("es");
+            rebuilt.Should().Be(1);
+            Loc.Current.Should().Be("es");
+            Loc.T("Sync now").Should().Be("Sincronizar ahora");
+            Loc.T("Copied the GitHub code. It is removed from the clipboard in 30 seconds.")
+                .Should().Be("Se copió el código de GitHub. Se borra del portapapeles en 30 segundos.");
+            Loc.T("Something no file has").Should().Be("Something no file has");
+
+            // A new start reads the choice; the phone's own language counts only for System.
+            NewApp().Language.Should().Be("es");
+            MobileSettings.Read(Path.Combine(_phone.DataFolder, MobileSettings.FileName)).Language.Should().Be("es");
+            Loc.Resolve("System", "es").Should().Be("es");
+            Loc.Resolve("System", "de").Should().Be("en");
+            Loc.Resolve("en", "es").Should().Be("en");
+        }
+        finally
+        {
+            Loc.Use("en");
+        }
+    }
+
     private sealed class Phone(string folder) : IMobilePlatform
     {
         public string DataFolder { get; } = folder;

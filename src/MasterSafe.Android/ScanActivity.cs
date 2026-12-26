@@ -13,6 +13,8 @@ using ZXing;
 using ZXing.Common;
 using ZXing.QrCode;
 
+using MasterSafe.Mobile.Services;
+
 namespace MasterSafe.Android;
 
 /// <summary>
@@ -57,14 +59,14 @@ internal sealed class ScanActivity : Activity, TextureView.ISurfaceTextureListen
         var preview = new TextureView(this) { SurfaceTextureListener = this };
         root.AddView(preview, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
 
-        var hint = new TextView(this) { Text = "Point the camera at the QR code", TextSize = 18 };
+        var hint = new TextView(this) { Text = Loc.T("Point the camera at the QR code"), TextSize = 18 };
         hint.SetTextColor(Color.White);
         hint.SetBackgroundColor(Color.Argb(150, 0, 0, 0));
         hint.SetPadding(40, 140, 40, 40);
         hint.Gravity = GravityFlags.Center;
         root.AddView(hint, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent, GravityFlags.Top));
 
-        var cancel = new Button(this) { Text = "Cancel" };
+        var cancel = new Button(this) { Text = Loc.T("Cancel") };
         cancel.Click += (_, _) => Finish();
         root.AddView(cancel, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent,
             GravityFlags.Bottom | GravityFlags.CenterHorizontal) { BottomMargin = 120 });
@@ -98,7 +100,7 @@ internal sealed class ScanActivity : Activity, TextureView.ISurfaceTextureListen
         }
         catch (Exception ex) when (ex is Java.Lang.RuntimeException or InvalidOperationException)
         {
-            Toast.MakeText(this, "The camera could not be opened.", ToastLength.Long)?.Show();
+            Toast.MakeText(this, Loc.T("The camera could not be opened."), ToastLength.Long)?.Show();
             Finish();
         }
     }

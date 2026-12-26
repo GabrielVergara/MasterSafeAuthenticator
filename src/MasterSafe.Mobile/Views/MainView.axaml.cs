@@ -17,7 +17,18 @@ public sealed partial class MainView : UserControl
     /// <summary>How long the start screen shows.</summary>
     public static readonly TimeSpan SplashTime = TimeSpan.FromSeconds(1.4);
 
-    public MainView() => AvaloniaXamlLoader.Load(this);
+    private readonly bool _showSplash;
+
+    public MainView()
+        : this(showSplash: true)
+    {
+    }
+
+    public MainView(bool showSplash)
+    {
+        _showSplash = showSplash;
+        AvaloniaXamlLoader.Load(this);
+    }
 
     // The start screen fades out, then leaves the tree so it costs nothing.
     protected override async void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
@@ -25,6 +36,12 @@ public sealed partial class MainView : UserControl
         base.OnAttachedToVisualTree(e);
         if (this.FindControl<Border>("Splash") is not { } splash || splash.Parent is not Panel root)
         {
+            return;
+        }
+
+        if (!_showSplash)
+        {
+            root.Children.Remove(splash);
             return;
         }
 

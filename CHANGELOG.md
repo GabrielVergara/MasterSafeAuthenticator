@@ -56,6 +56,9 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   the one picked is filled in. Passwords no longer need the clipboard, which Samsung phones keep in a history. It needs
   fingerprint or PIN unlock; nothing is saved from other apps.
 - Starting the app shows only MasterSafe's colour, then its own start screen, without the system's icon screen first.
+- **In Spanish**: the phone follows its own language, or the one chosen under More, Language (phone language, English,
+  Español). The fill screens and the fingerprint prompt are translated too; names, codes and notes are never changed.
+- The "Fill with MasterSafe" offer has its own colours, so its text no longer disappears on some Samsung phones.
 - Passwords: the passwords from the vault are listed, with search, and each one opens to show and copy its user name,
   password, website, notes and extra fields. Secret fields stay hidden until shown. Adding and changing passwords is
   done on the computer for now.

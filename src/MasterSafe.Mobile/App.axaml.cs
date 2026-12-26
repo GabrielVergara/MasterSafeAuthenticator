@@ -28,10 +28,14 @@ public sealed class App : Application
     {
         if (ApplicationLifetime is ISingleViewApplicationLifetime single && Platform is not null)
         {
-            var view = new MainView();
-            Main = new MainViewModel(Platform, new StorageFilePicker(() => TopLevel.GetTopLevel(view)?.StorageProvider));
-            view.DataContext = Main;
-            single.MainView = view;
+            Loc.Install();
+            Loc.Use(MobileSettings.Read(Path.Combine(Platform.DataFolder, MobileSettings.FileName)).Language, Platform.Language);
+            Control? shown = null;
+            Main = new MainViewModel(Platform, new StorageFilePicker(() => TopLevel.GetTopLevel(shown)?.StorageProvider));
+            single.MainView = shown = new MainView { DataContext = Main };
+
+            // A new language: the screens are built again, so every text is read in it. The vault stays as it is.
+            Main.LanguageChanged += (_, _) => single.MainView = shown = new MainView(showSplash: false) { DataContext = Main };
 
             // An error that nothing caught is kept and shown instead of closing the app (test version).
             Dispatcher.UIThread.UnhandledException += (_, e) =>

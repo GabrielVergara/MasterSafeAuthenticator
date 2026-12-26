@@ -9,6 +9,7 @@ using Android.Runtime;
 using Avalonia;
 using Avalonia.Android;
 using MasterSafe.Mobile.Services;
+using MasterSafe.Mobile.ViewModels;
 
 namespace MasterSafe.Android;
 
@@ -18,6 +19,14 @@ public sealed class MainApplication : AvaloniaAndroidApplication<Mobile.App>
     private MainApplication(nint javaReference, JniHandleOwnership transfer)
         : base(javaReference, transfer)
     {
+    }
+
+    // Also runs when only autofill starts the app, so its screens are in the chosen language too.
+    public override void OnCreate()
+    {
+        base.OnCreate();
+        var folder = NoBackupFilesDir?.AbsolutePath ?? FilesDir!.AbsolutePath;
+        Loc.Use(MobileSettings.Read(Path.Combine(folder, MobileSettings.FileName)).Language, Java.Util.Locale.Default.Language);
     }
 
     protected override AppBuilder CustomizeAppBuilder(AppBuilder builder)
@@ -80,6 +89,8 @@ internal sealed class AndroidPlatform(Context context) : IMobilePlatform
         intent.AddFlags(ActivityFlags.NewTask);
         context.StartActivity(intent);
     }
+
+    public string Language => Java.Util.Locale.Default.Language ?? "en";
 
     public bool CanAutofill => Autofill?.IsAutofillSupported == true;
 

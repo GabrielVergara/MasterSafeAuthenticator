@@ -132,8 +132,8 @@ internal sealed class AndroidQuickUnlock : IQuickUnlock
         var activity = PromptHost ?? MainActivity.Current ?? throw new InvalidOperationException("MasterSafe is not on screen.");
         var done = new TaskCompletionSource<Cipher?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var prompt = new BiometricPrompt.Builder(activity)
-            .SetTitle(title)
-            .SetSubtitle("Fingerprint, or the phone's PIN, pattern or password")
+            .SetTitle(Loc.T(title))
+            .SetSubtitle(Loc.T("Fingerprint, or the phone's PIN, pattern or password"))
             .SetAllowedAuthenticators((int)Allowed)
             .Build();
         prompt.Authenticate(new BiometricPrompt.CryptoObject(cipher), new CancellationSignal(), activity.MainExecutor!, new Callback(done));

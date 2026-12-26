@@ -56,7 +56,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _providerFactory = providerFactory ?? CreateWebDavProvider;
         _kdf = kdf;
         Directory.CreateDirectory(platform.DataFolder);
-        _settingsPath = Path.Combine(platform.DataFolder, "mobile-settings.json");
+        _settingsPath = Path.Combine(platform.DataFolder, MobileSettings.FileName);
         _vaultPath = Path.Combine(platform.DataFolder, "vault.sauth");
         _settings = LoadSettings();
         CrashLog.FilePath = Path.Combine(platform.DataFolder, "last-error.txt");
@@ -569,19 +569,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         RequiresKeyFile = HasVault && await NewVault().RequiresKeyFileAsync();
     }
 
-    private MobileSettings LoadSettings()
-    {
-        try
-        {
-            return File.Exists(_settingsPath)
-                ? JsonSerializer.Deserialize(File.ReadAllText(_settingsPath), MobileJson.Default.MobileSettings) ?? new MobileSettings()
-                : new MobileSettings();
-        }
-        catch (Exception ex) when (ex is JsonException or IOException)
-        {
-            return new MobileSettings();
-        }
-    }
+    private MobileSettings LoadSettings() => MobileSettings.Read(_settingsPath);
 
     private void SaveSettings()
     {
@@ -611,6 +599,27 @@ public sealed record MobileSettings
 
     /// <summary>This phone's id in the list of devices, from the computer that added it.</summary>
     public Guid? DeviceId { get; init; }
+
+    /// <summary>The app's language: <c>System</c> (the phone's), <c>en</c> or <c>es</c>.</summary>
+    public string? Language { get; init; }
+
+    /// <summary>The file name in the app's data folder.</summary>
+    public const string FileName = "mobile-settings.json";
+
+    /// <summary>Reads the settings; a missing or damaged file gives the defaults.</summary>
+    public static MobileSettings Read(string path)
+    {
+        try
+        {
+            return File.Exists(path)
+                ? JsonSerializer.Deserialize(File.ReadAllText(path), MobileJson.Default.MobileSettings) ?? new MobileSettings()
+                : new MobileSettings();
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        {
+            return new MobileSettings();
+        }
+    }
 }
 
 [System.Text.Json.Serialization.JsonSerializable(typeof(MobileSettings))]

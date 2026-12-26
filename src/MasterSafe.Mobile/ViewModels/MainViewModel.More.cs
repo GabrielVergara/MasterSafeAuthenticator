@@ -58,6 +58,27 @@ public sealed partial class MainViewModel
     [RelayCommand]
     private void TurnOnAutofill() => _platform.OpenAutofillSettings();
 
+    /// <summary>The language chosen in More: <c>System</c>, <c>en</c> or <c>es</c>.</summary>
+    public string Language => _settings.Language ?? "System";
+
+    /// <summary>Asks the app to build its screens again in the new language.</summary>
+    public event EventHandler? LanguageChanged;
+
+    [RelayCommand]
+    private void ChooseLanguage(string code)
+    {
+        if (!Loc.Choices.Contains(code) || code == Language)
+        {
+            return;
+        }
+
+        _settings = _settings with { Language = code };
+        SaveSettings();
+        Loc.Use(code, _platform.Language);
+        OnPropertyChanged(nameof(Language));
+        LanguageChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(QuickUnlockText), nameof(AutofillText))]
     private bool _hasQuickUnlock;

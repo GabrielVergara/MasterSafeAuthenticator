@@ -49,6 +49,9 @@ public interface IMobilePlatform
     void OpenAutofillSettings()
     {
     }
+
+    /// <summary>The phone's language, for example <c>es</c>.</summary>
+    string Language => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 }
 
 /// <summary>A file chosen by the user: its name and a bookmark to open it again later.</summary>

@@ -12,7 +12,7 @@ using Android.Widget;
 namespace MasterSafe.Android;
 
 /// <summary>
-/// Android's autofill: on a sign-in screen it offers "Fill with MasterSafe". Nothing is read from the vault here; choosing
+/// Android's autofill: on a sign-in screen it offers Mobile.Services.Loc.T("Fill with MasterSafe"). Nothing is read from the vault here; choosing
 /// the offer opens <see cref="AutofillActivity"/>, which asks for the fingerprint or PIN and the password to fill. Nothing is
 /// saved from other apps.
 /// </summary>
@@ -40,8 +40,8 @@ public sealed class MasterSafeAutofillService : AutofillService
             // Android adds the screen's details to this intent, so it must be mutable.
             var flags = PendingIntentFlags.CancelCurrent | (OperatingSystem.IsAndroidVersionAtLeast(31) ? PendingIntentFlags.Mutable : 0);
             var pending = PendingIntent.GetActivity(this, Interlocked.Increment(ref _request), intent, flags)!;
-            var offer = new RemoteViews(PackageName, global::Android.Resource.Layout.SimpleListItem1);
-            offer.SetTextViewText(global::Android.Resource.Id.Text1, "Fill with MasterSafe");
+            var offer = new RemoteViews(PackageName, Resource.Layout.autofill_offer);
+            offer.SetTextViewText(Resource.Id.autofill_offer_text, Mobile.Services.Loc.T("Fill with MasterSafe"));
             // One offer that needs the person first; what AutofillActivity sends back is filled in at once.
 #pragma warning disable CA1422, CS0618 // The Presentations form is Android 13 only.
             var dataset = new Dataset.Builder(offer).SetAuthentication(pending.IntentSender);

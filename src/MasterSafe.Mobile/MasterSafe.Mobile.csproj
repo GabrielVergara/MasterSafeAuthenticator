@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
+    <EmbeddedResource Include="Languages\*.txt" LogicalName="Languages.%(Filename)%(Extension)" />
     <!-- The turning Vergara crest of About, shared with the computer app. -->
     <AvaloniaResource Include="..\MasterSafe.App\Assets\vergara-crest*.png" Link="Assets\%(Filename)%(Extension)" />
     <Compile Include="..\MasterSafe.App\Views\SpinningCrest.cs" Link="Views\SpinningCrest.cs" />
