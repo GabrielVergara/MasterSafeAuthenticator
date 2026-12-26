@@ -600,7 +600,9 @@ public sealed class MobileTests : IDisposable
     private static string RepoFile(string relative, [System.Runtime.CompilerServices.CallerFilePath] string here = "")
         => Path.Combine(Path.GetDirectoryName(here)!, "..", "..", relative);
 
-    private static Dictionary<string, string> SpanishLines() => File.ReadAllLines(RepoFile("src/MasterSafe.Mobile/Languages/es.txt"))
+    private static Dictionary<string, string> SpanishLines() => LanguageLines("es");
+
+    private static Dictionary<string, string> LanguageLines(string code) => File.ReadAllLines(RepoFile($"src/MasterSafe.Mobile/Languages/{code}.txt"))
         .Where(l => l.Length > 0 && l[0] != '#' && l.Contains(" => ", StringComparison.Ordinal))
         .ToDictionary(l => l[..l.IndexOf(" => ", StringComparison.Ordinal)], l => l[(l.IndexOf(" => ", StringComparison.Ordinal) + 4)..]);
 
@@ -629,15 +631,18 @@ public sealed class MobileTests : IDisposable
         }
 
         // Names and links stay as they are.
-        texts.ExceptWith(["MasterSafe Authenticator", "English", "Español", "otpauth://totp/…", "MasterSafe"]);
+        texts.ExceptWith(["MasterSafe Authenticator", "English", "Español", "Suomi", "otpauth://totp/…", "MasterSafe"]);
         texts.Should().HaveCountGreaterThan(60);
         texts.Where(t => !spanish.ContainsKey(t)).Should().BeEmpty("every phone text needs a line in Languages/es.txt");
+        var finnish = LanguageLines("fi");
+        texts.Where(t => !finnish.ContainsKey(t)).Should().BeEmpty("every phone text needs a line in Languages/fi.txt");
+        finnish.Keys.Should().BeEquivalentTo(spanish.Keys, "both languages translate the same texts");
     }
 
     [Fact]
     public void Spanish_messages_keep_their_changing_parts()
     {
-        foreach (var (english, spanish) in SpanishLines())
+        foreach (var (english, spanish) in SpanishLines().Concat(LanguageLines("fi")))
         {
             var parts = System.Text.RegularExpressions.Regex.Matches(english, @"\{\d\}").Select(m => m.Value).Order();
             System.Text.RegularExpressions.Regex.Matches(spanish, @"\{\d\}").Select(m => m.Value).Order()
@@ -671,6 +676,9 @@ public sealed class MobileTests : IDisposable
             MobileSettings.Read(Path.Combine(_phone.DataFolder, MobileSettings.FileName)).Language.Should().Be("es");
             Loc.Resolve("System", "es").Should().Be("es");
             Loc.Resolve("System", "de").Should().Be("en");
+            Loc.Resolve("System", "fi").Should().Be("fi");
+            app.ChooseLanguageCommand.Execute("fi");
+            Loc.T("Sync now").Should().Be("Synkronoi nyt");
             Loc.Resolve("en", "es").Should().Be("en");
         }
         finally

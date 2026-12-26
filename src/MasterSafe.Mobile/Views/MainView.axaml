@@ -507,6 +507,8 @@
                              IsChecked="{Binding Language, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=en}" />
                 <RadioButton GroupName="Language" Tag="data" Content="Español" Command="{Binding ChooseLanguageCommand}" CommandParameter="es"
                              IsChecked="{Binding Language, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=es}" />
+                <RadioButton GroupName="Language" Tag="data" Content="Suomi" Command="{Binding ChooseLanguageCommand}" CommandParameter="fi"
+                             IsChecked="{Binding Language, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=fi}" />
               </WrapPanel>
             </StackPanel>
           </Border>

@@ -13,20 +13,20 @@ namespace MasterSafe.Mobile.Services;
 
 /// <summary>
 /// The phone app in the person's language, the same way as on the computer: the English text is the key, and a line
-/// <c>English =&gt; translation</c> in <c>Languages/es.txt</c> replaces it wherever a control gets it. Messages with
+/// <c>English =&gt; translation</c> in <c>Languages/es.txt</c> or <c>fi.txt</c> replaces it wherever a control gets it. Messages with
 /// changing parts use <c>{0}</c>. Text marked <c>Tag="data"</c> is the person's own and is never translated.
 /// </summary>
 public static partial class Loc
 {
     /// <summary>Choices in More: the phone's language, or one named.</summary>
-    public static readonly IReadOnlyList<string> Choices = ["System", "en", "es"];
+    public static readonly IReadOnlyList<string> Choices = ["System", "en", "es", "fi"];
 
     private const int MaxMessageLength = 600;
     private static Dictionary<string, string> _exact = new(StringComparer.Ordinal);
     private static List<(Regex Pattern, string Template, int Fixed)> _templates = [];
     private static bool _installed;
 
-    /// <summary>The language in use: <c>en</c> or <c>es</c>.</summary>
+    /// <summary>The language in use: <c>en</c>, <c>es</c> or <c>fi</c>.</summary>
     public static string Current { get; private set; } = "en";
 
     /// <summary>Resolves a choice to a language the app has, else English. <paramref name="phone"/> is the phone's language.</summary>
@@ -35,7 +35,7 @@ public static partial class Loc
         var code = string.IsNullOrEmpty(setting) || setting == "System"
             ? phone ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName
             : setting;
-        return code == "es" ? "es" : "en";
+        return code is "es" or "fi" ? code : "en";
     }
 
     /// <summary>Selects the language. Screens built afterwards use it.</summary>

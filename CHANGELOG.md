@@ -56,8 +56,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   the one picked is filled in. Passwords no longer need the clipboard, which Samsung phones keep in a history. It needs
   fingerprint or PIN unlock; nothing is saved from other apps.
 - Starting the app shows only MasterSafe's colour, then its own start screen, without the system's icon screen first.
-- **In Spanish**: the phone follows its own language, or the one chosen under More, Language (phone language, English,
-  Español). The fill screens and the fingerprint prompt are translated too; names, codes and notes are never changed.
+- **In Spanish and Finnish**: the phone follows its own language, or the one chosen under More, Language (phone
+  language, English, Español, Suomi). The Finnish texts still need a native speaker's review. The fill screens and the fingerprint prompt are translated too; names, codes and notes are never changed.
 - **Several vaults on one phone** (Vaults, on the sign-in screen and under More): add one by making it or bringing a
   vault file, open another (the open one locks first), rename or remove. Each has its own master password, key file,
   sync and fingerprint unlock. The vault the phone had stays as the Main vault. Autofill fills from the vault chosen last.

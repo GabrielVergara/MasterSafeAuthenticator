@@ -618,7 +618,7 @@ public sealed record MobileSettings
     /// <summary>This phone's id in the list of devices, from the computer that added it.</summary>
     public Guid? DeviceId { get; init; }
 
-    /// <summary>The app's language: <c>System</c> (the phone's), <c>en</c> or <c>es</c>.</summary>
+    /// <summary>The app's language: <c>System</c> (the phone's), <c>en</c>, <c>es</c> or <c>fi</c>.</summary>
     public string? Language { get; init; }
 
     /// <summary>The file name in the app's data folder.</summary>
