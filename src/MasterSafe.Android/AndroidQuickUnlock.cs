@@ -24,6 +24,9 @@ namespace MasterSafe.Android;
 internal sealed class AndroidQuickUnlock : IQuickUnlock
 {
     private const string Alias = "mastersafe-quick-unlock";
+
+    /// <summary>The screen that shows the prompt instead of the app's own, such as the autofill screen.</summary>
+    internal static global::Android.App.Activity? PromptHost { get; set; }
     private const string Transformation = "AES/GCM/NoPadding";
     private const int NonceLength = 12;
     private const BiometricManagerAuthenticators Allowed =
@@ -126,7 +129,7 @@ internal sealed class AndroidQuickUnlock : IQuickUnlock
     // The phone's own fingerprint or PIN screen. The cipher it returns may be used once.
     private static Task<Cipher?> AuthenticateAsync(Cipher cipher, string title)
     {
-        var activity = MainActivity.Current ?? throw new InvalidOperationException("MasterSafe is not on screen.");
+        var activity = PromptHost ?? MainActivity.Current ?? throw new InvalidOperationException("MasterSafe is not on screen.");
         var done = new TaskCompletionSource<Cipher?>(TaskCreationOptions.RunContinuationsAsynchronously);
         var prompt = new BiometricPrompt.Builder(activity)
             .SetTitle(title)

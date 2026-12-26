@@ -38,6 +38,17 @@ public interface IMobilePlatform
 
     /// <summary>The phone's name, for the list of devices, for example Galaxy A34 5G.</summary>
     string DeviceName { get; }
+
+    /// <summary>The phone can fill passwords into other apps with a service such as MasterSafe.</summary>
+    bool CanAutofill => false;
+
+    /// <summary>MasterSafe is the phone's autofill service.</summary>
+    bool IsAutofillOn => false;
+
+    /// <summary>Opens the phone's setting to choose MasterSafe for autofill.</summary>
+    void OpenAutofillSettings()
+    {
+    }
 }
 
 /// <summary>A file chosen by the user: its name and a bookmark to open it again later.</summary>

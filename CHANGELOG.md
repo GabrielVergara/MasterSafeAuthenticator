@@ -51,6 +51,11 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   Authenticator by Gabriel Vergara Ezcurdia".
 - Sync lists the devices that sync the vault, this phone marked; the phone adds itself with its own name.
 - Passwords and codes show the site icons saved on the computer.
+- **Fill passwords in other apps** with Android's autofill (More, Fill passwords in other apps, Turn on): a sign-in
+  screen offers "Fill with MasterSafe"; after the fingerprint or PIN the passwords for that site or app come first, and
+  the one picked is filled in. Passwords no longer need the clipboard, which Samsung phones keep in a history. It needs
+  fingerprint or PIN unlock; nothing is saved from other apps.
+- Starting the app shows only MasterSafe's colour, then its own start screen, without the system's icon screen first.
 - Passwords: the passwords from the vault are listed, with search, and each one opens to show and copy its user name,
   password, website, notes and extra fields. Secret fields stay hidden until shown. Adding and changing passwords is
   done on the computer for now.

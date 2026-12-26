@@ -417,6 +417,23 @@
           </Border>
 
           <Border Classes="card" Padding="14">
+            <Border.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="IsUnlocked" />
+                <Binding Path="CanAutofill" />
+              </MultiBinding>
+            </Border.IsVisible>
+            <StackPanel Spacing="8">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Path Classes="icon" Data="{StaticResource IconKey}" Stroke="{DynamicResource AccentTextBrush}" />
+                <TextBlock Text="Fill passwords in other apps" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock Text="{Binding AutofillText}" TextWrapping="Wrap" />
+              <Button Classes="accent" Content="Turn on" Command="{Binding TurnOnAutofillCommand}" IsVisible="{Binding !IsAutofillOn}" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" Padding="14">
             <StackPanel Spacing="12">
               <StackPanel Orientation="Horizontal" Spacing="14">
                 <Image Source="avares://MasterSafe.Mobile/Assets/logo-256.png" Width="56" Height="56" />

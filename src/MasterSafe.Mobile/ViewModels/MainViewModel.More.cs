@@ -33,8 +33,33 @@ public sealed partial class MainViewModel
     /// <summary>The phone can unlock with a fingerprint or its PIN.</summary>
     public bool CanQuickUnlock => _platform.QuickUnlock?.IsSupported == true;
 
+    /// <summary>The phone can fill passwords into other apps, and the vault can open for it with the fingerprint or PIN.</summary>
+    public bool CanAutofill => _platform.CanAutofill && CanQuickUnlock;
+
+    /// <summary>MasterSafe fills passwords into other apps.</summary>
+    public bool IsAutofillOn => _platform.IsAutofillOn;
+
+    public string AutofillText => IsAutofillOn
+        ? HasQuickUnlock
+            ? "On. On a sign-in screen, tap Fill with MasterSafe, then your fingerprint or PIN, then the password. It never goes through the clipboard."
+            : "On, but it needs Unlock with fingerprint or PIN above to open the vault. Turn that on."
+        : "Passwords go straight into the sign-in screen of other apps and sites, never through the clipboard, which this phone may keep in a history.";
+
+    partial void OnPageChanged(Screen value)
+    {
+        if (value == Screen.More)
+        {
+            OnPropertyChanged(nameof(IsAutofillOn));
+            OnPropertyChanged(nameof(AutofillText));
+        }
+    }
+
+    /// <summary>Opens the phone's setting to choose MasterSafe for autofill. Leaving the app locks it, as always.</summary>
+    [RelayCommand]
+    private void TurnOnAutofill() => _platform.OpenAutofillSettings();
+
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(QuickUnlockText))]
+    [NotifyPropertyChangedFor(nameof(QuickUnlockText), nameof(AutofillText))]
     private bool _hasQuickUnlock;
 
     public string QuickUnlockText => HasQuickUnlock

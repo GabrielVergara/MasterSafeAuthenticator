@@ -2,7 +2,8 @@
 <!-- Three permissions: the internet, only for sync with the user's own WebDAV server (https only; no cleartext traffic);
      the fingerprint (USE_BIOMETRIC), only for the optional fingerprint or PIN unlock; and the camera, only to scan a QR
      code, asked the first time "Scan" is used. The camera is optional, so phones without one can still install it.
-     Files come only through the system file picker, which the user drives. No backup: the app's folder is never copied
+     Files come only through the system file picker, which the user drives. The autofill service can only be bound by Android
+     (BIND_AUTOFILL_SERVICE) and only works when the person picks MasterSafe in the phone's settings. No backup: the app's folder is never copied
      off the phone. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="internalOnly">
   <uses-permission android:name="android.permission.INTERNET" />

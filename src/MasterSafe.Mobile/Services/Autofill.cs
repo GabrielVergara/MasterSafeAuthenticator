@@ -1,0 +1,140 @@
+// File:    Autofill.cs
+// Project: MasterSafe
+// Author:  Gabriel Vergara Ezcurdia
+// License: See LICENSE
+
+using System.Security.Cryptography;
+using MasterSafe.Core;
+using MasterSafe.Crypto;
+
+namespace MasterSafe.Mobile.Services;
+
+/// <summary>What opening the vault for autofill gave.</summary>
+public enum AutofillOpen
+{
+    /// <summary>The passwords are there.</summary>
+    Opened,
+
+    /// <summary>Fingerprint or PIN unlock is not turned on, so autofill cannot open the vault.</summary>
+    NotSetUp,
+
+    /// <summary>The person cancelled the fingerprint or PIN.</summary>
+    Cancelled,
+
+    /// <summary>The phone's lock or fingerprints changed, or the saved unlock no longer fits; it was turned off.</summary>
+    TurnedOff,
+}
+
+/// <summary>
+/// Filling passwords into other apps and sites with Android's autofill, so passwords never go through the clipboard (which
+/// Samsung phones keep in a history). The vault is opened only for this, with the fingerprint or the phone's PIN, and the key
+/// is wiped at once. Only the one password the person picks is handed to Android, for the fields it asked about.
+/// </summary>
+public static class Autofill
+{
+    /// <summary>Opens the vault with fingerprint or PIN unlock and returns its passwords (not deleted ones).</summary>
+    public static async Task<(AutofillOpen Result, IReadOnlyList<PasswordEntry> Passwords)> OpenAsync(string dataFolder, IQuickUnlock? quick)
+    {
+        var blobPath = Path.Combine(dataFolder, "quick-unlock.bin");
+        var vaultPath = Path.Combine(dataFolder, "vault.sauth");
+        if (quick is null || !File.Exists(blobPath) || !File.Exists(vaultPath))
+        {
+            return (AutofillOpen.NotSetUp, []);
+        }
+
+        byte[]? key;
+        try
+        {
+            key = await quick.UnprotectAsync(await File.ReadAllBytesAsync(blobPath), "Fill a password with MasterSafe");
+        }
+        catch (QuickUnlockInvalidatedException)
+        {
+            Forget(blobPath, quick);
+            return (AutofillOpen.TurnedOff, []);
+        }
+
+        if (key is null)
+        {
+            return (AutofillOpen.Cancelled, []);
+        }
+
+        try
+        {
+            var vault = new VaultService(new FileVaultRepository(vaultPath), new AesGcmEncryptionService(), new MasterPasswordService());
+            var contents = await vault.OpenWithKeyAsync(key);
+            return (AutofillOpen.Opened, contents.Passwords.Where(p => !p.IsDeleted).ToList());
+        }
+        catch (Exception ex) when (ex is InvalidPasswordException or CryptographicException or InvalidDataException)
+        {
+            Forget(blobPath, quick);
+            return (AutofillOpen.TurnedOff, []);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(key);
+        }
+    }
+
+    /// <summary>
+    /// The passwords for a site or app: those whose address has the same site name (github.com, www.github.com and
+    /// gist.github.com all match github.com), or, for an app, whose site's main name is part of its package name
+    /// (github for com.github.android). Best first; empty when none fits.
+    /// </summary>
+    public static IReadOnlyList<PasswordEntry> Matches(IEnumerable<PasswordEntry> entries, string? webDomain, string? packageName)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        var site = SiteOf(webDomain);
+        var parts = (packageName ?? string.Empty).ToLowerInvariant().Split('.', StringSplitOptions.RemoveEmptyEntries)
+            .Where(p => p.Length > 2 && !GenericParts.Contains(p)).ToHashSet(StringComparer.Ordinal);
+
+        return entries
+            .Select(e => (Entry: e, Site: SiteOf(e.Url)))
+            .Where(x => x.Site is not null && (site is not null ? x.Site == site : parts.Contains(x.Site.Split('.')[0])))
+            .OrderBy(x => x.Entry.Title, StringComparer.CurrentCultureIgnoreCase)
+            .Select(x => x.Entry)
+            .ToList();
+    }
+
+    // Parts of package names that say nothing about the site.
+    private static readonly HashSet<string> GenericParts = new(StringComparer.Ordinal)
+    {
+        "com", "org", "net", "app", "apps", "android", "mobile", "www", "client", "official", "google", "samsung", "sec",
+    };
+
+    /// <summary>The site of an address: its last two names, github.com for https://gist.github.com/x. Null when none.</summary>
+    public static string? SiteOf(string? address)
+    {
+        var text = (address ?? string.Empty).Trim();
+        if (!text.Contains('.', StringComparison.Ordinal)
+            || !Uri.TryCreate(text.Contains("://", StringComparison.Ordinal) ? text : "https://" + text, UriKind.Absolute, out var uri)
+            || uri.HostNameType != UriHostNameType.Dns)
+        {
+            return null;
+        }
+
+        var labels = uri.IdnHost.TrimEnd('.').ToLowerInvariant().Split('.');
+        if (labels.Length < 2)
+        {
+            return null;
+        }
+
+        // co.uk, com.au and the like: keep three names.
+        var take = labels.Length >= 3 && labels[^1].Length == 2 && SecondLevel.Contains(labels[^2]) ? 3 : 2;
+        return string.Join('.', labels[^take..]);
+    }
+
+    private static readonly HashSet<string> SecondLevel = new(StringComparer.Ordinal) { "co", "com", "org", "net", "gov", "gob", "edu", "ac", "ne", "or" };
+
+    private static void Forget(string blobPath, IQuickUnlock quick)
+    {
+        try
+        {
+            File.Delete(blobPath);
+            quick.Reset();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Turned off on the next unlock in the app.
+        }
+    }
+}

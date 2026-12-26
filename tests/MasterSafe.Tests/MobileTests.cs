@@ -417,6 +417,49 @@ public sealed class MobileTests : IDisposable
     }
 
     [Fact]
+    public async Task Autofill_opens_with_the_fingerprint_and_finds_the_site_s_password()
+    {
+        var path = await ComputerVaultAsync();
+        var vault = new VaultService(new FileVaultRepository(path), new AesGcmEncryptionService(), new MasterPasswordService(), FastKdf);
+        var contents = await vault.OpenContentsAsync(Password);
+        await vault.SaveContentsAsync(Password, contents with
+        {
+            Passwords =
+            [
+                new PasswordEntry { Title = "GitHub", UserName = "me", Password = "gh-pass", Url = "https://github.com/login" },
+                new PasswordEntry { Title = "Bank", UserName = "123", Password = "bank-pass", Url = "https://www.bank.co.uk" },
+                new PasswordEntry { Title = "Old", Password = "x", Url = "https://github.com", DeletedUtc = Now },
+            ],
+        });
+
+        (await Autofill.OpenAsync(_phone.DataFolder, _phone.Quick)).Result.Should().Be(AutofillOpen.NotSetUp, "fingerprint unlock is off");
+
+        var app = NewApp();
+        await app.ImportVaultCommand.ExecuteAsync(null);
+        await UnlockedAsync(app);
+        await app.TurnOnQuickUnlockCommand.ExecuteAsync(null);
+        app.Lock();
+
+        _phone.Quick.Cancel = true;
+        (await Autofill.OpenAsync(_phone.DataFolder, _phone.Quick)).Result.Should().Be(AutofillOpen.Cancelled);
+        _phone.Quick.Cancel = false;
+        var (result, passwords) = await Autofill.OpenAsync(_phone.DataFolder, _phone.Quick);
+        result.Should().Be(AutofillOpen.Opened);
+        passwords.Select(p => p.Title).Should().BeEquivalentTo("GitHub", "Bank");
+
+        Autofill.Matches(passwords, "gist.github.com", "com.android.chrome").Single().Title.Should().Be("GitHub");
+        Autofill.Matches(passwords, null, "com.github.android").Single().Title.Should().Be("GitHub");
+        Autofill.Matches(passwords, "online.bank.co.uk", null).Single().Title.Should().Be("Bank");
+        Autofill.Matches(passwords, "github.com.evil.example", null).Should().BeEmpty("only the same site counts");
+        Autofill.Matches(passwords, "co.uk", null).Should().BeEmpty();
+        Autofill.Matches(passwords, null, "com.android.chrome").Should().BeEmpty();
+
+        _phone.Quick.Invalidated = true;
+        (await Autofill.OpenAsync(_phone.DataFolder, _phone.Quick)).Result.Should().Be(AutofillOpen.TurnedOff);
+        File.Exists(Path.Combine(_phone.DataFolder, "quick-unlock.bin")).Should().BeFalse();
+    }
+
+    [Fact]
     public async Task Fingerprint_unlock_is_turned_off_when_the_phone_lock_changes()
     {
         var app = await NewPhoneVaultAsync();

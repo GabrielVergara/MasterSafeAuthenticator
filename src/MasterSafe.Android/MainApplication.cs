@@ -81,6 +81,20 @@ internal sealed class AndroidPlatform(Context context) : IMobilePlatform
         context.StartActivity(intent);
     }
 
+    public bool CanAutofill => Autofill?.IsAutofillSupported == true;
+
+    public bool IsAutofillOn => Autofill?.HasEnabledAutofillServices == true;
+
+    public void OpenAutofillSettings()
+    {
+        var intent = new Intent(global::Android.Provider.Settings.ActionRequestSetAutofillService, global::Android.Net.Uri.Parse("package:" + context.PackageName));
+        intent.AddFlags(ActivityFlags.NewTask);
+        context.StartActivity(intent);
+    }
+
+    private global::Android.Views.Autofill.AutofillManager? Autofill
+        => (MainActivity.Current as Context ?? context).GetSystemService(Java.Lang.Class.FromType(typeof(global::Android.Views.Autofill.AutofillManager))) as global::Android.Views.Autofill.AutofillManager;
+
     public void ClearClipboard()
     {
         if (context.GetSystemService(Context.ClipboardService) is not ClipboardManager clipboard)
