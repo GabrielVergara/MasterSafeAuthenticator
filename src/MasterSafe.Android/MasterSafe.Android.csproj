@@ -38,6 +38,8 @@
     <PackageReference Include="Avalonia.Android" Version="12.2.1" />
     <!-- Reads QR codes on the phone itself (Apache 2.0). -->
     <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <!-- The offer above the keyboard (inline suggestions, Android 11 and later). -->
+    <PackageReference Include="Xamarin.AndroidX.AutoFill" Version="1.3.0.3" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\MasterSafe.Mobile\MasterSafe.Mobile.csproj" />

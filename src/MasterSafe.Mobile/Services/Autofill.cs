@@ -11,6 +11,9 @@ using MasterSafe.Mobile.ViewModels;
 
 namespace MasterSafe.Mobile.Services;
 
+/// <summary>What autofill found in the vault.</summary>
+public sealed record AutofillVault(AutofillOpen Result, IReadOnlyList<PasswordEntry> Passwords, IReadOnlyList<OtpAccount> Accounts);
+
 /// <summary>What opening the vault for autofill gave.</summary>
 public enum AutofillOpen
 {
@@ -36,9 +39,49 @@ public static class Autofill
 {
     /// <summary>
     /// Opens the vault last chosen on the phone with its fingerprint or PIN unlock and returns its passwords (not deleted
-    /// ones).
+    /// ones) and its time-based sign-in codes.
     /// </summary>
-    public static async Task<(AutofillOpen Result, IReadOnlyList<PasswordEntry> Passwords)> OpenAsync(string dataFolder, IQuickUnlock? quick)
+    public static async Task<AutofillVault> OpenAsync(string dataFolder, IQuickUnlock? quick)
+    {
+        var (result, contents) = await UseVaultAsync(dataFolder, quick, "Fill a password with MasterSafe", null);
+        return contents is null
+            ? new AutofillVault(result, [], [])
+            : new AutofillVault(result, contents.Passwords.Where(p => !p.IsDeleted).ToList(), contents.Accounts.Where(a => a.Type == OtpType.Totp).ToList());
+    }
+
+    /// <summary>
+    /// Saves a sign-in typed into another app or site, after the fingerprint or PIN: a new password, or the new password
+    /// of the one already saved for that site and user name (the old one goes into its history).
+    /// </summary>
+    public static async Task<AutofillOpen> SaveAsync(string dataFolder, IQuickUnlock? quick, string title, string userName, SecretText password, string url, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(password);
+        var (result, _) = await UseVaultAsync(dataFolder, quick, "Save the password in MasterSafe", contents =>
+        {
+            var site = SiteOf(url);
+            var same = contents.Passwords.FirstOrDefault(p => !p.IsDeleted && site is not null && SiteOf(p.Url) == site
+                && string.Equals(p.UserName, userName, StringComparison.OrdinalIgnoreCase));
+            if (same is not null && same.Password == password)
+            {
+                return null; // Already saved.
+            }
+
+            var entry = same is not null
+                ? same.WithSignIn(same.Title, same.UserName, password, same.Url, same.Notes, now)
+                : new PasswordEntry { Title = title, UserName = userName, Password = password, Url = url, ModifiedUtc = now };
+            return contents with
+            {
+                Passwords = [.. contents.Passwords.Where(p => p.Id != entry.Id), entry],
+                SaveCounter = contents.SaveCounter + 1,
+            };
+        });
+        return result;
+    }
+
+    // Opens the vault with its fingerprint or PIN unlock and, when change gives new contents, saves them. The key is wiped
+    // at once.
+    private static async Task<(AutofillOpen Result, VaultContents? Contents)> UseVaultAsync(
+        string dataFolder, IQuickUnlock? quick, string title, Func<VaultContents, VaultContents?>? change)
     {
         var vaultInfo = PhoneVault.Current(MobileSettings.Read(Path.Combine(dataFolder, MobileSettings.FileName)));
         var slot = vaultInfo.Id;
@@ -47,35 +90,41 @@ public static class Autofill
         var vaultPath = Path.Combine(folder, PhoneVault.VaultFile);
         if (quick is null || !File.Exists(blobPath) || !File.Exists(vaultPath))
         {
-            return (AutofillOpen.NotSetUp, []);
+            return (AutofillOpen.NotSetUp, null);
         }
 
         byte[]? key;
         try
         {
-            key = await quick.UnprotectAsync(slot, await File.ReadAllBytesAsync(blobPath), "Fill a password with MasterSafe");
+            key = await quick.UnprotectAsync(slot, await File.ReadAllBytesAsync(blobPath), title);
         }
         catch (QuickUnlockInvalidatedException)
         {
             Forget(blobPath, slot, quick);
-            return (AutofillOpen.TurnedOff, []);
+            return (AutofillOpen.TurnedOff, null);
         }
 
         if (key is null)
         {
-            return (AutofillOpen.Cancelled, []);
+            return (AutofillOpen.Cancelled, null);
         }
 
         try
         {
             var vault = new VaultService(new FileVaultRepository(vaultPath), new AesGcmEncryptionService(), new MasterPasswordService());
             var contents = await vault.OpenWithKeyAsync(key);
-            return (AutofillOpen.Opened, contents.Passwords.Where(p => !p.IsDeleted).ToList());
+            if (change?.Invoke(contents) is { } changed)
+            {
+                await vault.SaveWithKeyAsync(key, changed);
+                contents = changed;
+            }
+
+            return (AutofillOpen.Opened, contents);
         }
         catch (Exception ex) when (ex is InvalidPasswordException or CryptographicException or InvalidDataException)
         {
             Forget(blobPath, slot, quick);
-            return (AutofillOpen.TurnedOff, []);
+            return (AutofillOpen.TurnedOff, null);
         }
         finally
         {

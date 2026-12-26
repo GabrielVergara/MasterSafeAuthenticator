@@ -26,6 +26,15 @@
                   Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Add}">
             <Path Classes="icon" Data="{StaticResource IconPlus}" />
           </Button>
+          <Button Classes="icon" AutomationProperties.Name="New password" Command="{Binding NewPasswordCommand}">
+            <Button.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="ShowPasswords" />
+                <Binding Path="ShowPasswordList" />
+              </MultiBinding>
+            </Button.IsVisible>
+            <Path Classes="icon" Data="{StaticResource IconPlus}" />
+          </Button>
           <Button Classes="icon" AutomationProperties.Name="Lock" IsVisible="{Binding IsUnlocked}" Command="{Binding LockCommand}">
             <Path Classes="icon" Data="{StaticResource IconLock}" />
           </Button>
@@ -213,11 +222,11 @@
       <!-- Passwords: look up and copy -->
       <DockPanel IsVisible="{Binding ShowPasswords}">
         <TextBox DockPanel.Dock="Top" PlaceholderText="Search" Text="{Binding Filter}" Margin="0,0,0,10"
-                 IsVisible="{Binding !IsPasswordOpen}" />
+                 IsVisible="{Binding ShowPasswordList}" />
         <TextBlock DockPanel.Dock="Top" Classes="hint" IsVisible="{Binding HasNoPasswords}"
-                   Text="No passwords yet. Passwords saved on your computer come here with sync. Adding and changing them is done on the computer for now." />
+                   Text="No passwords yet. Add one with +, or make them on your computer: they come here with sync." />
         <Panel>
-          <ScrollViewer IsVisible="{Binding !IsPasswordOpen}">
+          <ScrollViewer IsVisible="{Binding ShowPasswordList}">
             <ItemsControl ItemsSource="{Binding Passwords}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:PasswordRow">
@@ -245,12 +254,44 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
-          <ScrollViewer IsVisible="{Binding IsPasswordOpen}">
+          <!-- New or changed password -->
+          <ScrollViewer IsVisible="{Binding IsEditingPassword}">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h1" Text="{Binding EditHeading}" />
+              <TextBox PlaceholderText="Title, for example GitHub" Text="{Binding EditTitle}" MaxLength="200" />
+              <TextBox PlaceholderText="User name" Text="{Binding EditUserName}" MaxLength="500" />
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                <TextBox PlaceholderText="Password" Text="{Binding EditPassword}" PasswordChar="{Binding EditPasswordChar}" MaxLength="1000" />
+                <ToggleButton Grid.Column="1" Content="Show" IsChecked="{Binding IsEditPasswordShown}" />
+                <Button Grid.Column="2" Content="Generate" Command="{Binding GeneratePasswordCommand}" />
+              </Grid>
+              <TextBox PlaceholderText="Website, for example https://github.com" Text="{Binding EditUrl}" MaxLength="2000" />
+              <TextBox PlaceholderText="Notes" Text="{Binding EditNotes}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" MaxLength="10000" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="accent" Content="Save" Command="{Binding SavePasswordCommand}" />
+                <Button Content="Cancel" Command="{Binding CancelEditPasswordCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+          <ScrollViewer IsVisible="{Binding ShowOpenPassword}">
             <StackPanel Spacing="10">
               <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Classes="h1" Tag="data" Text="{Binding OpenTitle}" TextWrapping="Wrap" VerticalAlignment="Center" />
                 <Button Grid.Column="1" Content="Back" VerticalAlignment="Center" Command="{Binding CloseEntryCommand}" />
               </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="Change" Command="{Binding EditOpenPasswordCommand}" />
+                <Button Classes="danger" Content="Delete" Command="{Binding AskDeletePasswordCommand}" />
+              </StackPanel>
+              <Border Classes="card" Padding="12" IsVisible="{Binding IsAskingDeletePassword}">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="Move this password to the recycle bin? It can be restored on the computer for 30 days." TextWrapping="Wrap" />
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="danger" Content="Delete" Command="{Binding ConfirmDeletePasswordCommand}" />
+                    <Button Content="Keep it" Command="{Binding CancelDeletePasswordCommand}" />
+                  </StackPanel>
+                </StackPanel>
+              </Border>
               <ItemsControl ItemsSource="{Binding OpenFields}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:FieldRow">
@@ -265,6 +306,22 @@
                           <Button Content="Copy"
                                   Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).CopyFieldCommand}"
                                   CommandParameter="{Binding}" />
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <ItemsControl ItemsSource="{Binding OpenCodes}" IsVisible="{Binding HasOpenCodes}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CodeRow">
+                    <Border Classes="row" Padding="14,10">
+                      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                        <TextBlock Classes="muted" Text="Sign-in code" FontSize="12" />
+                        <TextBlock Grid.Row="1" Classes="code" Tag="data" Text="{Binding Code}" />
+                        <StackPanel Grid.Column="1" Grid.RowSpan="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <TextBlock Tag="data" Text="{Binding SecondsLeft}" Classes="muted" VerticalAlignment="Center" />
+                          <Button Content="Copy" Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).CopyCommand}" CommandParameter="{Binding}" />
                         </StackPanel>
                       </Grid>
                     </Border>

@@ -136,23 +136,7 @@ public sealed partial class PasswordsViewModel
 
     /// <summary>Works out the history of an entry that is being saved: the old values are added when something changed.</summary>
     private static IReadOnlyList<PasswordVersion> BuildHistory(PasswordEntry? existing, PasswordEntry updated)
-    {
-        if (existing is null)
-        {
-            return [];
-        }
-
-        var changed = existing.Title != updated.Title
-            || existing.UserName != updated.UserName
-            || existing.Password != updated.Password
-            || existing.Url != updated.Url
-            || existing.Notes != updated.Notes
-            || !existing.Fields.SequenceEqual(updated.Fields);
-
-        return changed
-            ? [existing.ToVersion(), .. existing.History.Take(PasswordVersion.MaxKept - 1)]
-            : existing.History;
-    }
+        => PasswordEntry.HistoryFor(existing, updated);
 
     private void ShowHistory(PasswordEntry entry)
     {

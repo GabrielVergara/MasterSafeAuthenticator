@@ -82,7 +82,6 @@ Point the camera at the QR code => Osoita kameralla QR-koodia
 The camera could not be opened. => Kameraa ei voitu avata.
 
 # Passwords
-No passwords yet. Passwords saved on your computer come here with sync. Adding and changing them is done on the computer for now. => Ei vielä salasanoja. Tietokoneelle tallennetut salasanat tulevat tänne synkronoinnin kautta. Toistaiseksi niitä lisätään ja muutetaan tietokoneella.
 User name => Käyttäjätunnus
 Password => Salasana
 Website => Verkkosivusto
@@ -209,3 +208,30 @@ At once => Heti
 30 seconds => 30 sekuntia
 1 minute => 1 minuutti
 5 minutes => 5 minuuttia
+
+# Codes in passwords and autofill
+Sign-in code => Kirjautumiskoodi
+Fill the code with MasterSafe => Täytä koodi MasterSafella
+Fill the sign-in code into {0} => Täytä kirjautumiskoodi kohteeseen {0}
+Sign-in codes for {0}: => Kirjautumiskoodit kohteelle {0}:
+No sign-in code saved for {0}. Pick one, and check that the site is the right one: => Kohteelle {0} ei ole tallennettu koodia. Valitse jokin ja tarkista, että sivusto on oikea:
+Show all codes => Näytä kaikki koodit
+Save => Tallenna
+Save the password for {0} in MasterSafe? => Tallennetaanko kohteen {0} salasana MasterSafeen?
+Save the password in MasterSafe => Tallenna salasana MasterSafeen
+The password could not be saved. Open MasterSafe and try again. => Salasanaa ei voitu tallentaa. Avaa MasterSafe ja yritä uudelleen.
+Saved in MasterSafe. => Tallennettu MasterSafeen.
+
+# Adding and changing passwords
+New password => Uusi salasana
+Change password => Muuta salasanaa
+Change => Muuta
+Generate => Luo
+Title, for example GitHub => Otsikko, esimerkiksi GitHub
+Website, for example https://github.com => Verkkosivusto, esimerkiksi https://github.com
+No passwords yet. Add one with +, or make them on your computer: they come here with sync. => Ei vielä salasanoja. Lisää salasana +-painikkeella tai luo ne tietokoneella: ne tulevat tänne synkronoinnin kautta.
+Move this password to the recycle bin? It can be restored on the computer for 30 days. => Siirretäänkö tämä salasana roskakoriin? Sen voi palauttaa tietokoneella 30 päivän ajan.
+Saved {0}. => {0} tallennettu.
+Moved {0} to the recycle bin. => {0} siirretty roskakoriin.
+Title is required. => Otsikko on pakollinen.
+Password is required. => Salasana on pakollinen.

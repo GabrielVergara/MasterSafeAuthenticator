@@ -43,11 +43,11 @@ public static class SiteIcon
     }
 
     // Letters and digits only, lower case: "Git Hub" and "github" are the same.
-    private static string Key(string? text)
+    internal static string Key(string? text)
         => new((text ?? string.Empty).Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 
     // The name before the last dot of the host: github for https://www.github.com/login.
-    private static string SiteName(string? url)
+    internal static string SiteName(string? url)
     {
         var text = (url ?? string.Empty).Trim();
         if (!text.Contains('.', StringComparison.Ordinal)

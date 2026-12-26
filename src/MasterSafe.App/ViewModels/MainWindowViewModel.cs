@@ -344,6 +344,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
 
         Dashboard.AccountsChanged += async (_, _) => await PersistAsync();
+        Passwords.CodeSource = () => Dashboard.Accounts;
+        Passwords.CopyCodeAction = Dashboard.CopyCodeCommand;
         Passwords.EntriesChanged += async (_, _) =>
         {
             Dashboard.ShowSiteIcons(Passwords.Snapshot());

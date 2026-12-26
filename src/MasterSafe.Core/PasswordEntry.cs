@@ -111,6 +111,55 @@ public sealed class PasswordEntry
     public PasswordEntry WithDeleted(DateTimeOffset? when)
         => Clone(deleted: new Optional<DateTimeOffset?>(when), stateChanged: when ?? DateTimeOffset.UtcNow);
 
+    /// <summary>
+    /// Returns a copy with a new title, user name, password, address and notes, made at <paramref name="now"/>. When
+    /// anything changed, this entry goes first into the history, as on the computer.
+    /// </summary>
+    public PasswordEntry WithSignIn(string title, string userName, SecretText password, string url, string notes, DateTimeOffset now)
+    {
+        var updated = new PasswordEntry
+        {
+            Id = Id,
+            Title = title,
+            UserName = userName,
+            Password = password,
+            Url = url,
+            Notes = notes,
+            Tags = Tags,
+            Folder = Folder,
+            Attachments = Attachments,
+            History = History,
+            Kind = Kind,
+            Fields = Fields,
+            ExpiresUtc = ExpiresUtc,
+            IconPng = IconPng,
+            StateChangedUtc = StateChangedUtc,
+            ModifiedUtc = now,
+        };
+        return updated.WithHistory(HistoryFor(this, updated));
+    }
+
+    /// <summary>The history of <paramref name="updated"/>: <paramref name="existing"/> first when anything changed.</summary>
+    public static IReadOnlyList<PasswordVersion> HistoryFor(PasswordEntry? existing, PasswordEntry updated)
+    {
+        ArgumentNullException.ThrowIfNull(updated);
+        if (existing is null)
+        {
+            return [];
+        }
+
+        var changed = existing.Title != updated.Title
+            || existing.UserName != updated.UserName
+            || existing.Password != updated.Password
+            || existing.Url != updated.Url
+            || existing.Notes != updated.Notes
+            || !existing.Fields.SequenceEqual(updated.Fields);
+
+        return changed
+            ? [existing.ToVersion(), .. existing.History.Take(PasswordVersion.MaxKept - 1)]
+            : existing.History;
+    }
+
     /// <summary>Returns a copy of this entry with a different history.</summary>
     public PasswordEntry WithHistory(IReadOnlyList<PasswordVersion> history) => Clone(history: history);
 

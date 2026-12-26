@@ -949,3 +949,6 @@ Phone, added {0}, last seen {1} => Teléfono, añadido el {0}, visto por última
 Computer, added {0}, last seen {1} => Equipo, añadido el {0}, visto por última vez el {1}
 Removed from the list. To stop it syncing, make a new sync code. => Quitado de la lista. Para que deje de sincronizar, crea un código de sincronización nuevo.
 New sync code made. Your other computers must join again with it, and a phone with Add a phone. => Código de sincronización nuevo creado. Tus otros equipos deben unirse de nuevo con él, y un teléfono con Añadir un teléfono.
+
+# The code of the same site, in an open password
+Sign-in code => Código de inicio de sesión

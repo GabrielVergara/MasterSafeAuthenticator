@@ -424,7 +424,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public void Tick()
     {
         var now = _clock();
-        foreach (var row in Codes)
+        foreach (var row in Codes.Concat(OpenCodes))
         {
             row.Update(now);
         }

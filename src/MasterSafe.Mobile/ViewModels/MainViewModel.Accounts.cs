@@ -197,6 +197,8 @@ public sealed partial class MainViewModel
     {
         ClearAddForm();
         ClearSyncForm();
+        EndEdit();
+        EditTitle = EditUserName = EditUrl = EditNotes = string.Empty;
         PendingDelete = null;
         CancelPairing();
         Password = ConfirmPassword = string.Empty;

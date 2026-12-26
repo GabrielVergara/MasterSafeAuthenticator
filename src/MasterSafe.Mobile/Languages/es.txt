@@ -81,7 +81,6 @@ Point the camera at the QR code => Apunte la cámara al código QR
 The camera could not be opened. => No se pudo abrir la cámara.
 
 # Passwords
-No passwords yet. Passwords saved on your computer come here with sync. Adding and changing them is done on the computer for now. => Aún no hay contraseñas. Las contraseñas guardadas en su ordenador llegan aquí al sincronizar. Por ahora se añaden y cambian en el ordenador.
 User name => Usuario
 Password => Contraseña
 Website => Sitio web
@@ -208,3 +207,30 @@ At once => Al instante
 30 seconds => 30 segundos
 1 minute => 1 minuto
 5 minutes => 5 minutos
+
+# Codes in passwords and autofill
+Sign-in code => Código de inicio de sesión
+Fill the code with MasterSafe => Rellenar el código con MasterSafe
+Fill the sign-in code into {0} => Rellenar el código de inicio de sesión en {0}
+Sign-in codes for {0}: => Códigos de inicio de sesión de {0}:
+No sign-in code saved for {0}. Pick one, and check that the site is the right one: => No hay código guardado para {0}. Elija uno y compruebe que el sitio es el correcto:
+Show all codes => Mostrar todos los códigos
+Save => Guardar
+Save the password for {0} in MasterSafe? => ¿Guardar la contraseña de {0} en MasterSafe?
+Save the password in MasterSafe => Guardar la contraseña en MasterSafe
+The password could not be saved. Open MasterSafe and try again. => No se pudo guardar la contraseña. Abra MasterSafe e inténtelo otra vez.
+Saved in MasterSafe. => Guardada en MasterSafe.
+
+# Adding and changing passwords
+New password => Contraseña nueva
+Change password => Cambiar la contraseña
+Change => Cambiar
+Generate => Generar
+Title, for example GitHub => Título, por ejemplo GitHub
+Website, for example https://github.com => Sitio web, por ejemplo https://github.com
+No passwords yet. Add one with +, or make them on your computer: they come here with sync. => Aún no hay contraseñas. Añada una con +, o créelas en su ordenador: llegan aquí al sincronizar.
+Move this password to the recycle bin? It can be restored on the computer for 30 days. => ¿Mover esta contraseña a la papelera? Se puede restaurar en el ordenador durante 30 días.
+Saved {0}. => Se guardó {0}.
+Moved {0} to the recycle bin. => {0} se movió a la papelera.
+Title is required. => El título es obligatorio.
+Password is required. => La contraseña es obligatoria.

@@ -443,7 +443,7 @@ public sealed class MobileTests : IDisposable
         _phone.Quick.Cancel = true;
         (await Autofill.OpenAsync(_phone.DataFolder, _phone.Quick)).Result.Should().Be(AutofillOpen.Cancelled);
         _phone.Quick.Cancel = false;
-        var (result, passwords) = await Autofill.OpenAsync(_phone.DataFolder, _phone.Quick);
+        var (result, passwords, _) = await Autofill.OpenAsync(_phone.DataFolder, _phone.Quick);
         result.Should().Be(AutofillOpen.Opened);
         passwords.Select(p => p.Title).Should().BeEquivalentTo("GitHub", "Bank");
 
@@ -797,6 +797,89 @@ public sealed class MobileTests : IDisposable
         app.OnBackground(screenOff: true);
         app.IsUnlocked.Should().BeFalse("turning the screen off locks at once");
         _phone.Clipboard.Should().BeNull();
+    }
+
+    [Fact]
+    public void Codes_are_found_for_a_password_or_a_site_but_not_for_another_site()
+    {
+        var github = GitHub();
+        var bank = new OtpAccount { Issuer = "bank.co.uk", Label = "me", Secret = "GEZDGNBVGY3TQOJQ" };
+        var counter = new OtpAccount { Issuer = "GitHub", Label = "old", Secret = "GEZDGNBVGY3TQOJQ", Type = OtpType.Hotp };
+        var accounts = new[] { github, bank, counter };
+
+        SiteCodes.ForEntry(accounts, new PasswordEntry { Title = "Git Hub", Password = SecretText.From("x") }).Should().Equal(github);
+        SiteCodes.ForEntry(accounts, new PasswordEntry { Title = "Work", Url = "https://www.github.com/login", Password = SecretText.From("x") })
+            .Should().Equal([github], "the site's name counts, and counter-based codes are left out");
+        SiteCodes.ForSite(accounts, "online.bank.co.uk", null).Should().Equal(bank);
+        SiteCodes.ForSite(accounts, null, "com.github.android").Should().Equal(github);
+        SiteCodes.ForSite(accounts, "github.com.evil.example", null).Should().BeEmpty("another site gets nothing");
+        SiteCodes.ForSite(accounts, null, "com.android.chrome").Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Passwords_can_be_added_changed_with_history_and_deleted_on_the_phone()
+    {
+        var app = await NewPhoneVaultAsync();
+        app.AddIssuer = "GitHub";
+        app.AddSecret = "JBSWY3DPEHPK3PXP";
+        await app.AddAccountCommand.ExecuteAsync(null);
+
+        app.NewPasswordCommand.Execute(null);
+        app.IsEditingPassword.Should().BeTrue();
+        app.EditTitle = "GitHub";
+        app.EditUserName = "me";
+        app.EditUrl = "https://github.com";
+        await app.SavePasswordCommand.ExecuteAsync(null);
+        app.Message.Should().Contain("required", "a sign-in needs its password");
+        app.GeneratePasswordCommand.Execute(null);
+        var first = app.EditPassword;
+        first.Length.Should().BeGreaterThanOrEqualTo(16);
+        await app.SavePasswordCommand.ExecuteAsync(null);
+        app.IsEditingPassword.Should().BeFalse(app.Message);
+        app.OpenTitle.Should().Be("GitHub");
+        app.OpenCodes.Should().ContainSingle("the open password shows the code of its site");
+        app.OpenCodes[0].Code.Replace(" ", string.Empty, StringComparison.Ordinal).Should().Be(GitHub().GenerateCode(Now));
+
+        app.EditOpenPasswordCommand.Execute(null);
+        app.EditPassword.Should().Be(first);
+        app.EditPassword = "a new password 123";
+        await app.SavePasswordCommand.ExecuteAsync(null);
+
+        // Kept after locking, with the old password in its history.
+        app.Lock();
+        await UnlockedAsync(app);
+        var saved = app.Passwords.Single().Entry;
+        saved.Password.Reveal().Should().Be("a new password 123");
+        saved.History.Should().ContainSingle().Which.Password.Reveal().Should().Be(first);
+
+        app.OpenEntryCommand.Execute(app.Passwords.Single());
+        app.AskDeletePasswordCommand.Execute(null);
+        await app.ConfirmDeletePasswordCommand.ExecuteAsync(null);
+        app.Passwords.Should().BeEmpty("it went to the recycle bin");
+    }
+
+    [Fact]
+    public async Task Autofill_saves_a_new_sign_in_and_updates_a_changed_password_only_after_the_fingerprint()
+    {
+        var app = await NewPhoneVaultAsync();
+        await app.TurnOnQuickUnlockCommand.ExecuteAsync(null);
+        app.Lock();
+
+        _phone.Quick.Cancel = true;
+        (await Autofill.SaveAsync(_phone.DataFolder, _phone.Quick, "example.com", "me", SecretText.From("pass-1"), "https://example.com", Now))
+            .Should().Be(AutofillOpen.Cancelled);
+        _phone.Quick.Cancel = false;
+        (await Autofill.SaveAsync(_phone.DataFolder, _phone.Quick, "example.com", "me", SecretText.From("pass-1"), "https://example.com", Now))
+            .Should().Be(AutofillOpen.Opened);
+        (await Autofill.SaveAsync(_phone.DataFolder, _phone.Quick, "Example", "ME", SecretText.From("pass-2"), "https://www.example.com", Now))
+            .Should().Be(AutofillOpen.Opened);
+        await Autofill.SaveAsync(_phone.DataFolder, _phone.Quick, "Example", "me", SecretText.From("pass-2"), "https://example.com", Now);
+
+        var opened = await Autofill.OpenAsync(_phone.DataFolder, _phone.Quick);
+        var entry = opened.Passwords.Should().ContainSingle("the same site and user name is the same sign-in").Which;
+        entry.Title.Should().Be("example.com");
+        entry.Password.Reveal().Should().Be("pass-2");
+        entry.History.Should().ContainSingle().Which.Password.Reveal().Should().Be("pass-1");
     }
 
     private sealed class Phone(string folder) : IMobilePlatform

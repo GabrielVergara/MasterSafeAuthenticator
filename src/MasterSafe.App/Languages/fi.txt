@@ -947,3 +947,6 @@ Phone, added {0}, last seen {1} => Puhelin, lisätty {0}, viimeksi nähty {1}
 Computer, added {0}, last seen {1} => Tietokone, lisätty {0}, viimeksi nähty {1}
 Removed from the list. To stop it syncing, make a new sync code. => Poistettu luettelosta. Jotta se lakkaa synkronoimasta, luo uusi synkronointikoodi.
 New sync code made. Your other computers must join again with it, and a phone with Add a phone. => Uusi synkronointikoodi luotu. Muiden tietokoneidesi on liityttävä uudelleen sillä, ja puhelimen kohdasta Lisää puhelin.
+
+# The code of the same site, in an open password
+Sign-in code => Kirjautumiskoodi

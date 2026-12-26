@@ -8,6 +8,7 @@ using Android.Content;
 using Android.OS;
 using Android.Service.Autofill;
 using Android.Widget;
+using MasterSafe.Core;
 
 namespace MasterSafe.Android;
 
@@ -34,25 +35,29 @@ public sealed class MasterSafeAutofillService : AutofillService
                 return;
             }
 
-            var intent = new Intent(this, typeof(AutofillActivity));
-            fields.WriteTo(intent);
-
-            // Android adds the screen's details to this intent, so it must be mutable.
-            var flags = PendingIntentFlags.CancelCurrent | (OperatingSystem.IsAndroidVersionAtLeast(31) ? PendingIntentFlags.Mutable : 0);
-            var pending = PendingIntent.GetActivity(this, Interlocked.Increment(ref _request), intent, flags)!;
-            var offer = new RemoteViews(PackageName, Resource.Layout.autofill_offer);
-            offer.SetTextViewText(Resource.Id.autofill_offer_text, Mobile.Services.Loc.T("Fill with MasterSafe"));
-            // One offer that needs the person first; what AutofillActivity sends back is filled in at once.
-#pragma warning disable CA1422, CS0618 // The Presentations form is Android 13 only.
-            var dataset = new Dataset.Builder(offer).SetAuthentication(pending.IntentSender);
-            foreach (var id in fields.Ids)
+            // Inline suggestions: the offer above the keyboard, when the keyboard asks for it (Android 11 and later).
+            var specs = OperatingSystem.IsAndroidVersionAtLeast(30) ? request.InlineSuggestionsRequest?.InlinePresentationSpecs : null;
+            var response = new FillResponse.Builder();
+            var index = 0;
+            if (fields.HasSignIn)
             {
-                dataset.SetValue(id, null);
+                response.AddDataset(Offer(fields, Mobile.Services.Loc.T("Fill with MasterSafe"), specs, index++));
             }
 
-            var response = new FillResponse.Builder().AddDataset(dataset.Build()).Build();
-#pragma warning restore CA1422, CS0618
-            callback.OnSuccess(response);
+            // A new or changed password typed here may be saved afterwards: Android asks first, then MasterSafe does.
+            if (fields.Password is { } passwordId)
+            {
+                var ids = fields.User is { } userId ? new[] { userId, passwordId } : new[] { passwordId };
+                var types = fields.User is null ? SaveDataType.Password : SaveDataType.Password | SaveDataType.Username;
+                response.SetSaveInfo(new SaveInfo.Builder(types, ids).Build()!);
+            }
+
+            if (fields.Code is not null)
+            {
+                response.AddDataset(Offer(fields with { ForCode = true }, Mobile.Services.Loc.T("Fill the code with MasterSafe"), specs, index));
+            }
+
+            callback.OnSuccess(response.Build());
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -61,5 +66,112 @@ public sealed class MasterSafeAutofillService : AutofillService
         }
     }
 
-    public override void OnSaveRequest(SaveRequest request, SaveCallback callback) => callback.OnSuccess();
+    // One offer that needs the person first; what AutofillActivity sends back is filled in at once. Nothing is read from
+    // the vault for it.
+    private Dataset Offer(AutofillFields fields, string text, IList<global::Android.Widget.Inline.InlinePresentationSpec>? specs, int index)
+    {
+        var intent = new Intent(this, typeof(AutofillActivity));
+        fields.WriteTo(intent);
+
+        // Android adds the screen's details to this intent, so it must be mutable.
+        var flags = PendingIntentFlags.CancelCurrent | (OperatingSystem.IsAndroidVersionAtLeast(31) ? PendingIntentFlags.Mutable : 0);
+        var pending = PendingIntent.GetActivity(this, Interlocked.Increment(ref _request), intent, flags)!;
+        var menu = new RemoteViews(PackageName, Resource.Layout.autofill_offer);
+        menu.SetTextViewText(Resource.Id.autofill_offer_text, text);
+        var inline = OperatingSystem.IsAndroidVersionAtLeast(30) ? InlineOffer(text, specs, index) : null;
+#pragma warning disable CA1422, CS0618 // The Presentations form is Android 13 only.
+        var dataset = new Dataset.Builder(menu).SetAuthentication(pending.IntentSender);
+        foreach (var id in fields.Ids)
+        {
+            if (inline is not null && OperatingSystem.IsAndroidVersionAtLeast(30))
+            {
+                dataset.SetValue(id, null, menu, inline);
+            }
+            else
+            {
+                dataset.SetValue(id, null);
+            }
+        }
+#pragma warning restore CA1422, CS0618
+        return dataset.Build();
+    }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("android30.0")]
+    private InlinePresentation? InlineOffer(string text, IList<global::Android.Widget.Inline.InlinePresentationSpec>? specs, int index)
+    {
+        if (specs is not { Count: > 0 })
+        {
+            return null;
+        }
+
+        var spec = specs[Math.Min(index, specs.Count - 1)];
+        if (!AndroidX.AutoFill.Inline.UiVersions.GetVersions(spec.Style).Contains(AndroidX.AutoFill.Inline.UiVersions.InlineUiVersion1))
+        {
+            return null;
+        }
+
+        // Shown when the person holds the suggestion: it opens MasterSafe, nothing else.
+        var attribution = PendingIntent.GetActivity(this, 0, new Intent(this, typeof(MainActivity)), PendingIntentFlags.Immutable)!;
+        if (AndroidX.AutoFill.Inline.V1.InlineSuggestionUi.NewContentBuilder(attribution).SetTitle(text).Build()
+            is not AndroidX.AutoFill.Inline.V1.InlineSuggestionUi.Content { Slice: { } slice })
+        {
+            return null;
+        }
+
+        return new InlinePresentation(slice, spec, false);
+    }
+
+    /// <summary>
+    /// The person said yes to Android's "Save to MasterSafe?": MasterSafe shows what it will save and asks for the
+    /// fingerprint or PIN before anything is written. The password stays in this app's memory meanwhile.
+    /// </summary>
+    public override void OnSaveRequest(SaveRequest request, SaveCallback callback)
+    {
+        try
+        {
+            if (!OperatingSystem.IsAndroidVersionAtLeast(28) || request.FillContexts is not { Count: > 0 } contexts
+                || contexts[^1].Structure is not { } structure || AutofillFields.Find(structure) is not { Password: not null } fields
+                || fields.Package == PackageName)
+            {
+                callback.OnSuccess();
+                return;
+            }
+
+            var password = AutofillFields.TextOf(structure, fields.Password);
+            if (password.Length == 0)
+            {
+                callback.OnSuccess();
+                return;
+            }
+
+            var user = AutofillFields.TextOf(structure, fields.User).Trim();
+            var site = fields.WebDomain is { Length: > 0 } domain ? domain : null;
+            var title = site ?? AppName(fields.Package);
+            var url = site is null ? string.Empty : "https://" + site;
+            var token = PendingSave.Put(new PendingSave(title, user, SecretText.From(password), url, fields.Target));
+            var intent = new Intent(this, typeof(AutofillActivity)).PutExtra(AutofillActivity.SaveKey, token);
+            var pending = PendingIntent.GetActivity(this, Interlocked.Increment(ref _request), intent,
+                PendingIntentFlags.CancelCurrent | PendingIntentFlags.Immutable)!;
+            callback.OnSuccess(pending.IntentSender);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Mobile.Services.CrashLog.Write(ex);
+            callback.OnSuccess();
+        }
+    }
+
+    // The app's name as the phone shows it, else its package name.
+    private string AppName(string package)
+    {
+        try
+        {
+            var info = PackageManager!.GetApplicationInfo(package, 0);
+            return PackageManager.GetApplicationLabel(info)?.ToString() is { Length: > 0 } label ? label : package;
+        }
+        catch (global::Android.Content.PM.PackageManager.NameNotFoundException)
+        {
+            return package;
+        }
+    }
 }

@@ -15,6 +15,11 @@ public sealed partial class MainViewModel
 {
     public ObservableCollection<PasswordRow> Passwords { get; } = [];
 
+    /// <summary>The sign-in codes of the open password's site, to copy or to read and type on another device.</summary>
+    public ObservableCollection<CodeRow> OpenCodes { get; } = [];
+
+    public bool HasOpenCodes => OpenCodes.Count > 0;
+
     /// <summary>The fields of the open password.</summary>
     public ObservableCollection<FieldRow> OpenFields { get; } = [];
 
@@ -46,6 +51,15 @@ public sealed partial class MainViewModel
             AddField(field.Name, field.Value, field.IsSecret);
         }
 
+        OpenCodes.Clear();
+        foreach (var account in SiteCodes.ForEntry(_contents.Accounts, e))
+        {
+            var code = new CodeRow(account);
+            code.Update(_clock());
+            OpenCodes.Add(code);
+        }
+
+        OnPropertyChanged(nameof(HasOpenCodes));
         OpenPassword = row;
         Message = null;
     }
@@ -54,6 +68,8 @@ public sealed partial class MainViewModel
     private void CloseEntry()
     {
         OpenFields.Clear();
+        OpenCodes.Clear();
+        OnPropertyChanged(nameof(HasOpenCodes));
         OpenPassword = null;
     }
 
