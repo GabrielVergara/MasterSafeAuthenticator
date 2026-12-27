@@ -40,7 +40,8 @@ try {
             '-p:AndroidSigningStorePass=env:MASTERSAFE_ANDROID_KEY_PASS', '-p:AndroidSigningKeyPass=env:MASTERSAFE_ANDROID_KEY_PASS'
     }
 
-    Remove-Item artifacts/android -Recurse -Force -ErrorAction SilentlyContinue
+    # A clean build: publish copies what an earlier build left in bin (such as a bundle signed with another key).
+    Remove-Item artifacts/android, src/MasterSafe.Android/bin/Release, src/MasterSafe.Android/obj/Release -Recurse -Force -ErrorAction SilentlyContinue
     # An old file left behind (such as a bundle signed with another key) must never be published by mistake.
     if (Test-Path artifacts/android) { throw 'artifacts/android could not be emptied. Close what uses it and try again.' }
     dotnet publish src/MasterSafe.Android -c Release -o artifacts/android @properties
