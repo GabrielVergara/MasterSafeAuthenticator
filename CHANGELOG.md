@@ -2,7 +2,7 @@
 
 All notable changes to MasterSafe Authenticator. The newest version is first. Dates are when the version was built.
 
-## Unreleased
+## 1.10.0 (2026-12-27)
 
 ### Security
 - Key file: Settings, Key file creates a `.mskey` file, replaces it or stops using it (the master password is asked

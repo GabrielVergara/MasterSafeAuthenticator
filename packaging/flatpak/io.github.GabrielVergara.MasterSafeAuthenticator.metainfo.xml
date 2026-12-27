@@ -73,6 +73,12 @@
     <control>pointing</control>
   </supports>
   <releases>
+    <release version="1.10.0" date="2026-12-27">
+      <url type="details">https://github.com/GabrielVergara/MasterSafeAuthenticator/releases/tag/v1.10.0</url>
+      <description>
+        <p>An optional key file, needed together with the master password. Scan a site's QR code straight from the screen, or paste a screenshot. Add a phone to the sync with a QR code and a one-time PIN, and see the devices that sync. A blue colour that is easier with colour blindness, Settings in tabs, and site icons on the codes.</p>
+      </description>
+    </release>
     <release version="1.9.0" date="2026-12-12">
       <url type="details">https://github.com/GabrielVergara/MasterSafeAuthenticator/releases/tag/v1.9.0</url>
       <description>
