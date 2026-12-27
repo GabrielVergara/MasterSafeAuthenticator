@@ -99,5 +99,6 @@ Uninstalling MasterSafe deletes the vaults kept on the phone. Sync them to a com
 
 ## Google Play
 
-Google Play comes later. The Play version will be signed with the same key, so an APK installed from GitHub can then be
-updated from Play without losing the vault.
+Google Play comes later. It starts with a closed test: a new developer account needs at least 12 testers for 14 days
+before the app can be offered to everyone. The Play version is signed with the same key, so an APK installed from
+GitHub can then be updated from Play without losing the vault.
