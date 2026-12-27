@@ -30,6 +30,29 @@
           <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
           <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
           <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
+          <!-- The help topics (Expander) in this theme's own card colours. -->
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#E6F3F0" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#CCE7E1" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundDisabled" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#D9E2E8" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#D9E2E8" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#D9E2E8" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushDisabled" Color="#D9E2E8" />
+          <SolidColorBrush x:Key="ExpanderHeaderForeground" Color="#12263A" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPointerOver" Color="#12263A" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPressed" Color="#12263A" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#D9E2E8" />
+          <SolidColorBrush x:Key="ExpanderChevronForeground" Color="#10614F" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPointerOver" Color="#10614F" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPressed" Color="#10614F" />
+          <SolidColorBrush x:Key="ExpanderChevronBackground" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPressed" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrush" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPressed" Color="Transparent" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
           <SolidColorBrush x:Key="PageBrush" Color="#0F1B27" />
@@ -55,6 +78,29 @@
           <SolidColorBrush x:Key="AccentButtonForeground" Color="#0B1620" />
           <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#0B1620" />
           <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#0B1620" />
+          <!-- The help topics (Expander) in this theme's own card colours. -->
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#16222F" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#1D3B3A" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#24504B" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundDisabled" Color="#16222F" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#27384A" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#27384A" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#27384A" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushDisabled" Color="#27384A" />
+          <SolidColorBrush x:Key="ExpanderHeaderForeground" Color="#E8F1F2" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPointerOver" Color="#E8F1F2" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPressed" Color="#E8F1F2" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#16222F" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#27384A" />
+          <SolidColorBrush x:Key="ExpanderChevronForeground" Color="#5FE0C6" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPointerOver" Color="#5FE0C6" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPressed" Color="#5FE0C6" />
+          <SolidColorBrush x:Key="ExpanderChevronBackground" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPressed" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrush" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPressed" Color="Transparent" />
         </ResourceDictionary>
         <!-- Blue, with orange for warnings: apart for red-green and blue-yellow colour blindness. Each text and button
              colour has at least 4.5:1 contrast with what is behind it. -->
@@ -89,6 +135,29 @@
           <Color x:Key="SystemAccentColorDark1">#0A4F94</Color>
           <Color x:Key="SystemAccentColorDark2">#083F78</Color>
           <Color x:Key="SystemAccentColorDark3">#06305C</Color>
+          <!-- The help topics (Expander) in this theme's own card colours. -->
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#E6EEF8" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#CCDDF1" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundDisabled" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushDisabled" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="ExpanderHeaderForeground" Color="#12263A" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPointerOver" Color="#12263A" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPressed" Color="#12263A" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="ExpanderChevronForeground" Color="#0A4F94" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPointerOver" Color="#0A4F94" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPressed" Color="#0A4F94" />
+          <SolidColorBrush x:Key="ExpanderChevronBackground" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPressed" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrush" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPressed" Color="Transparent" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="{x:Static services:MobileTheme.BlueDark}">
           <SolidColorBrush x:Key="PageBrush" Color="#0D1624" />
@@ -121,6 +190,29 @@
           <Color x:Key="SystemAccentColorDark1">#3E8CE6</Color>
           <Color x:Key="SystemAccentColorDark2">#2B73C7</Color>
           <Color x:Key="SystemAccentColorDark3">#1F5AA0</Color>
+          <!-- The help topics (Expander) in this theme's own card colours. -->
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#142034" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#1B2C45" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#23395A" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundDisabled" Color="#142034" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#26364F" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#26364F" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#26364F" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushDisabled" Color="#26364F" />
+          <SolidColorBrush x:Key="ExpanderHeaderForeground" Color="#E8F1F2" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPointerOver" Color="#E8F1F2" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPressed" Color="#E8F1F2" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#142034" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#26364F" />
+          <SolidColorBrush x:Key="ExpanderChevronForeground" Color="#8CC2FF" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPointerOver" Color="#8CC2FF" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPressed" Color="#8CC2FF" />
+          <SolidColorBrush x:Key="ExpanderChevronBackground" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPressed" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrush" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPressed" Color="Transparent" />
         </ResourceDictionary>
         <!-- High contrast: white on black, yellow for actions, as on the computer. -->
         <ResourceDictionary x:Key="{x:Static services:MobileTheme.HighContrast}">
@@ -154,6 +246,29 @@
           <Color x:Key="SystemAccentColorDark1">#FFD400</Color>
           <Color x:Key="SystemAccentColorDark2">#E6BF00</Color>
           <Color x:Key="SystemAccentColorDark3">#CCA900</Color>
+          <!-- The help topics (Expander) in this theme's own card colours. -->
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#000000" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#1A1A1A" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#333333" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundDisabled" Color="#000000" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushDisabled" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderForeground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPressed" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#000000" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderChevronForeground" Color="#FFD400" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPointerOver" Color="#FFD400" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPressed" Color="#FFD400" />
+          <SolidColorBrush x:Key="ExpanderChevronBackground" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPressed" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrush" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPressed" Color="Transparent" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
 
@@ -313,6 +428,9 @@
       <Setter Property="CornerRadius" Value="12" />
       <Setter Property="Margin" Value="0,0,0,8" />
       <Setter Property="Padding" Value="12,10,4,10" />
+    </Style>
+    <Style Selector="Expander">
+      <Setter Property="CornerRadius" Value="12" />
     </Style>
     <Style Selector="TextBox">
       <Setter Property="MinHeight" Value="48" />

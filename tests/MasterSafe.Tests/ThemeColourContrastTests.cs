@@ -66,6 +66,8 @@ public sealed class ThemeColourContrastTests
             ("DangerBrush", "CardBrush"), ("ButtonForeground", "ButtonBackground"), ("ButtonForegroundPointerOver", "ButtonBackgroundPointerOver"),
             ("ButtonForegroundPressed", "ButtonBackgroundPressed"), ("AccentButtonForeground", "AccentButtonBackground"),
             ("AccentButtonForegroundPointerOver", "AccentButtonBackgroundPointerOver"), ("AccentButtonForegroundPressed", "AccentButtonBackgroundPressed"),
+            ("ExpanderHeaderForeground", "ExpanderHeaderBackground"), ("ExpanderHeaderForegroundPointerOver", "ExpanderHeaderBackgroundPointerOver"),
+            ("ExpanderHeaderForegroundPressed", "ExpanderHeaderBackgroundPressed"), ("ExpanderChevronForeground", "ExpanderHeaderBackground"),
         })
         {
             Ratio(Colour(Phone, variant, fore), Colour(Phone, variant, back)).Should().BeGreaterThanOrEqualTo(4.5, $"{fore} on {back} in {variant}");
