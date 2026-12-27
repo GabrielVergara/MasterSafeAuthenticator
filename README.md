@@ -1,7 +1,8 @@
 # MasterSafe Authenticator
 
 A privacy-first, offline-first authenticator for TOTP/HOTP with an encrypted vault for passwords and files,
-targeting **.NET 10** and running on **Windows** and **Linux**. Free for personal, non-commercial use
+targeting **.NET 10** and running on **Windows** and **Linux**, with an **Android** test version
+([install it without Google Play](docs/Android.md)). Free for personal, non-commercial use
 (see [License](#license)).
 
 by Gabriel Vergara Ezcurdia
@@ -37,14 +38,17 @@ The pictures use made-up data. The app keeps itself out of screenshots, so they 
   optional, privacy-preserving check against known data breaches.
 - Import from **KeePass, KeePassXC, Bitwarden, 1Password, Proton Pass, Aegis, 2FAS and Google Authenticator** with a preview
   before anything is added, and export to **KeePass (`.kdbx`)** so you can always leave.
-- **Sync between your computers** through a folder or WebDAV server of your own (optional): encrypted files only, locked with a
-  random code, and nothing on a server is ever overwritten or deleted.
+- **Sync between your computers and your phone** through a folder or WebDAV server of your own (optional): encrypted files
+  only, locked with a random code, and nothing on a server is ever overwritten or deleted. **Add a phone** with a QR code
+  and a one-time PIN, and see the devices that sync.
 - Encrypted backups of everything, and a printable emergency sheet.
 
 **Security**
 - Available in **English, Spanish and Finnish** (follows your computer; see [docs/Translating.md](docs/Translating.md)), with screen-reader names, keyboard access, text zoom and a high-contrast theme ([docs/Accessibility.md](docs/Accessibility.md)).
 - Vault contents encrypted with **AES-256-GCM**; the master password is stretched with **Argon2id** (128 MiB by default, up to 512 MiB tuned to your computer); the
   header and key slots are authenticated; saves are atomic and keep a `.bak` copy.
+- An optional **key file** (`.mskey`), needed together with the master password, so a stolen vault cannot be opened by
+  guessing the password alone.
 - Unlock with the master password, **Windows Hello** or a **FIDO2 security key** (tested with a Thales SafeNet key).
   Each method is a separate key slot, so changing the master password never re-encrypts the vault.
 - Sign-in pauses after repeated wrong passwords, timed so that changing the clock does not end it, and a counter turned back
@@ -69,8 +73,13 @@ The pictures use made-up data. The app keeps itself out of screenshots, so they 
 - A **Vaults** page that shows where your files are, opens any vault file, keeps old vaults in an archive and restores one
   of the 7 daily copies.
 - Reminders for the steps you have not done, a task-based in-app Help with search (also on the sign-in screen, F1), folders
-  that open and close, a light/dark theme and a system tray
+  that open and close, light, dark and high-contrast themes in teal or in **blue** (easier with colour blindness), and a system tray
   icon. On Windows 11 a new tray icon starts under the ^ arrow; drag it onto the taskbar to keep it visible.
+
+**On Android** (test version, Android 8.0 or newer; see [docs/Android.md](docs/Android.md))
+- Its own encrypted vault, codes, passwords, QR scanning with the camera and sync with your computers.
+- Fills passwords and sign-in codes in other apps and in Chrome, and saves new sign-ins; fingerprint unlock; several
+  vaults; the same themes and languages.
 
 **More to read** on the author's site: the article about MasterSafe Authenticator,
 <https://www.gabriel-vergara.com/articles/mastersafe-authenticator/>; a step-by-step
@@ -80,8 +89,8 @@ The pictures use made-up data. The app keeps itself out of screenshots, so they 
 [manual](https://www.gabriel-vergara.com/mastersafe-manual/) with pictures; and
 [how to choose an authenticator app](https://www.gabriel-vergara.com/articles/choosing-an-authenticator-app/).
 
-Planned: hardware unlock (security keys) on Linux, deeper protection (secrets kept out of .NET strings, an optional key
-file, binding the vault to one computer) and a mobile app. See [docs/Roadmap.md](docs/Roadmap.md), the known gaps in [docs/ThreatModel.md](docs/ThreatModel.md) and [how MasterSafe compares with other apps](docs/Comparison.md).
+Planned: hardware unlock (security keys) on Linux, binding the vault to one computer, hardware-only unlock and Android in
+Google Play. See [docs/Roadmap.md](docs/Roadmap.md), the known gaps in [docs/ThreatModel.md](docs/ThreatModel.md) and [how MasterSafe compares with other apps](docs/Comparison.md).
 
 ## Download and install
 
@@ -97,7 +106,7 @@ Releases are published at <https://github.com/GabrielVergara/MasterSafeAuthentic
 | Windows 10/11 (x64), portable | `MasterSafe-Authenticator-<version>-win-x64-portable.zip` | Unpack it into a folder only you can write to, and run `MasterSafe.App.exe`. Nothing is installed; delete the folder to remove it (your vault is kept) |
 | Windows, Scoop | `scoop bucket add mastersafe https://github.com/GabrielVergara/MasterSafeAuthenticator` then `scoop install mastersafe` | Installs for your user, no administrator. `scoop update mastersafe` updates it |
 | Linux x64 / arm64, Debian, Ubuntu, Mint | `mastersafe-authenticator_<version>_<amd64 or arm64>.deb` | Double click, or `sudo apt install ./<file>.deb`. To remove it: `sudo apt remove mastersafe-authenticator` (your vault is kept) |
-| Android 8.0 or newer (test version) | `MasterSafe-Android-<version>.apk` from a release marked **Pre-release**; the latest is [0.1.0-preview.18](https://github.com/GabrielVergara/MasterSafeAuthenticator/releases/tag/android-0.1.0-preview.18) | Open the file on the phone and allow installing from that app when asked. Google Play comes later. Check it as in [Verify the Android APK](#verify-the-android-apk) |
+| Android 8.0 or newer (test version) | `MasterSafe-Android-<version>.apk` from a release marked **Pre-release**; the latest is [0.1.0-preview.18](https://github.com/GabrielVergara/MasterSafeAuthenticator/releases/tag/android-0.1.0-preview.18) | Step by step, without Google Play: [docs/Android.md](docs/Android.md). Open the file on the phone and allow installing from that app when asked. Google Play comes later |
 | Linux x64 / arm64 | `MasterSafe-Authenticator-<version>-linux-<arch>.tar.gz` | `tar xzf` the file, then `bash install.sh` (installs to `~/.local`). To remove it: `masterSafe-authenticator-uninstall` (your vault is kept) |
 
 Coming soon, once the stores accept the package: `winget install mastersafe` (the GitHub release) on Windows, and
@@ -106,6 +115,7 @@ Coming soon, once the stores accept the package: `winget install mastersafe` (th
 
 ### Verify the Android APK
 
+Installing, updating and checking the APK are explained in [docs/Android.md](docs/Android.md).
 The APK is signed with MasterSafe's own Android key. Its certificate's SHA-256 fingerprint is in
 [signing/android-signing-cert.sha256](signing/android-signing-cert.sha256). Check the file's checksum against its
 `.sha256`, and the signature with the Android SDK: `apksigner verify --print-certs MasterSafe-Android-<version>.apk`
