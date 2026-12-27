@@ -71,8 +71,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   password waits only in the app's memory, for at most two minutes.
 - **More is a menu**: Settings (look, colour, language, locking, fingerprint unlock, autofill), Vaults, Help and About.
   Help and More are also on the start and sign-in screens.
-- **Help on the phone**: ten short topics, step by step: what the vault keeps, the master password, adding codes,
-  passwords, filling in other apps, using the computer's vault, several vaults, locking, a lost phone, colours.
+- **Help on the phone**: eleven short topics, step by step: what the vault keeps, the master password, adding codes,
+  passwords, filling in other apps, MasterSafe in Chrome (Chrome needs "Autofill using another service"), using the computer's vault, several vaults, locking, a lost phone, colours.
 - **Themes on the phone**: the phone's setting, light, dark or high contrast, in MasterSafe's teal or in blue (easier
   with colour blindness), as on the computer.
 - The "Fill with MasterSafe" offer, the keyboard suggestion and the list of passwords show MasterSafe's icon, so it is

@@ -660,6 +660,8 @@
                 <TextBlock Text="Fill passwords in other apps" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center" />
               </StackPanel>
               <TextBlock Text="{Binding AutofillText}" TextWrapping="Wrap" />
+              <TextBlock Classes="hint" TextWrapping="Wrap"
+                         Text="In Chrome, also choose Autofill using another service under Chrome's Settings, Autofill services." />
               <Button Classes="accent" Content="Turn on" Command="{Binding TurnOnAutofillCommand}" IsVisible="{Binding !IsAutofillOn}" />
             </StackPanel>
           </Border>
@@ -699,6 +701,12 @@
                 <TextBlock Text="Fill in other apps and sites" FontWeight="SemiBold" TextWrapping="Wrap" />
               </Expander.Header>
               <TextBlock Text="In Settings, Fill passwords in other apps, tap Turn on and choose MasterSafe. On a sign-in screen, tap Fill with MasterSafe (it has the MasterSafe icon), then your fingerprint or PIN, then the password. A verification code field offers Fill the code with MasterSafe. After you sign in somewhere new, the phone asks whether to save it in MasterSafe." TextWrapping="Wrap" />
+            </Expander>
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <Expander.Header>
+                <TextBlock Text="MasterSafe in Chrome" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </Expander.Header>
+              <TextBlock Text="Chrome uses its own passwords unless told otherwise. In Chrome, open the menu, Settings, Autofill services, and choose Autofill using another service; Chrome starts again. In the phone's settings, choose MasterSafe as the autofill service, and turn off the others, such as Samsung Pass or Google, so they do not offer themselves first." TextWrapping="Wrap" />
             </Expander>
             <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
               <Expander.Header>
