@@ -296,8 +296,8 @@ public static class HelpContent
             backup brings the vault back. See the next topic.
             """),
         new(
-            "Sync between computers",
-            "Keep the same vault on your computers, with no account.",
+            "Sync between computers and phones",
+            "Keep the same vault on your computers and phones, with no account.",
             """
             Sync is off until you set it up. It works through a folder or a WebDAV server of your own, for
             example a folder that a cloud drive copies between your computers.
@@ -306,6 +306,18 @@ public static class HelpContent
             and choose Start syncing from this computer. MasterSafe makes a random sync code. On the second
             computer, unlock a vault, enter the same place, type the sync code, and choose Join with this code.
             Each computer keeps its own master password and its own way of unlocking.
+
+            A phone with MasterSafe for Android joins through a WebDAV server, because it cannot reach a
+            folder on this computer. With sync set up on a WebDAV server, choose Add a phone under Sync between
+            computers. A QR code and a PIN show for 10 minutes. On the phone, open Sync, tap Scan the
+            computer's QR code and type the PIN. The QR code is encrypted under the PIN, so a photo of it alone opens nothing: show
+            them only to your own phone.
+
+            Devices that sync this vault lists every computer and phone that syncs, with when it was added
+            and last seen. Each device adds itself when it syncs. Remove takes one off the list but does not
+            stop it syncing. If a device is lost, choose Make a new sync code: the lost one cannot read
+            anything sent after that. Your other computers then join again with the new code, and each phone
+            with Add a phone.
 
             Only encrypted files go to that place. They are locked with the sync code, not with your master
             password, so someone who steals them has nothing to guess at. Your settings, the sync code and the
@@ -322,7 +334,7 @@ public static class HelpContent
             Sync only adds files. It never overwrites or deletes anything on a server, so a stolen server
             password cannot destroy what is there. That also means old files stay until you remove them
             with the server's own tools, and they can still be read with the sync code. To change the code,
-            stop syncing on every computer and start again; then remove the old files. In a folder, MasterSafe
+            choose Make a new sync code; then remove the old files. In a folder, MasterSafe
             keeps the newest 20 sync files by itself.
 
             Sync by itself is optional: it syncs after you unlock and a little after each change, at most
@@ -389,6 +401,26 @@ public static class HelpContent
             Changing the master password gives the vault a new encryption key, so Windows Hello and security
             keys are removed then and you add them again.
             Wrong attempts with Windows Hello or a key are limited by Windows and by the key itself.
+            """),
+        new(
+            "Key file",
+            "A small file needed together with the master password.",
+            """
+            A key file is a small file (.mskey) that the vault needs together with the master password.
+            Someone who steals the vault file then cannot open it by guessing the password alone.
+
+            - Turn it on: Settings, Key file, Create a key file... Type the master password and choose where
+              to save the file. Keep it apart from the vault, for example on a USB stick, and keep a copy
+              somewhere safe.
+            - Signing in: the sign-in screen asks for the file. Choose Choose key file...; MasterSafe
+              remembers where it is on this computer.
+            - Windows Hello, a security key and the recovery key still open the vault without the file.
+            - Other computers and phones that open this vault need a copy of the file. MasterSafe 1.9 and
+              older cannot open such a vault and report a wrong password, so update them first.
+            - Replace the key file... makes a new file, and Stop using a key file turns it off. Both ask for
+              the master password.
+            - If every copy of the file is lost, the master password alone no longer opens the vault. The
+              recovery key still does, so keep it ready.
             """),
         new(
             "Privacy and locking",

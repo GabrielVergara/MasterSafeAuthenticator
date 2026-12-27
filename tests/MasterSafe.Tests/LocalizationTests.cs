@@ -76,6 +76,27 @@ public sealed partial class LocalizationTests : IDisposable
         missing.Should().BeEmpty($"these texts need a line in Languages/{code}.txt");
     }
 
+    // On the phone: the language names stay in their own language, and the example link is the same everywhere.
+    private static readonly string[] PhoneNeutral = ["English", "Español", "Suomi", "otpauth://totp/…"];
+
+    [Theory]
+    [InlineData("es")]
+    [InlineData("fi")]
+    public void EveryTextOnThePhoneScreens_HasATranslation(string code)
+    {
+        var mobile = Path.Combine(AppFolder, "..", "MasterSafe.Mobile");
+        var keys = File.ReadAllText(Path.Combine(mobile, "Languages", code + ".txt")).Replace("\r\n", "\n").Split('\n')
+            .Where(l => l.Length > 0 && l[0] != '#' && l.Contains(" => ", StringComparison.Ordinal))
+            .Select(l => l[..l.IndexOf(" => ", StringComparison.Ordinal)])
+            .ToHashSet();
+        var texts = Directory.GetFiles(Path.Combine(mobile, "Views"), "*.axaml").Append(Path.Combine(mobile, "App.axaml"))
+            .SelectMany(f => XamlAttribute().Matches(File.ReadAllText(f)))
+            .Select(m => m.Groups[2].Value.Replace("&amp;", "&", StringComparison.Ordinal).Replace("&quot;", "\"", StringComparison.Ordinal))
+            .Where(t => Letters().IsMatch(t) && !Neutral.Contains(t) && !PhoneNeutral.Contains(t) && !t.StartsWith("http", StringComparison.Ordinal))
+            .Distinct();
+        texts.Where(t => !keys.Contains(t)).Should().BeEmpty($"every text on the phone needs a {code} translation");
+    }
+
     [Fact]
     public void BothLanguages_TranslateTheSameTexts()
         => Keys("es").Should().BeEquivalentTo(Keys("fi"));

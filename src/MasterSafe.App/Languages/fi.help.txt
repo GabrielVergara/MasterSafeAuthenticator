@@ -183,13 +183,17 @@ Vie KeePassiin kirjoittaa .kdbx-tiedoston, joka aukeaa KeePassissa ja KeePassXC:
 
 Varmuuskopio ei korvaa palautusavainta: jos unohdat pääsalasanasi, vain palautuskopio tuo holvin takaisin. Katso seuraava aihe.
 
-### Sync between computers
-title: Synkronointi tietokoneiden välillä
-summary: Sama holvi tietokoneillasi ilman tiliä.
+### Sync between computers and phones
+title: Synkronointi tietokoneiden ja puhelimien välillä
+summary: Sama holvi tietokoneillasi ja puhelimillasi ilman tiliä.
 body:
 Synkronointi on pois päältä, kunnes otat sen käyttöön. Se toimii oman kansion tai oman WebDAV-palvelimen kautta, esimerkiksi kansiolla, jonka pilvilevy kopioi tietokoneidesi välillä.
 
 Avaa ensimmäisellä tietokoneella Varmuuskopio, valitse kansio tai palvelin kohdassa Synkronointi tietokoneiden välillä ja valitse Aloita synkronointi tältä tietokoneelta. MasterSafe tekee satunnaisen synkronointikoodin. Avaa toisella tietokoneella holvi, anna sama paikka, kirjoita koodi ja valitse Liity tällä koodilla. Kummallakin tietokoneella on oma pääsalasana ja oma avaustapa.
+
+Puhelin, jossa on MasterSafe Androidille, liittyy WebDAV-palvelimen kautta, koska se ei pääse tämän tietokoneen kansioon. Kun synkronointi on käytössä WebDAV-palvelimella, valitse kohdasta Synkronointi tietokoneiden välillä Lisää puhelin. QR-koodi ja PIN näkyvät 10 minuuttia. Avaa puhelimessa Synkronointi, napauta Skannaa tietokoneen QR-koodi ja kirjoita PIN. QR-koodi on salattu PIN-koodilla, joten pelkkä kuva siitä ei avaa mitään: näytä ne vain omalle puhelimellesi.
+
+Laitteet, jotka synkronoivat tämän holvin, näyttää jokaisen synkronoivan tietokoneen ja puhelimen sekä sen, milloin se lisättiin ja milloin se viimeksi nähtiin. Jokainen laite lisää itsensä synkronoidessaan. Poista ottaa laitteen pois luettelosta, mutta ei estä sitä synkronoimasta. Jos laite katoaa, valitse Luo uusi synkronointikoodi: kadonnut laite ei voi lukea mitään sen jälkeen lähetettyä. Muut tietokoneesi liittyvät sitten uudelleen uudella koodilla ja jokainen puhelin Lisää puhelin -toiminnolla.
 
 Sinne menee vain salattuja tiedostoja. Ne lukitsee synkronointikoodi, ei pääsalasanasi, joten varkaalla ei ole mitään arvattavaa. Asetuksesi, koodi ja palvelimen salasana eivät koskaan ole niissä. Säilytä koodia kuin salasanaa: joka saa sen ja pääsee tiedostoihin, voi lukea holvisi ja lisätä siihen kohteita.
 
@@ -198,7 +202,7 @@ Synkronoi nyt lukee, mitä muut tietokoneet kirjoittivat, ja yhdistää sen täh
 - Kun kohdetta on muutettu kahdella tietokoneella, uudempi otetaan käyttöön ja vanhempi jää historiaan.
 - Kohde poistuu vain, jos se on poistettu lopullisesti toisella tietokoneella eikä sitä ole sen jälkeen muutettu. Silloin se poistuu kaikkialta.
 
-Synkronointi vain lisää tiedostoja. Se ei koskaan korvaa tai poista mitään palvelimelta, joten varastettu palvelimen salasana ei voi tuhota siellä olevaa. Siksi vanhat tiedostot pysyvät, kunnes poistat ne palvelimen omilla työkaluilla, ja ne voi yhä lukea koodilla. Koodin vaihtamiseksi lopeta synkronointi kaikilla tietokoneilla ja aloita alusta; poista sitten vanhat tiedostot. Kansiossa MasterSafe säilyttää itse 20 uusinta tiedostoa.
+Synkronointi vain lisää tiedostoja. Se ei koskaan korvaa tai poista mitään palvelimelta, joten varastettu palvelimen salasana ei voi tuhota siellä olevaa. Siksi vanhat tiedostot pysyvät, kunnes poistat ne palvelimen omilla työkaluilla, ja ne voi yhä lukea koodilla. Koodin vaihtamiseksi valitse Luo uusi synkronointikoodi; poista sitten vanhat tiedostot. Kansiossa MasterSafe säilyttää itse 20 uusinta tiedostoa.
 
 Automaattinen synkronointi on valinnainen: se synkronoi avauksen jälkeen ja pian jokaisen muutoksen jälkeen, enintään 15 minuutin välein. Synkronointi ei ole varmuuskopio. Yhdellä tietokoneella tehty virhe kulkee muille, joten pidä myös palautuskopio.
 
@@ -236,6 +240,19 @@ Pääsalasanan lisäksi voit avata holvin:
 - FIDO2-suojausavain: avain laskee salaisuuden, joka ei koskaan poistu siitä. Se vaatii avaimen PIN-koodin ja kosketuksen. Useimmat nykyiset avaimet tukevat tähän tarvittavaa hmac-secret-ominaisuutta. Voit ottaa käyttöön enintään 5 avainta holvia kohden, joten varavain toimii, jos yksi katoaa: kosketa avattaessa sitä, joka sinulla on.
 
 Lisää tai poista ne Asetuksissa. Pääsalasana toimii aina eikä sitä voi poistaa. Pääsalasanan vaihtaminen antaa holville uuden salausavaimen, joten Windows Hello ja suojausavaimet poistetaan ja ne lisätään uudelleen. Windows ja avain itse rajoittavat väärien yritysten määrää Windows Hellolla tai avaimella.
+
+### Key file
+title: Avaintiedosto
+summary: Pieni tiedosto, jota tarvitaan pääsalasanan lisäksi.
+body:
+Avaintiedosto on pieni tiedosto (.mskey), jota holvi tarvitsee pääsalasanan lisäksi. Silloin holvitiedoston varastanut ei voi avata sitä pelkästään arvaamalla salasanan.
+
+- Käyttöönotto: Asetukset, Avaintiedosto, Luo avaintiedosto... Kirjoita pääsalasana ja valitse, minne tiedosto tallennetaan. Säilytä se erillään holvista, esimerkiksi USB-tikulla, ja pidä kopio turvallisessa paikassa.
+- Kirjautuminen: kirjautumisnäyttö pyytää tiedostoa. Valitse Valitse avaintiedosto...; MasterSafe muistaa, missä se on tällä tietokoneella.
+- Windows Hello, suojausavain ja palautusavain avaavat holvin edelleen ilman tiedostoa.
+- Muut tietokoneet ja puhelimet, jotka avaavat tämän holvin, tarvitsevat kopion tiedostosta. MasterSafe 1.9 ja vanhemmat eivät voi avata tällaista holvia ja ilmoittavat väärästä salasanasta, joten päivitä ne ensin.
+- Vaihda avaintiedosto... tekee uuden tiedoston, ja Lopeta avaintiedoston käyttö poistaa sen käytöstä. Molemmat kysyvät pääsalasanaa.
+- Jos tiedoston kaikki kopiot katoavat, pelkkä pääsalasana ei enää avaa holvia. Palautusavain avaa, joten pidä se tallessa.
 
 ### Privacy and locking
 title: Yksityisyys ja lukitus

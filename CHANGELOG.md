@@ -4,6 +4,13 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 
 ## Unreleased
 
+### Help
+- Desktop: the sync topic is now "Sync between computers and phones": Add a phone, the list of devices, Remove and
+  Make a new sync code. A new topic, "Key file", explains how to turn it on, sign in with it, replace it or stop using
+  it, and what happens if every copy is lost. In English, Spanish and Finnish.
+- Android: a new help topic, "Key file", on signing in to a vault that uses one.
+- A test now checks that every text on the phone's screens has a Spanish and a Finnish translation, as on the desktop.
+
 ### Android (test version)
 - 0.1.0-preview.20 (version code 20): the first build for the closed test in Google Play, as an app bundle signed with
   the same key as the APK, so a phone with the APK from GitHub can later update from Play without losing the vault.
