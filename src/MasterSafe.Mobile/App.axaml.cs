@@ -29,7 +29,9 @@ public sealed class App : Application
         if (ApplicationLifetime is ISingleViewApplicationLifetime single && Platform is not null)
         {
             Loc.Install();
-            Loc.Use(MobileSettings.Read(Path.Combine(Platform.DataFolder, MobileSettings.FileName)).Language, Platform.Language);
+            var settings = MobileSettings.Read(Path.Combine(Platform.DataFolder, MobileSettings.FileName));
+            Loc.Use(settings.Language, Platform.Language);
+            MobileTheme.Apply(settings.Theme, settings.Colour);
             // The screens sit in a holder, so a new language can build them again with every text read in it. The vault
             // stays as it is.
             var holder = new Decorator();

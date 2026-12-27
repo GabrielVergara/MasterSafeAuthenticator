@@ -110,13 +110,20 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>Which screen shows while unlocked.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowStart), nameof(ShowUnlock), nameof(ShowCodes), nameof(ShowPasswords), nameof(ShowAdd), nameof(ShowSync), nameof(ShowMore), nameof(ShowVaults), nameof(Title))]
+    [NotifyPropertyChangedFor(nameof(ShowStart), nameof(ShowUnlock), nameof(ShowCodes), nameof(ShowPasswords), nameof(ShowAdd), nameof(ShowSync), nameof(ShowMore), nameof(ShowVaults), nameof(Title),
+        nameof(ShowMoreMenu), nameof(ShowSettings), nameof(ShowHelp), nameof(ShowAbout))]
     private Screen _page;
 
     /// <summary>The title of the top bar.</summary>
     public string Title => Page switch
     {
-        Screen.More => IsUnlocked ? "More" : "About",
+        Screen.More => MorePage switch
+        {
+            MoreScreen.Settings => "Settings",
+            MoreScreen.Help => "Help",
+            MoreScreen.About => "About",
+            _ => "More",
+        },
         Screen.Vaults => "Vaults",
         _ when !IsUnlocked => "MasterSafe",
         Screen.Passwords => "Passwords",
@@ -195,6 +202,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Message = null;
         PendingDelete = null;
         CloseEntry();
+        MorePage = MoreScreen.Menu;
         Page = page;
     }
 
@@ -664,6 +672,12 @@ public sealed record MobileSettings
 
     /// <summary>The app's language: <c>System</c> (the phone's), <c>en</c>, <c>es</c> or <c>fi</c>.</summary>
     public string? Language { get; init; }
+
+    /// <summary>The look: <c>System</c>, <c>Light</c>, <c>Dark</c> or <c>HighContrast</c>.</summary>
+    public string? Theme { get; init; }
+
+    /// <summary>The colour: <c>Teal</c> (MasterSafe's) or <c>Blue</c>.</summary>
+    public string? Colour { get; init; }
 
     /// <summary>The file name in the app's data folder.</summary>
     public const string FileName = "mobile-settings.json";

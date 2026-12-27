@@ -21,6 +21,10 @@ public sealed partial class SettingsViewModel : ViewModelBase
     private AppTheme _selectedTheme = AppTheme.System;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanChooseColour))]
+    private AppColour _selectedColour = AppColour.Teal;
+
+    [ObservableProperty]
     private bool _minimizeToTray = true;
 
     [ObservableProperty]
@@ -74,6 +78,12 @@ public sealed partial class SettingsViewModel : ViewModelBase
     private string? _passwordChangeStatus;
 
     public IReadOnlyList<AppTheme> Themes { get; } = [AppTheme.System, AppTheme.Light, AppTheme.Dark, AppTheme.HighContrast];
+
+    /// <summary>The colours of the light and dark themes.</summary>
+    public IReadOnlyList<AppColour> Colours { get; } = [AppColour.Teal, AppColour.Blue];
+
+    /// <summary>High contrast has its own colours, so the colour choice does not apply.</summary>
+    public bool CanChooseColour => SelectedTheme != AppTheme.HighContrast;
 
     /// <summary>
     /// Performs the change (current, new) and returns null on success or an error message.
@@ -137,6 +147,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         {
             var saved = store.Load();
             _selectedTheme = saved.Theme;
+            _selectedColour = Enum.IsDefined(saved.Colour) ? saved.Colour : AppColour.Teal;
             _minimizeToTray = saved.MinimizeToTray;
             _autoLockMinutes = saved.AutoLockMinutes;
             _lockOnSessionLock = saved.LockOnSessionLock;
@@ -161,7 +172,14 @@ public sealed partial class SettingsViewModel : ViewModelBase
 
     partial void OnSelectedThemeChanged(AppTheme value)
     {
-        App.ApplyTheme(value);
+        App.ApplyTheme(value, SelectedColour);
+        OnPropertyChanged(nameof(CanChooseColour));
+        SaveSettings();
+    }
+
+    partial void OnSelectedColourChanged(AppColour value)
+    {
+        App.ApplyTheme(SelectedTheme, value);
         SaveSettings();
     }
 
@@ -305,6 +323,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
             // Load first so settings owned by other screens (recovery key, vault list) are kept.
             var settings = _store.Load();
             settings.Theme = SelectedTheme;
+            settings.Colour = SelectedColour;
             settings.MinimizeToTray = MinimizeToTray;
             settings.AutoLockMinutes = AutoLockMinutes;
             settings.ClipboardClearSeconds = SelectedClipboardDelay.Seconds;
@@ -330,7 +349,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void ApplyCurrentTheme() => App.ApplyTheme(SelectedTheme);
+    private void ApplyCurrentTheme() => App.ApplyTheme(SelectedTheme, SelectedColour);
 
     /// <summary>Describes the key-derivation settings of the master password slot, for example "128 MiB, 3 passes".</summary>
     [ObservableProperty]

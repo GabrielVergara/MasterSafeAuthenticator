@@ -60,7 +60,17 @@ public sealed class AutofillActivity : Activity
         var pad = (int)(20 * (Resources?.DisplayMetrics?.Density ?? 2));
         var layout = new LinearLayout(this) { Orientation = Orientation.Vertical };
         layout.SetPadding(pad, pad, pad, pad);
-        layout.AddView(new TextView(this) { Text = "MasterSafe", TextSize = 20 });
+        // MasterSafe's icon beside the title, so it is clear the list comes from MasterSafe.
+        var title = new TextView(this) { Text = "MasterSafe", TextSize = 20, Gravity = GravityFlags.CenterVertical };
+        if (Resources?.GetDrawable(Resource.Mipmap.appicon, Theme) is { } icon)
+        {
+            var size = (int)(32 * (Resources.DisplayMetrics?.Density ?? 2));
+            icon.SetBounds(0, 0, size, size);
+            title.SetCompoundDrawablesRelative(icon, null, null, null);
+            title.CompoundDrawablePadding = pad / 2;
+        }
+
+        layout.AddView(title);
         _status = new TextView(this);
         _status.SetPadding(0, pad / 2, 0, pad / 2);
         layout.AddView(_status);

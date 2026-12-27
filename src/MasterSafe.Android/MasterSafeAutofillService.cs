@@ -112,7 +112,8 @@ public sealed class MasterSafeAutofillService : AutofillService
 
         // Shown when the person holds the suggestion: it opens MasterSafe, nothing else.
         var attribution = PendingIntent.GetActivity(this, 0, new Intent(this, typeof(MainActivity)), PendingIntentFlags.Immutable)!;
-        if (AndroidX.AutoFill.Inline.V1.InlineSuggestionUi.NewContentBuilder(attribution).SetTitle(text).Build()
+        if (AndroidX.AutoFill.Inline.V1.InlineSuggestionUi.NewContentBuilder(attribution).SetTitle(text)
+            .SetStartIcon(global::Android.Graphics.Drawables.Icon.CreateWithResource(this, Resource.Mipmap.appicon)!).Build()
             is not AndroidX.AutoFill.Inline.V1.InlineSuggestionUi.Content { Slice: { } slice })
         {
             return null;

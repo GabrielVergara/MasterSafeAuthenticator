@@ -261,7 +261,8 @@ Jos holvi näyttää vanhemmalta kuin viimeksi tällä tietokoneella käytetty k
 title: Asetukset ja ilmoitusalue
 summary: Teemat, muistutukset ja ilmoitusalue.
 body:
-- Teema: Järjestelmä, Vaalea, Tumma tai Korkea kontrasti, otetaan käyttöön heti.
+- Teema: Järjestelmä, Vaalea, Tumma tai Korkea kontrasti, otetaan käyttöön heti. Väri: MasterSafen sinivihreä tai sininen;
+  sininen, varoituksissa oranssi, erottuu paremmin värisokeille.
 - Kieli: englanti, espanja tai suomi. Vaihtuu kokonaan, kun MasterSafe käynnistetään uudelleen.
 - Salasanasuojauksen vahvuus: "Testaa ja vahvista" mittaa tämän tietokoneen ja tekee pääsalasanasi arvaamisesta niin hidasta kuin mahdollista, kun avaus kestää silti noin sekunnin. Vahvista kirjoittamalla pääsalasanasi. Mikään muu ei muutu.
 - Muistutukset: näytä tai piilota koodisivun ilmoitukset (palautusavain, varmuuskopiot, päivitykset).

@@ -952,3 +952,9 @@ New sync code made. Your other computers must join again with it, and a phone wi
 
 # The code of the same site, in an open password
 Sign-in code => Código de inicio de sesión
+
+# Theme colour
+Colour => Color
+MasterSafe teal => Verde azulado MasterSafe
+Blue (easier with colour blindness) => Azul (mejor con daltonismo)
+Blue, with orange for warnings, is easier to tell apart for people with colour blindness. High contrast has its own colours. => El azul, con naranja para los avisos, se distingue mejor si se tiene daltonismo. El alto contraste tiene sus propios colores.

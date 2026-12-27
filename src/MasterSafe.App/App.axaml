@@ -64,6 +64,55 @@
           <Color x:Key="SystemAccentColorDark2">#E6BF00</Color>
           <Color x:Key="SystemAccentColorDark3">#CCA900</Color>
         </ResourceDictionary>
+        <!-- Blue, with orange for warnings: apart for red-green and blue-yellow colour blindness; the phone has the same. -->
+        <ResourceDictionary x:Key="{x:Static local:App.BlueLightVariant}">
+          <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#A64400" />
+          <SolidColorBrush x:Key="TileBorderBrush" Color="Transparent" />
+          <SolidColorBrush x:Key="CodeBrush" Color="#12263A" />
+          <SolidColorBrush x:Key="TimerBrush" Color="#0A4F94" />
+          <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E6EEF8" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#CCDDF1" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#0B5CAD" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#0B5CAD" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#0B5CAD" />
+          <SolidColorBrush x:Key="ButtonForeground" Color="#0A4F94" />
+          <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#0A4F94" />
+          <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#0A4F94" />
+          <Color x:Key="SystemAccentColor">#0B5CAD</Color>
+          <Color x:Key="SystemAccentColorLight1">#2F7BD0</Color>
+          <Color x:Key="SystemAccentColorLight2">#5E9BE0</Color>
+          <Color x:Key="SystemAccentColorLight3">#A9C9EF</Color>
+          <Color x:Key="SystemAccentColorDark1">#0A4F94</Color>
+          <Color x:Key="SystemAccentColorDark2">#083F78</Color>
+          <Color x:Key="SystemAccentColorDark3">#06305C</Color>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="{x:Static local:App.BlueDarkVariant}">
+          <SolidColorBrush x:Key="CardBrush" Color="#142034" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#26364F" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#FFA24D" />
+          <SolidColorBrush x:Key="TileBorderBrush" Color="Transparent" />
+          <SolidColorBrush x:Key="CodeBrush" Color="#E8F1F2" />
+          <SolidColorBrush x:Key="TimerBrush" Color="#8CC2FF" />
+          <SolidColorBrush x:Key="ButtonBackground" Color="#142034" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#1B2C45" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#23395A" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#5AA2F5" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#5AA2F5" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#5AA2F5" />
+          <SolidColorBrush x:Key="ButtonForeground" Color="#A9CFFF" />
+          <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#A9CFFF" />
+          <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#A9CFFF" />
+          <Color x:Key="SystemAccentColor">#5AA2F5</Color>
+          <Color x:Key="SystemAccentColorLight1">#74B2F8</Color>
+          <Color x:Key="SystemAccentColorLight2">#9CC8FA</Color>
+          <Color x:Key="SystemAccentColorLight3">#C7DFFC</Color>
+          <Color x:Key="SystemAccentColorDark1">#3E8CE6</Color>
+          <Color x:Key="SystemAccentColorDark2">#2B73C7</Color>
+          <Color x:Key="SystemAccentColorDark3">#1F5AA0</Color>
+        </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>
   </Application.Resources>

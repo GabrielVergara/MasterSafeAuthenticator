@@ -1,5 +1,6 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:MasterSafe.Mobile.Services"
              x:Class="MasterSafe.Mobile.App"
              RequestedThemeVariant="Default">
   <Application.Resources>
@@ -55,6 +56,105 @@
           <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#0B1620" />
           <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#0B1620" />
         </ResourceDictionary>
+        <!-- Blue, with orange for warnings: apart for red-green and blue-yellow colour blindness. Each text and button
+             colour has at least 4.5:1 contrast with what is behind it. -->
+        <ResourceDictionary x:Key="{x:Static services:MobileTheme.BlueLight}">
+          <SolidColorBrush x:Key="PageBrush" Color="#F3F6FB" />
+          <SolidColorBrush x:Key="BarBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#0A4F94" />
+          <SolidColorBrush x:Key="MutedBrush" Color="#56657A" />
+          <SolidColorBrush x:Key="RingTrackBrush" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#A64400" />
+          <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E6EEF8" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#CCDDF1" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#0B5CAD" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#0B5CAD" />
+          <SolidColorBrush x:Key="ButtonForeground" Color="#0A4F94" />
+          <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#0A4F94" />
+          <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#0A4F94" />
+          <SolidColorBrush x:Key="AccentButtonBackground" Color="#0B5CAD" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#0A4F94" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#083F78" />
+          <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
+          <Color x:Key="SystemAccentColor">#0B5CAD</Color>
+          <Color x:Key="SystemAccentColorLight1">#2F7BD0</Color>
+          <Color x:Key="SystemAccentColorLight2">#5E9BE0</Color>
+          <Color x:Key="SystemAccentColorLight3">#A9C9EF</Color>
+          <Color x:Key="SystemAccentColorDark1">#0A4F94</Color>
+          <Color x:Key="SystemAccentColorDark2">#083F78</Color>
+          <Color x:Key="SystemAccentColorDark3">#06305C</Color>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="{x:Static services:MobileTheme.BlueDark}">
+          <SolidColorBrush x:Key="PageBrush" Color="#0D1624" />
+          <SolidColorBrush x:Key="BarBrush" Color="#142034" />
+          <SolidColorBrush x:Key="CardBrush" Color="#142034" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#26364F" />
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#8CC2FF" />
+          <SolidColorBrush x:Key="MutedBrush" Color="#A3B3C7" />
+          <SolidColorBrush x:Key="RingTrackBrush" Color="#26364F" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#FFA24D" />
+          <SolidColorBrush x:Key="ButtonBackground" Color="#142034" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#1B2C45" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#23395A" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#26364F" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#5AA2F5" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#5AA2F5" />
+          <SolidColorBrush x:Key="ButtonForeground" Color="#A9CFFF" />
+          <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#A9CFFF" />
+          <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#A9CFFF" />
+          <SolidColorBrush x:Key="AccentButtonBackground" Color="#5AA2F5" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#74B2F8" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#3E8CE6" />
+          <SolidColorBrush x:Key="AccentButtonForeground" Color="#0B1620" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#0B1620" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#0B1620" />
+          <Color x:Key="SystemAccentColor">#5AA2F5</Color>
+          <Color x:Key="SystemAccentColorLight1">#74B2F8</Color>
+          <Color x:Key="SystemAccentColorLight2">#9CC8FA</Color>
+          <Color x:Key="SystemAccentColorLight3">#C7DFFC</Color>
+          <Color x:Key="SystemAccentColorDark1">#3E8CE6</Color>
+          <Color x:Key="SystemAccentColorDark2">#2B73C7</Color>
+          <Color x:Key="SystemAccentColorDark3">#1F5AA0</Color>
+        </ResourceDictionary>
+        <!-- High contrast: white on black, yellow for actions, as on the computer. -->
+        <ResourceDictionary x:Key="{x:Static services:MobileTheme.HighContrast}">
+          <SolidColorBrush x:Key="PageBrush" Color="#000000" />
+          <SolidColorBrush x:Key="BarBrush" Color="#000000" />
+          <SolidColorBrush x:Key="CardBrush" Color="#000000" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#FFD400" />
+          <SolidColorBrush x:Key="MutedBrush" Color="#E0E0E0" />
+          <SolidColorBrush x:Key="RingTrackBrush" Color="#5A5A5A" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#FF8A80" />
+          <SolidColorBrush x:Key="ButtonBackground" Color="#000000" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#1A1A1A" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#333333" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#FFD400" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#FFD400" />
+          <SolidColorBrush x:Key="ButtonForeground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonBackground" Color="#FFD400" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#FFE55C" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#E6BF00" />
+          <SolidColorBrush x:Key="AccentButtonForeground" Color="#000000" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#000000" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#000000" />
+          <Color x:Key="SystemAccentColor">#FFD400</Color>
+          <Color x:Key="SystemAccentColorLight1">#FFE55C</Color>
+          <Color x:Key="SystemAccentColorLight2">#FFF099</Color>
+          <Color x:Key="SystemAccentColorLight3">#FFF7CC</Color>
+          <Color x:Key="SystemAccentColorDark1">#FFD400</Color>
+          <Color x:Key="SystemAccentColorDark2">#E6BF00</Color>
+          <Color x:Key="SystemAccentColorDark3">#CCA900</Color>
+        </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
 
       <!-- Line icons on a 24 by 24 grid, drawn for MasterSafe. -->
@@ -67,6 +167,10 @@
       <StreamGeometry x:Key="IconSync">M20,12 A8,8 0 0 1 6.3,17.7 M4,12 A8,8 0 0 1 17.7,6.3 M17.7,2.5 L17.7,6.3 L13.9,6.3 M6.3,21.5 L6.3,17.7 L10.1,17.7</StreamGeometry>
       <StreamGeometry x:Key="IconMore">M5,12 L5.01,12 M12,12 L12.01,12 M19,12 L19.01,12</StreamGeometry>
       <StreamGeometry x:Key="IconTrash">M4,7 L20,7 M9,7 L9,4 L15,4 L15,7 M6,7 L7,20 L17,20 L18,7 M10,11 L10,16 M14,11 L14,16</StreamGeometry>
+      <StreamGeometry x:Key="IconSettings">M4,7 L20,7 M4,17 L20,17 M9,4 L9,10 M15,14 L15,20</StreamGeometry>
+      <StreamGeometry x:Key="IconHelp">M3,12 A9,9 0 1 0 21,12 A9,9 0 1 0 3,12 Z M9.5,9.5 A2.5,2.5 0 1 1 13,11.8 C12.3,12.2 12,12.7 12,13.5 M12,17 L12.01,17</StreamGeometry>
+      <StreamGeometry x:Key="IconInfo">M3,12 A9,9 0 1 0 21,12 A9,9 0 1 0 3,12 Z M12,11 L12,17 M12,7.5 L12.01,7.5</StreamGeometry>
+      <StreamGeometry x:Key="IconNext">M9,6 L15,12 L9,18</StreamGeometry>
       <StreamGeometry x:Key="IconFingerprint">M6,9 A6.5,6.5 0 0 1 18,9 M5,14 A7,7 0 0 0 7,18 M12,8.5 A3,3 0 0 1 15,11.5 L15,13 A6,6 0 0 0 17,18 M9,11.5 A3,3 0 0 1 9.6,9.8 M9,11.5 L9,13 A8,8 0 0 0 11,19.5 M12,12 L12,14 A7,7 0 0 0 14,20</StreamGeometry>
     </ResourceDictionary>
   </Application.Resources>

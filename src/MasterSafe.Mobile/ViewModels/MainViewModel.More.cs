@@ -78,6 +78,70 @@ public sealed partial class MainViewModel
         }
     }
 
+    /// <summary>The pages under More.</summary>
+    public enum MoreScreen
+    {
+        Menu,
+        Settings,
+        Help,
+        About,
+    }
+
+    /// <summary>Which page of More shows: its menu, Settings, Help or About.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowMoreMenu), nameof(ShowSettings), nameof(ShowHelp), nameof(ShowAbout), nameof(Title))]
+    private MoreScreen _morePage;
+
+    public bool ShowMoreMenu => ShowMore && MorePage == MoreScreen.Menu;
+
+    public bool ShowSettings => ShowMore && MorePage == MoreScreen.Settings;
+
+    public bool ShowHelp => ShowMore && MorePage == MoreScreen.Help;
+
+    public bool ShowAbout => ShowMore && MorePage == MoreScreen.About;
+
+    /// <summary>Opens a page of More; from the start and sign-in screens too.</summary>
+    [RelayCommand]
+    private void OpenMore(MoreScreen page)
+    {
+        Show(Screen.More);
+        MorePage = page;
+    }
+
+    /// <summary>The look chosen in Settings: System, Light, Dark or HighContrast.</summary>
+    public string ThemeMode => MobileTheme.ModeOf(_settings.Theme);
+
+    /// <summary>The colour chosen in Settings: Teal or Blue.</summary>
+    public string ThemeColour => MobileTheme.ColourOf(_settings.Colour);
+
+    /// <summary>High contrast has its own colours, so the colour choice does not apply.</summary>
+    public bool CanChooseColour => ThemeMode != "HighContrast";
+
+    [RelayCommand]
+    private void ChooseTheme(string mode)
+    {
+        if (MobileTheme.Modes.Contains(mode) && mode != ThemeMode)
+        {
+            _settings = _settings with { Theme = mode };
+            SaveSettings();
+            MobileTheme.Apply(ThemeMode, ThemeColour);
+            OnPropertyChanged(nameof(ThemeMode));
+            OnPropertyChanged(nameof(CanChooseColour));
+        }
+    }
+
+    [RelayCommand]
+    private void ChooseColour(string colour)
+    {
+        if (MobileTheme.Colours.Contains(colour) && colour != ThemeColour)
+        {
+            _settings = _settings with { Colour = colour };
+            SaveSettings();
+            MobileTheme.Apply(ThemeMode, ThemeColour);
+            OnPropertyChanged(nameof(ThemeColour));
+        }
+    }
+
     /// <summary>The language chosen in More: <c>System</c>, <c>en</c> or <c>es</c>.</summary>
     public string Language => _settings.Language ?? "System";
 

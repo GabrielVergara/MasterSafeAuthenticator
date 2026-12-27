@@ -113,7 +113,8 @@
             <TextBlock Classes="hint" Text="To use the vault from your computer, make a vault here with any master password, then open Sync and join with the computer's sync code. The accounts come over by themselves." />
             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
               <Button Content="Vaults" Command="{Binding OpenVaultsCommand}" />
-              <Button Content="About" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.More}" />
+              <Button Content="Help" Command="{Binding OpenMoreCommand}" CommandParameter="{x:Static vm:MainViewModel+MoreScreen.Help}" />
+              <Button Content="More" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.More}" />
             </StackPanel>
           </StackPanel>
           <StackPanel Spacing="12" IsVisible="{Binding IsCreating}">
@@ -156,7 +157,8 @@
           <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
           <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
             <Button Content="Vaults" Command="{Binding OpenVaultsCommand}" />
-            <Button Content="About" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.More}" />
+            <Button Content="Help" Command="{Binding OpenMoreCommand}" CommandParameter="{x:Static vm:MainViewModel+MoreScreen.Help}" />
+            <Button Content="More" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.More}" />
           </StackPanel>
         </StackPanel>
       </ScrollViewer>
@@ -500,22 +502,113 @@
         </StackPanel>
       </ScrollViewer>
 
-      <!-- More: fingerprint unlock and About -->
+      <!-- More: a menu of Settings, Vaults, Help and About; open from the start and sign-in screens too -->
       <ScrollViewer IsVisible="{Binding ShowMore}">
         <StackPanel Spacing="12">
-          <Button Content="Back" HorizontalAlignment="Left" IsVisible="{Binding !IsUnlocked}"
-                  Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Codes}" />
+          <Button Content="Back" HorizontalAlignment="Left" IsVisible="{Binding !ShowMoreMenu}"
+                  Command="{Binding OpenMoreCommand}" CommandParameter="{x:Static vm:MainViewModel+MoreScreen.Menu}" />
+          <Button Content="Back" HorizontalAlignment="Left"
+                  Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Codes}">
+            <Button.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="ShowMoreMenu" />
+                <Binding Path="!IsUnlocked" />
+              </MultiBinding>
+            </Button.IsVisible>
+          </Button>
 
-          <Border Classes="card" Padding="14" IsVisible="{Binding IsUnlocked}">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-              <StackPanel Spacing="2" VerticalAlignment="Center">
-                <TextBlock Text="Vaults" FontWeight="SemiBold" FontSize="16" />
-                <TextBlock Tag="data" Classes="muted" Text="{Binding VaultName}" TextTrimming="CharacterEllipsis" />
-              </StackPanel>
-              <Button Grid.Column="1" Content="Change or add" Command="{Binding OpenVaultsCommand}" VerticalAlignment="Center" />
-            </Grid>
+          <StackPanel Spacing="4" IsVisible="{Binding ShowMoreMenu}">
+            <Button Classes="plain" Command="{Binding OpenMoreCommand}" CommandParameter="{x:Static vm:MainViewModel+MoreScreen.Settings}">
+              <Border Classes="card" Padding="14">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                  <Path Classes="icon" Data="{StaticResource IconSettings}" Stroke="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="Settings" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock Classes="muted" Text="Look, language, locking, fingerprint and autofill" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Path Grid.Column="2" Classes="icon" Data="{StaticResource IconNext}" Stroke="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
+            </Button>
+            <Button Classes="plain" Command="{Binding OpenVaultsCommand}" CommandParameter="{x:Null}">
+              <Border Classes="card" Padding="14">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                  <Path Classes="icon" Data="{StaticResource IconLock}" Stroke="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="Vaults" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock Tag="data" Classes="muted" Text="{Binding VaultName}" TextTrimming="CharacterEllipsis" IsVisible="{Binding IsUnlocked}" />
+                    <TextBlock Classes="muted" Text="Several vaults on this phone" IsVisible="{Binding !IsUnlocked}" />
+                  </StackPanel>
+                  <Path Grid.Column="2" Classes="icon" Data="{StaticResource IconNext}" Stroke="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
+            </Button>
+            <Button Classes="plain" Command="{Binding OpenMoreCommand}" CommandParameter="{x:Static vm:MainViewModel+MoreScreen.Help}">
+              <Border Classes="card" Padding="14">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                  <Path Classes="icon" Data="{StaticResource IconHelp}" Stroke="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="Help" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock Classes="muted" Text="How the vault works, step by step" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Path Grid.Column="2" Classes="icon" Data="{StaticResource IconNext}" Stroke="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
+            </Button>
+            <Button Classes="plain" Command="{Binding OpenMoreCommand}" CommandParameter="{x:Static vm:MainViewModel+MoreScreen.About}">
+              <Border Classes="card" Padding="14">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                  <Path Classes="icon" Data="{StaticResource IconInfo}" Stroke="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="About" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock Classes="muted" Text="Version, author and links" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Path Grid.Column="2" Classes="icon" Data="{StaticResource IconNext}" Stroke="{DynamicResource MutedBrush}" VerticalAlignment="Center" />
+                </Grid>
+              </Border>
+            </Button>
+          </StackPanel>
+
+          <!-- Settings: the look and language always; the rest while unlocked -->
+          <StackPanel Spacing="12" IsVisible="{Binding ShowSettings}">
+          <Border Classes="card" Padding="14">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Appearance" FontWeight="SemiBold" FontSize="16" />
+              <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <RadioButton GroupName="Theme" Content="Phone setting" Command="{Binding ChooseThemeCommand}" CommandParameter="System"
+                             IsChecked="{Binding ThemeMode, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=System}" />
+                <RadioButton GroupName="Theme" Content="Light" Command="{Binding ChooseThemeCommand}" CommandParameter="Light"
+                             IsChecked="{Binding ThemeMode, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Light}" />
+                <RadioButton GroupName="Theme" Content="Dark" Command="{Binding ChooseThemeCommand}" CommandParameter="Dark"
+                             IsChecked="{Binding ThemeMode, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Dark}" />
+                <RadioButton GroupName="Theme" Content="High contrast" Command="{Binding ChooseThemeCommand}" CommandParameter="HighContrast"
+                             IsChecked="{Binding ThemeMode, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=HighContrast}" />
+              </WrapPanel>
+              <TextBlock Text="Colour" FontWeight="SemiBold" Margin="0,4,0,0" />
+              <WrapPanel ItemSpacing="8" LineSpacing="8" IsEnabled="{Binding CanChooseColour}">
+                <RadioButton GroupName="Colour" Content="MasterSafe teal" Command="{Binding ChooseColourCommand}" CommandParameter="Teal"
+                             IsChecked="{Binding ThemeColour, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Teal}" />
+                <RadioButton GroupName="Colour" Content="Blue" Command="{Binding ChooseColourCommand}" CommandParameter="Blue"
+                             IsChecked="{Binding ThemeColour, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Blue}" />
+              </WrapPanel>
+              <TextBlock Classes="hint" Text="Blue, with orange for warnings, is easier to tell apart for people with colour blindness. High contrast has its own colours." />
+            </StackPanel>
           </Border>
-
+          <Border Classes="card" Padding="14">
+            <StackPanel Spacing="8">
+              <TextBlock Text="Language" FontWeight="SemiBold" FontSize="16" />
+              <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <RadioButton GroupName="Language" Content="Phone language" Command="{Binding ChooseLanguageCommand}" CommandParameter="System"
+                             IsChecked="{Binding Language, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=System}" />
+                <RadioButton GroupName="Language" Tag="data" Content="English" Command="{Binding ChooseLanguageCommand}" CommandParameter="en"
+                             IsChecked="{Binding Language, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=en}" />
+                <RadioButton GroupName="Language" Tag="data" Content="Español" Command="{Binding ChooseLanguageCommand}" CommandParameter="es"
+                             IsChecked="{Binding Language, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=es}" />
+                <RadioButton GroupName="Language" Tag="data" Content="Suomi" Command="{Binding ChooseLanguageCommand}" CommandParameter="fi"
+                             IsChecked="{Binding Language, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=fi}" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
           <Border Classes="card" Padding="14" IsVisible="{Binding IsUnlocked}">
             <StackPanel Spacing="8">
               <StackPanel Orientation="Horizontal" Spacing="10">
@@ -570,23 +663,77 @@
               <Button Classes="accent" Content="Turn on" Command="{Binding TurnOnAutofillCommand}" IsVisible="{Binding !IsAutofillOn}" />
             </StackPanel>
           </Border>
+          <TextBlock Classes="hint" IsVisible="{Binding !IsUnlocked}"
+                       Text="Unlock the vault to change locking, fingerprint unlock and filling in other apps." />
+          </StackPanel>
 
-          <Border Classes="card" Padding="14">
-            <StackPanel Spacing="8">
-              <TextBlock Text="Language" FontWeight="SemiBold" FontSize="16" />
-              <WrapPanel ItemSpacing="8" LineSpacing="8">
-                <RadioButton GroupName="Language" Content="Phone language" Command="{Binding ChooseLanguageCommand}" CommandParameter="System"
-                             IsChecked="{Binding Language, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=System}" />
-                <RadioButton GroupName="Language" Tag="data" Content="English" Command="{Binding ChooseLanguageCommand}" CommandParameter="en"
-                             IsChecked="{Binding Language, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=en}" />
-                <RadioButton GroupName="Language" Tag="data" Content="Español" Command="{Binding ChooseLanguageCommand}" CommandParameter="es"
-                             IsChecked="{Binding Language, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=es}" />
-                <RadioButton GroupName="Language" Tag="data" Content="Suomi" Command="{Binding ChooseLanguageCommand}" CommandParameter="fi"
-                             IsChecked="{Binding Language, Mode=OneWay, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=fi}" />
-              </WrapPanel>
-            </StackPanel>
-          </Border>
+          <!-- Help: how the vault works, step by step -->
+          <StackPanel Spacing="8" IsVisible="{Binding ShowHelp}">
+            <TextBlock Classes="hint" Text="Tap a topic to read it." />
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <Expander.Header>
+                <TextBlock Text="What MasterSafe keeps" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </Expander.Header>
+              <TextBlock Text="Your sign-in codes and passwords are kept in a vault: one file, encrypted on this phone with your master password. Nothing leaves the phone unless you turn on sync with your own server." TextWrapping="Wrap" />
+            </Expander>
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <Expander.Header>
+                <TextBlock Text="The master password" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </Expander.Header>
+              <TextBlock Text="It is the only key to the vault. Nobody can reset it, not even the author, so write it down and keep it somewhere safe. Fingerprint or PIN unlock is a shortcut: after a new fingerprint is added, the master password is asked again." TextWrapping="Wrap" />
+            </Expander>
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <Expander.Header>
+                <TextBlock Text="Add a sign-in code" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </Expander.Header>
+              <TextBlock Text="On Codes, tap the scan button and point the camera at the site's QR code, or tap + and type the secret key the site shows. A Google Authenticator export QR code brings all its accounts at once. Tap a code to copy it; it changes every 30 seconds." TextWrapping="Wrap" />
+            </Expander>
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <Expander.Header>
+                <TextBlock Text="Passwords" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </Expander.Header>
+              <TextBlock Text="On Passwords, + adds a password; the generator makes a strong one. Open a password to copy its user name or password, or to change or delete it. When the site also has a sign-in code, it shows under the password." TextWrapping="Wrap" />
+            </Expander>
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <Expander.Header>
+                <TextBlock Text="Fill in other apps and sites" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </Expander.Header>
+              <TextBlock Text="In Settings, Fill passwords in other apps, tap Turn on and choose MasterSafe. On a sign-in screen, tap Fill with MasterSafe (it has the MasterSafe icon), then your fingerprint or PIN, then the password. A verification code field offers Fill the code with MasterSafe. After you sign in somewhere new, the phone asks whether to save it in MasterSafe." TextWrapping="Wrap" />
+            </Expander>
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <Expander.Header>
+                <TextBlock Text="Use the same vault as your computer" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </Expander.Header>
+              <TextBlock Text="On the computer, open Backup, Sync, Add a phone. On the phone, open Sync, tap Scan the computer's QR code and type the PIN the computer shows. After that, changes go both ways through your own WebDAV server." TextWrapping="Wrap" />
+            </Expander>
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <Expander.Header>
+                <TextBlock Text="Several vaults" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </Expander.Header>
+              <TextBlock Text="Under More, Vaults, add another vault, open it, rename it or remove it. Each has its own master password. Filling in other apps uses the vault opened last." TextWrapping="Wrap" />
+            </Expander>
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <Expander.Header>
+                <TextBlock Text="Locking" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </Expander.Header>
+              <TextBlock Text="The vault locks when you leave the app, or after the time chosen in Settings, and at once when the screen turns off. The lock button at the top locks it now. The clipboard is emptied when it locks." TextWrapping="Wrap" />
+            </Expander>
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <Expander.Header>
+                <TextBlock Text="If you lose the phone" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </Expander.Header>
+              <TextBlock Text="The vault cannot be opened without the master password. Keep another copy, on your computer through sync or as a backup file: a lost phone with no other copy means the codes are lost. Keep the recovery codes each site gives you, too." TextWrapping="Wrap" />
+            </Expander>
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <Expander.Header>
+                <TextBlock Text="Colours and contrast" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </Expander.Header>
+              <TextBlock Text="In Settings, Appearance, choose light, dark or high contrast, in MasterSafe's teal or in blue. Blue, with orange for warnings, is easier to tell apart for people with colour blindness." TextWrapping="Wrap" />
+            </Expander>
+          </StackPanel>
 
+          <!-- About -->
+          <StackPanel Spacing="12" IsVisible="{Binding ShowAbout}">
           <Border Classes="card" Padding="14">
             <StackPanel Spacing="12">
               <StackPanel Orientation="Horizontal" Spacing="14">
@@ -616,6 +763,7 @@
                   Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static vm:MainViewModel.WebsiteUrl}" />
           <TextBlock Classes="muted" Text="{Binding Copyright}" />
           <TextBlock Classes="muted" Text="Free for personal, non-commercial use. See the licence for the terms." FontSize="12" TextWrapping="Wrap" />
+          </StackPanel>
         </StackPanel>
       </ScrollViewer>
     </Panel>

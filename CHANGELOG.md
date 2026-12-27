@@ -20,6 +20,9 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   adds itself when it syncs, and writes its line again only when it sends a change, or once a month, so the server does
   not fill up. A device can be removed from the list, and **Make a new sync code** shuts all the others out: files sent
   after that need the new code, so each kept computer joins again and a phone is added again.
+- Settings, **Colour**: MasterSafe's teal or **blue**. Blue, with orange for warnings, is easier to tell apart for people
+  with red-green or blue-yellow colour blindness. It works with light, dark and "Follow the system"; high contrast keeps
+  its own colours. Its contrast is checked by a test, as for the other themes. The phone has the same.
 - Passwords: a password whose site also has a sign-in code shows the live code under it, with Copy code, so both are
   in one place. The phone does the same.
 - Codes show the site's icon when a password of the same site has one (by its name or address), on the computer and on
@@ -66,6 +69,14 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   fingerprint or PIN before anything is written. The same site and user name updates that password and keeps the old
   one in its history. A sign-in from an app is kept as `androidapp://<package>` and offered first for that app only. The
   password waits only in the app's memory, for at most two minutes.
+- **More is a menu**: Settings (look, colour, language, locking, fingerprint unlock, autofill), Vaults, Help and About.
+  Help and More are also on the start and sign-in screens.
+- **Help on the phone**: ten short topics, step by step: what the vault keeps, the master password, adding codes,
+  passwords, filling in other apps, using the computer's vault, several vaults, locking, a lost phone, colours.
+- **Themes on the phone**: the phone's setting, light, dark or high contrast, in MasterSafe's teal or in blue (easier
+  with colour blindness), as on the computer.
+- The "Fill with MasterSafe" offer, the keyboard suggestion and the list of passwords show MasterSafe's icon, so it is
+  clear where the password comes from.
 - **Add and change passwords on the phone**: Passwords, + adds one; an open password has Change and Delete (deleted
   ones go to the recycle bin, as on the computer). The generator makes a strong password. Changes sync like any other.
 - Starting the app shows only MasterSafe's colour, then its own start screen, without the system's icon screen first.

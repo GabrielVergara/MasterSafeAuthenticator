@@ -652,6 +652,54 @@ public sealed class MobileTests : IDisposable
     }
 
     [Fact]
+    public void The_look_and_colour_chosen_in_Settings_are_kept_and_unknown_ones_ignored()
+    {
+        var app = NewApp();
+        app.ThemeMode.Should().Be("System");
+        app.ThemeColour.Should().Be("Teal");
+
+        app.ChooseThemeCommand.Execute("Purple");
+        app.ChooseColourCommand.Execute("Red");
+        app.ThemeMode.Should().Be("System");
+        app.ThemeColour.Should().Be("Teal");
+
+        app.ChooseThemeCommand.Execute("Dark");
+        app.ChooseColourCommand.Execute("Blue");
+        var again = NewApp();
+        again.ThemeMode.Should().Be("Dark");
+        again.ThemeColour.Should().Be("Blue");
+        again.CanChooseColour.Should().BeTrue();
+        again.ChooseThemeCommand.Execute("HighContrast");
+        again.CanChooseColour.Should().BeFalse("high contrast has its own colours");
+
+        MobileTheme.VariantFor("System", "Blue", systemIsDark: true).Should().Be(MobileTheme.BlueDark);
+        MobileTheme.VariantFor("Light", "Blue", systemIsDark: true).Should().Be(MobileTheme.BlueLight);
+        MobileTheme.VariantFor("Dark", "Teal", systemIsDark: false).Should().Be(Avalonia.Styling.ThemeVariant.Dark);
+        MobileTheme.VariantFor("HighContrast", "Blue", systemIsDark: false).Should().Be(MobileTheme.HighContrast);
+        MobileTheme.VariantFor(null, null, systemIsDark: false).Should().Be(Avalonia.Styling.ThemeVariant.Light);
+    }
+
+    [Fact]
+    public void More_opens_its_menu_and_its_pages_and_a_tab_goes_back_to_the_menu()
+    {
+        var app = NewApp();
+        app.OpenMoreCommand.Execute(MainViewModel.MoreScreen.Help);
+        app.ShowMore.Should().BeTrue();
+        app.ShowHelp.Should().BeTrue();
+        app.ShowMoreMenu.Should().BeFalse();
+        app.Title.Should().Be("Help");
+
+        app.OpenMoreCommand.Execute(MainViewModel.MoreScreen.Settings);
+        app.ShowSettings.Should().BeTrue();
+        app.ShowHelp.Should().BeFalse();
+
+        app.ShowCommand.Execute(MainViewModel.Screen.Codes);
+        app.ShowCommand.Execute(MainViewModel.Screen.More);
+        app.ShowMoreMenu.Should().BeTrue();
+        app.Title.Should().Be("More");
+    }
+
+    [Fact]
     public void The_language_chosen_in_More_is_kept_and_used_by_the_screens()
     {
         try

@@ -950,3 +950,9 @@ New sync code made. Your other computers must join again with it, and a phone wi
 
 # The code of the same site, in an open password
 Sign-in code => Kirjautumiskoodi
+
+# Theme colour
+Colour => Väri
+MasterSafe teal => MasterSafen sinivihreä
+Blue (easier with colour blindness) => Sininen (helpompi värisokeille)
+Blue, with orange for warnings, is easier to tell apart for people with colour blindness. High contrast has its own colours. => Sininen, varoituksissa oranssi, erottuu paremmin värisokeille. Korkealla kontrastilla on omat värinsä.
