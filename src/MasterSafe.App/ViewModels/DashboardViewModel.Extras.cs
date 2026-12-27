@@ -66,7 +66,22 @@ public sealed partial class DashboardViewModel
         }
     }
 
-    private OtpItemViewModel NewItem(OtpAccount account) => new(account) { CanHide = HideCodes, IsHidden = HideCodes };
+    private IReadOnlyDictionary<string, string> _siteIcons = new Dictionary<string, string>();
+
+    private OtpItemViewModel NewItem(OtpAccount account) => new(account)
+    {
+        CanHide = HideCodes, IsHidden = HideCodes, IconPng = SiteIcon.Find(_siteIcons, account.Issuer),
+    };
+
+    /// <summary>Gives each account the icon saved with a password of the same site, if there is one.</summary>
+    public void ShowSiteIcons(IEnumerable<PasswordEntry> entries)
+    {
+        _siteIcons = SiteIcon.Collect(entries);
+        foreach (var item in Accounts)
+        {
+            item.IconPng = SiteIcon.Find(_siteIcons, item.Account.Issuer);
+        }
+    }
 
     /// <summary>Shows a covered code for a short time, or covers it again.</summary>
     [RelayCommand]

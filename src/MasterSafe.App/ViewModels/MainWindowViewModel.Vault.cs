@@ -120,7 +120,7 @@ public sealed partial class MainWindowViewModel
         {
             var session = _sessionKey;
             var changesBefore = Volatile.Read(ref _changes);
-            var result = await _syncService.RunAsync(BuildContents() with { Sync = settings }, SyncProviderFactory(settings));
+            var result = await _syncService.RunAsync(BuildContents() with { Sync = settings }, SyncProviderFactory(settings), SyncViewModel.ThisComputer);
 
             // The vault may have been locked or changed during the wait. What came back must not reach the screens then.
             if (session is null || !ReferenceEquals(session, _sessionKey))
@@ -141,6 +141,7 @@ public sealed partial class MainWindowViewModel
             }
 
             Sync.Settings = merged.Sync;
+            Sync.Devices = merged.Devices;
             if (!result.Summary.NothingChanged)
             {
                 ReloadEntries(merged);
@@ -188,6 +189,7 @@ public sealed partial class MainWindowViewModel
     {
         Dashboard.Load(contents.Accounts, contents.Tombstones);
         Passwords.Load(contents.Passwords, contents.Folders, contents.AttachmentData, contents.FolderIcons, contents.Tombstones);
+        Dashboard.ShowSiteIcons(contents.Passwords);
     }
 
     private void TriggerAutomaticSync()

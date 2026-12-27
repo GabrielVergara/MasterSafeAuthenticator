@@ -929,3 +929,36 @@ Done. From now on the master password opens this vault only together with {0}. K
 Done. The master password alone opens this vault again. => Valmis. Pääsalasana yksin avaa taas tämän holvin.
 
 Vergara family crest => Vergaran suvun vaakuna
+# Add a phone (sync by QR code)
+Add a phone => Lisää puhelin
+Shows a QR code and a one-time PIN for MasterSafe on your phone. Nothing to type there but the PIN. => Näyttää QR-koodin ja kertakäyttöisen PIN-koodin puhelimesi MasterSafea varten. Puhelimeen kirjoitetaan vain PIN-koodi.
+On the phone, open MasterSafe, then Sync, Scan the computer's QR code. Then type this PIN: => Avaa puhelimessa MasterSafe, sitten Sync, Scan the computer's QR code. Kirjoita sitten tämä PIN-koodi:
+The QR code and the PIN together give the phone your sync, so show them only to your own phone. The QR code alone opens nothing. => QR-koodi ja PIN-koodi yhdessä antavat puhelimelle synkronointisi, joten näytä ne vain omalle puhelimellesi. Pelkkä QR-koodi ei avaa mitään.
+Works until {0}, then make a new one. => Toimii kello {0} asti, tee sitten uusi.
+A phone syncs through WebDAV only. Sync this computer through a WebDAV server first. => Puhelin synkronoi vain WebDAVin kautta. Synkronoi ensin tämä tietokone WebDAV-palvelimen kautta.
+# Devices that sync the vault
+Devices that sync this vault => Laitteet, jotka synkronoivat tämän holvin
+This computer => Tämä tietokone
+Each device adds itself when it syncs. Lost a phone or a computer? Make a new sync code: the others then cannot read anything sent after that. => Jokainen laite lisää itsensä synkronoidessaan. Katosiko puhelin tai tietokone? Luo uusi synkronointikoodi: muut eivät sen jälkeen voi lukea mitään myöhemmin lähetettyä.
+Make a new sync code => Luo uusi synkronointikoodi
+Every other computer and phone stops getting changes until it joins again with the new code. Files already on the server stay readable with the old code. Make a new code? => Kaikki muut tietokoneet ja puhelimet lakkaavat saamasta muutoksia, kunnes ne liittyvät uudelleen uudella koodilla. Palvelimella jo olevat tiedostot voi yhä lukea vanhalla koodilla. Luodaanko uusi koodi?
+Make the new code => Luo uusi koodi
+Phone, added {0}, last seen {1} => Puhelin, lisätty {0}, viimeksi nähty {1}
+Computer, added {0}, last seen {1} => Tietokone, lisätty {0}, viimeksi nähty {1}
+Removed from the list. To stop it syncing, make a new sync code. => Poistettu luettelosta. Jotta se lakkaa synkronoimasta, luo uusi synkronointikoodi.
+New sync code made. Your other computers must join again with it, and a phone with Add a phone. => Uusi synkronointikoodi luotu. Muiden tietokoneidesi on liityttävä uudelleen sillä, ja puhelimen kohdasta Lisää puhelin.
+
+# The code of the same site, in an open password
+Sign-in code => Kirjautumiskoodi
+
+# Theme colour
+Colour => Väri
+MasterSafe teal => MasterSafen sinivihreä
+Blue (easier with colour blindness) => Sininen (helpompi värisokeille)
+Blue, with orange for warnings, is easier to tell apart for people with colour blindness. High contrast has its own colours. => Sininen, varoituksissa oranssi, erottuu paremmin värisokeille. Korkealla kontrastilla on omat värinsä.
+From a QR code => QR-koodista
+Open the site's set-up page so its QR code shows on the screen, then choose Scan the screen. MasterSafe steps aside for a moment and reads the screen in memory: nothing is saved, and only authenticator codes are kept. => Avaa sivuston käyttöönottosivu niin, että sen QR-koodi näkyy näytöllä, ja valitse Skannaa näyttö. MasterSafe siirtyy hetkeksi sivuun ja lukee näytön muistissa: mitään ei tallenneta, ja vain todennuskoodit säilytetään.
+Paste a QR image => Liitä QR-kuva
+Scan the screen => Skannaa näyttö
+Use Add account to type a secret key, or Import to scan a QR code on the screen, or read an otpauth link or a QR code image. => Valitse Lisää tili kirjoittaaksesi salaisen avaimen tai Tuo skannataksesi näytöllä olevan QR-koodin tai lukeaksesi otpauth-linkin tai QR-koodikuvan.
+You can also paste a screenshot of the code, drag a PNG, JPG or BMP picture onto this window, or choose the file. Several images can be dropped at once. => Voit myös liittää kuvakaappauksen koodista, vetää PNG-, JPG- tai BMP-kuvan tähän ikkunaan tai valita tiedoston. Useita kuvia voi pudottaa kerralla.

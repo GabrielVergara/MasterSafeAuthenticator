@@ -30,6 +30,7 @@ flowchart TD
 | Has your security key but not its PIN | No | The vault asks the key for a secret, and the key requires its PIN and a touch. Too many wrong PINs lock the key |
 | Gets a file you saved out of an entry ("Save as...") | Yes, that file | A saved attachment is a normal file on disk and is no longer protected by the vault. The app says so when it saves one; delete it when you are done |
 | Guesses the master password at your keyboard | Slowed | After 5 wrong passwords, sign-in pauses 30 s to 15 min. This cannot stop guessing on a copy of the vault file; see the first row |
+| Shows a harmful QR code on a web page you scan | No | Only otpauth and Google Authenticator export codes are read, as from an image; anything else is ignored and the screen picture is wiped |
 | Walks up to a computer you left unlocked | Limited | The vault locks after inactivity, when Windows locks or sleeps, and optionally on minimize |
 | Records the screen, shares the screen or takes screenshots | No (Windows) | The window is kept out of captures while the setting is on |
 | Reads the Windows clipboard history or cloud clipboard | No | Secret copies carry the markers that exclude them; they are cleared after the chosen time |
@@ -46,7 +47,13 @@ flowchart TD
 | Offers an old signed installer as new | No | The signed manifest binds the version |
 | Steals the sync files or the WebDAV password | No, not to read them | They are encrypted with a random 256-bit code. With the server password alone nothing can be deleted on a server that refuses deletion, which the author's own server does. A general server may allow it |
 | Runs a hostile sync server | Cannot read or change anything | Every file is authenticated, and the file name is bound in. It can withhold files, so a computer can miss changes without knowing |
-| Has the sync code and access to the files | Yes | Treat the code like a password. Old files stay readable until they are removed. To replace the code, stop syncing on every computer, start again and remove the old files |
+| Photographs the computer's "Add a phone" QR code | No, not without the PIN | It is encrypted under an 8-digit PIN through Argon2id (128 MiB), so guessing costs up to 100 million Argon2id runs; it also stops working after 10 minutes. With the PIN too, it gives the whole sync |
+| Has the sync code and access to the files | Yes | Treat the code like a password. Old files stay readable until they are removed. Backup, Sync, Make a new sync code replaces it: what is sent after that needs the new code. Remove the old files with the server's own tools |
+| Two vaults on one phone mix | Kept apart | Each has its own folder, master password, key file, sync settings (inside the vault) and Keystore key; only one is open at a time, and opening another locks it first. Autofill uses the vault chosen last |
+| An app on the phone asks autofill for a password | Only with the person, and only the one picked | Nothing is offered until the fingerprint or PIN; the list puts the same site or app first, and a password goes only where the person chooses. A browser that lies about the page address is not caught |
+| An app gets a sign-in code through autofill | Only the code picked, for that field | Same fingerprint or PIN as for a password; only the current digits go back, never the secret key |
+| An app tricks the person into saving a sign-in | Only after the person says yes twice | Android's prompt, then MasterSafe's own screen with the app's name and package, then the fingerprint or PIN. The password waits only in memory, two minutes at most; a look-alike app can only save into its own `androidapp://` entry or replace the same site and user name, whose old password stays in history |
+| Has a lost or stolen phone or computer that syncs | Yes, until the code is changed | Make a new sync code on a computer; the lost device can no longer read what is sent after that. Its vault still needs its master password |
 | Runs a hostile web site with a password entry in the vault | Cannot reach this computer or the network | Only `/favicon.ico` over https, public addresses only, one same-site redirect, 256 KiB, 5 seconds, PNG or ICO, and only a picture redrawn by the app is kept. An icon proves nothing about a site |
 
 ## Recovery and old vaults

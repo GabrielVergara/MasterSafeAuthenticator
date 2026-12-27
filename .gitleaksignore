@@ -15,3 +15,12 @@ b047b12db583c217cb36d4a55bf877bc30dad56f:tests/MasterSafe.Tests/RecipientBackupT
 f7066a1033dd45b0a2f8d3e76d7fe057e78126c3:tests/SafeAuthenticator.Tests/CryptoTests.cs:generic-api-key:82
 # A made-up authenticator key in a test (1.9 secrets step 3), replaced by a computed one in the next commit.
 0de8cd2736742d6e74912c004a62138f538b0142:tests/MasterSafe.Tests/SecretTextTests.cs:generic-api-key:313
+
+# The RFC test secret GEZDGNBVGY3TQOJQ ("1234567890" in Base32) in phone tests, and a XAML text, not secrets.
+9eb87316fca946153949d922cb88d674523860da:src/MasterSafe.Mobile/Views/MainView.axaml:generic-api-key:131
+0952c6991600eac856a486e737ecaaa0135223b0:tests/MasterSafe.Tests/MobileTests.cs:generic-api-key:200
+0952c6991600eac856a486e737ecaaa0135223b0:tests/MasterSafe.Tests/MobileTests.cs:generic-api-key:238
+cb79685114b2e27d1101fead840e4193db59609a:tests/MasterSafe.Tests/MobileTests.cs:generic-api-key:47
+7b286fb9b7777fdc775b779ef0b0fee0c977b0b8:tests/MasterSafe.Tests/MobileTests.cs:generic-api-key:806
+7b286fb9b7777fdc775b779ef0b0fee0c977b0b8:tests/MasterSafe.Tests/MobileTests.cs:generic-api-key:807
+7b286fb9b7777fdc775b779ef0b0fee0c977b0b8:tests/MasterSafe.Tests/PasswordAttachmentAndIconTests.cs:generic-api-key:471

@@ -371,6 +371,42 @@ public sealed partial class PasswordsViewModel : ViewModelBase
         EditCommand.Execute(entry);
     }
 
+    /// <summary>The authenticator codes, from the codes page, so an open password can show the code of its site.</summary>
+    public Func<IEnumerable<OtpItemViewModel>>? CodeSource { get; set; }
+
+    /// <summary>Copies a code the way the codes page does (with its clipboard rules).</summary>
+    public System.Windows.Input.ICommand? CopyCodeAction { get; set; }
+
+    /// <summary>The codes of the open password's site.</summary>
+    public System.Collections.ObjectModel.ObservableCollection<OtpItemViewModel> SiteCodeItems { get; } = [];
+
+    public bool HasSiteCodes => SiteCodeItems.Count > 0;
+
+    [RelayCommand]
+    private void CopySiteCode(OtpItemViewModel? item)
+    {
+        if (item is not null && CopyCodeAction?.CanExecute(item) == true)
+        {
+            CopyCodeAction.Execute(item);
+        }
+    }
+
+    private void ShowSiteCodes(PasswordEntry? entry)
+    {
+        SiteCodeItems.Clear();
+        if (entry is not null && CodeSource?.Invoke() is { } items)
+        {
+            var list = items.ToList();
+            var ids = SiteCodes.ForEntry(list.Select(i => i.Account), entry).Select(a => a.Id).ToHashSet();
+            foreach (var item in list.Where(i => ids.Contains(i.Id)))
+            {
+                SiteCodeItems.Add(item);
+            }
+        }
+
+        OnPropertyChanged(nameof(HasSiteCodes));
+    }
+
     [RelayCommand]
     private void Edit(PasswordEntry? entry)
     {
@@ -379,6 +415,7 @@ public sealed partial class PasswordsViewModel : ViewModelBase
             return;
         }
 
+        ShowSiteCodes(entry);
         _editingId = entry.Id;
         SetCurrent(entry);
         Title = entry.Title;
@@ -457,6 +494,7 @@ public sealed partial class PasswordsViewModel : ViewModelBase
     private void ClearForm()
     {
         _editingId = null;
+        ShowSiteCodes(null);
         Title = UserName = Password = Url = Notes = Tags = string.Empty;
         StoredPassword = null;
         ClearExtras();

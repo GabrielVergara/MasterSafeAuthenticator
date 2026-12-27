@@ -56,7 +56,9 @@ public partial class App : Application
             var (vault, services) = CreateServices(mainWindow);
             var mainViewModel = new MainWindowViewModel(vault, [.. PlatformServices.CreateUnlockProviders().Select(p => p.SlotType == SlotTypes.WindowsHello ? new SystemPromptProvider(p) : p)], startIdleTimer: true, services: services);
             mainWindow.DataContext = mainViewModel;
-            ApplyTheme(mainViewModel.Settings.SelectedTheme);
+            mainViewModel.Import.CaptureScreen = () => ScreenQr.CaptureAsync(mainWindow);
+            mainViewModel.Import.PastedImage = () => ScreenQr.PastedImageAsync(mainWindow);
+            ApplyTheme(mainViewModel.Settings.SelectedTheme, mainViewModel.Settings.SelectedColour);
 
             SetupTray(desktop, mainWindow, mainViewModel);
             _ = ShowMainWindowAfterSplashAsync(desktop, splash, mainWindow);
@@ -198,7 +200,8 @@ public partial class App : Application
         {
             if (e.Property == Avalonia.Controls.Window.WindowStateProperty
                 && window.WindowState == Avalonia.Controls.WindowState.Minimized
-                && viewModel.Settings.LockOnMinimize)
+                && viewModel.Settings.LockOnMinimize
+                && !ScreenQr.IsScanning)
             {
                 viewModel.LockNow();
             }
@@ -253,7 +256,7 @@ public partial class App : Application
         {
             if (e.Property == Avalonia.Controls.Window.WindowStateProperty
                 && window.WindowState == Avalonia.Controls.WindowState.Minimized
-                && viewModel.Settings.MinimizeToTray && _tray.IsSupported && !_shuttingDown)
+                && viewModel.Settings.MinimizeToTray && _tray.IsSupported && !_shuttingDown && !ScreenQr.IsScanning)
             {
                 window.Hide();
             }
@@ -272,9 +275,20 @@ public partial class App : Application
     /// <summary>The black and white theme with strong borders. It is built on the dark theme.</summary>
     public static readonly ThemeVariant HighContrastVariant = new("HighContrast", ThemeVariant.Dark);
 
+    /// <summary>The blue light theme, built on the light one.</summary>
+    public static readonly ThemeVariant BlueLightVariant = new("BlueLight", ThemeVariant.Light);
+
+    /// <summary>The blue dark theme, built on the dark one.</summary>
+    public static readonly ThemeVariant BlueDarkVariant = new("BlueDark", ThemeVariant.Dark);
+
     /// <summary>Applies the selected theme (Light/Dark/System/High contrast).</summary>
-    public static void ApplyTheme(AppTheme theme)
+    public static void ApplyTheme(AppTheme theme) => ApplyTheme(theme, _colour);
+
+    /// <summary>Applies a theme in a colour; blue in "follow the system" follows the system's light or dark too.</summary>
+    public static void ApplyTheme(AppTheme theme, AppColour colour)
     {
+        _theme = theme;
+        _colour = colour;
         if (Current is null)
         {
             return;
@@ -283,21 +297,34 @@ public partial class App : Application
         // Themes belong to the UI thread; from any other thread the change is passed on to it.
         if (!Avalonia.Threading.Dispatcher.UIThread.CheckAccess())
         {
-            Avalonia.Threading.Dispatcher.UIThread.Post(() => ApplyTheme(theme));
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => ApplyTheme(theme, colour));
             return;
+        }
+
+        if (!_followingSystem && Current.PlatformSettings is { } platform)
+        {
+            _followingSystem = true;
+            platform.ColorValuesChanged += (_, _) => ApplyTheme(_theme, _colour);
         }
 
         // "Follow the system" also follows the system's high contrast setting.
         var osWantsHighContrast = theme == AppTheme.System
             && Current.PlatformSettings?.GetColorValues().ContrastPreference == Avalonia.Platform.ColorContrastPreference.High;
 
+        var blue = colour == AppColour.Blue;
+        var systemIsDark = Current.PlatformSettings?.GetColorValues().ThemeVariant == Avalonia.Platform.PlatformThemeVariant.Dark;
         Current.RequestedThemeVariant = theme switch
         {
-            AppTheme.Light => ThemeVariant.Light,
-            AppTheme.Dark => ThemeVariant.Dark,
+            AppTheme.Light => blue ? BlueLightVariant : ThemeVariant.Light,
+            AppTheme.Dark => blue ? BlueDarkVariant : ThemeVariant.Dark,
             AppTheme.HighContrast => HighContrastVariant,
             _ when osWantsHighContrast => HighContrastVariant,
+            _ when blue => systemIsDark ? BlueDarkVariant : BlueLightVariant,
             _ => ThemeVariant.Default,
         };
     }
+
+    private static AppTheme _theme;
+    private static AppColour _colour;
+    private static bool _followingSystem;
 }

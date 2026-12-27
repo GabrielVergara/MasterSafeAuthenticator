@@ -101,6 +101,7 @@ public class ReleaseKeyTests
 
         Directory.GetFiles(Path.Combine(root, "signing"))
             .Select(Path.GetFileName)
-            .Should().OnlyContain(name => name!.EndsWith(".pub", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".md", StringComparison.OrdinalIgnoreCase));
+            .Should().OnlyContain(name => name!.EndsWith(".pub", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".md", StringComparison.OrdinalIgnoreCase)
+                || name == "android-signing-cert.sha256");
     }
 }

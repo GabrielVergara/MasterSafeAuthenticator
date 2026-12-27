@@ -1,0 +1,441 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:MasterSafe.Mobile.Services"
+             x:Class="MasterSafe.Mobile.App"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="PageBrush" Color="#F4F7F9" />
+          <SolidColorBrush x:Key="BarBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#D9E2E8" />
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#10614F" />
+          <SolidColorBrush x:Key="MutedBrush" Color="#5B6B78" />
+          <SolidColorBrush x:Key="RingTrackBrush" Color="#D9E2E8" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#C0392B" />
+          <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E6F3F0" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#CCE7E1" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#D9E2E8" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#17806B" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#17806B" />
+          <SolidColorBrush x:Key="ButtonForeground" Color="#10614F" />
+          <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#10614F" />
+          <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#10614F" />
+          <SolidColorBrush x:Key="AccentButtonBackground" Color="#17806B" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#146E5C" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#10614F" />
+          <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
+          <!-- The help topics (Expander) in this theme's own card colours. -->
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#E6F3F0" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#CCE7E1" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundDisabled" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#D9E2E8" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#D9E2E8" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#D9E2E8" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushDisabled" Color="#D9E2E8" />
+          <SolidColorBrush x:Key="ExpanderHeaderForeground" Color="#12263A" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPointerOver" Color="#12263A" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPressed" Color="#12263A" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#D9E2E8" />
+          <SolidColorBrush x:Key="ExpanderChevronForeground" Color="#10614F" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPointerOver" Color="#10614F" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPressed" Color="#10614F" />
+          <SolidColorBrush x:Key="ExpanderChevronBackground" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPressed" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrush" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPressed" Color="Transparent" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="PageBrush" Color="#0F1B27" />
+          <SolidColorBrush x:Key="BarBrush" Color="#16222F" />
+          <SolidColorBrush x:Key="CardBrush" Color="#16222F" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#27384A" />
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#5FE0C6" />
+          <SolidColorBrush x:Key="MutedBrush" Color="#9FB1C0" />
+          <SolidColorBrush x:Key="RingTrackBrush" Color="#27384A" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#F07167" />
+          <SolidColorBrush x:Key="ButtonBackground" Color="#16222F" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#1D3B3A" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#24504B" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#27384A" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#2CC3A5" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#2CC3A5" />
+          <SolidColorBrush x:Key="ButtonForeground" Color="#8BE3D1" />
+          <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#8BE3D1" />
+          <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#8BE3D1" />
+          <SolidColorBrush x:Key="AccentButtonBackground" Color="#2CC3A5" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#3BD1B3" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#24A78D" />
+          <SolidColorBrush x:Key="AccentButtonForeground" Color="#0B1620" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#0B1620" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#0B1620" />
+          <!-- The help topics (Expander) in this theme's own card colours. -->
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#16222F" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#1D3B3A" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#24504B" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundDisabled" Color="#16222F" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#27384A" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#27384A" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#27384A" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushDisabled" Color="#27384A" />
+          <SolidColorBrush x:Key="ExpanderHeaderForeground" Color="#E8F1F2" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPointerOver" Color="#E8F1F2" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPressed" Color="#E8F1F2" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#16222F" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#27384A" />
+          <SolidColorBrush x:Key="ExpanderChevronForeground" Color="#5FE0C6" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPointerOver" Color="#5FE0C6" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPressed" Color="#5FE0C6" />
+          <SolidColorBrush x:Key="ExpanderChevronBackground" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPressed" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrush" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPressed" Color="Transparent" />
+        </ResourceDictionary>
+        <!-- Blue, with orange for warnings: apart for red-green and blue-yellow colour blindness. Each text and button
+             colour has at least 4.5:1 contrast with what is behind it. -->
+        <ResourceDictionary x:Key="{x:Static services:MobileTheme.BlueLight}">
+          <SolidColorBrush x:Key="PageBrush" Color="#F3F6FB" />
+          <SolidColorBrush x:Key="BarBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#0A4F94" />
+          <SolidColorBrush x:Key="MutedBrush" Color="#56657A" />
+          <SolidColorBrush x:Key="RingTrackBrush" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#A64400" />
+          <SolidColorBrush x:Key="ButtonBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E6EEF8" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#CCDDF1" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#0B5CAD" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#0B5CAD" />
+          <SolidColorBrush x:Key="ButtonForeground" Color="#0A4F94" />
+          <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#0A4F94" />
+          <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#0A4F94" />
+          <SolidColorBrush x:Key="AccentButtonBackground" Color="#0B5CAD" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#0A4F94" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#083F78" />
+          <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
+          <Color x:Key="SystemAccentColor">#0B5CAD</Color>
+          <Color x:Key="SystemAccentColorLight1">#2F7BD0</Color>
+          <Color x:Key="SystemAccentColorLight2">#5E9BE0</Color>
+          <Color x:Key="SystemAccentColorLight3">#A9C9EF</Color>
+          <Color x:Key="SystemAccentColorDark1">#0A4F94</Color>
+          <Color x:Key="SystemAccentColorDark2">#083F78</Color>
+          <Color x:Key="SystemAccentColorDark3">#06305C</Color>
+          <!-- The help topics (Expander) in this theme's own card colours. -->
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#E6EEF8" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#CCDDF1" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundDisabled" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushDisabled" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="ExpanderHeaderForeground" Color="#12263A" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPointerOver" Color="#12263A" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPressed" Color="#12263A" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#D3DEEC" />
+          <SolidColorBrush x:Key="ExpanderChevronForeground" Color="#0A4F94" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPointerOver" Color="#0A4F94" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPressed" Color="#0A4F94" />
+          <SolidColorBrush x:Key="ExpanderChevronBackground" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPressed" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrush" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPressed" Color="Transparent" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="{x:Static services:MobileTheme.BlueDark}">
+          <SolidColorBrush x:Key="PageBrush" Color="#0D1624" />
+          <SolidColorBrush x:Key="BarBrush" Color="#142034" />
+          <SolidColorBrush x:Key="CardBrush" Color="#142034" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#26364F" />
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#8CC2FF" />
+          <SolidColorBrush x:Key="MutedBrush" Color="#A3B3C7" />
+          <SolidColorBrush x:Key="RingTrackBrush" Color="#26364F" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#FFA24D" />
+          <SolidColorBrush x:Key="ButtonBackground" Color="#142034" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#1B2C45" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#23395A" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#26364F" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#5AA2F5" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#5AA2F5" />
+          <SolidColorBrush x:Key="ButtonForeground" Color="#A9CFFF" />
+          <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#A9CFFF" />
+          <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#A9CFFF" />
+          <SolidColorBrush x:Key="AccentButtonBackground" Color="#5AA2F5" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#74B2F8" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#3E8CE6" />
+          <SolidColorBrush x:Key="AccentButtonForeground" Color="#0B1620" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#0B1620" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#0B1620" />
+          <Color x:Key="SystemAccentColor">#5AA2F5</Color>
+          <Color x:Key="SystemAccentColorLight1">#74B2F8</Color>
+          <Color x:Key="SystemAccentColorLight2">#9CC8FA</Color>
+          <Color x:Key="SystemAccentColorLight3">#C7DFFC</Color>
+          <Color x:Key="SystemAccentColorDark1">#3E8CE6</Color>
+          <Color x:Key="SystemAccentColorDark2">#2B73C7</Color>
+          <Color x:Key="SystemAccentColorDark3">#1F5AA0</Color>
+          <!-- The help topics (Expander) in this theme's own card colours. -->
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#142034" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#1B2C45" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#23395A" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundDisabled" Color="#142034" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#26364F" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#26364F" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#26364F" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushDisabled" Color="#26364F" />
+          <SolidColorBrush x:Key="ExpanderHeaderForeground" Color="#E8F1F2" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPointerOver" Color="#E8F1F2" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPressed" Color="#E8F1F2" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#142034" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#26364F" />
+          <SolidColorBrush x:Key="ExpanderChevronForeground" Color="#8CC2FF" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPointerOver" Color="#8CC2FF" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPressed" Color="#8CC2FF" />
+          <SolidColorBrush x:Key="ExpanderChevronBackground" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPressed" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrush" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPressed" Color="Transparent" />
+        </ResourceDictionary>
+        <!-- High contrast: white on black, yellow for actions, as on the computer. -->
+        <ResourceDictionary x:Key="{x:Static services:MobileTheme.HighContrast}">
+          <SolidColorBrush x:Key="PageBrush" Color="#000000" />
+          <SolidColorBrush x:Key="BarBrush" Color="#000000" />
+          <SolidColorBrush x:Key="CardBrush" Color="#000000" />
+          <SolidColorBrush x:Key="CardBorderBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#FFD400" />
+          <SolidColorBrush x:Key="MutedBrush" Color="#E0E0E0" />
+          <SolidColorBrush x:Key="RingTrackBrush" Color="#5A5A5A" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#FF8A80" />
+          <SolidColorBrush x:Key="ButtonBackground" Color="#000000" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#1A1A1A" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#333333" />
+          <SolidColorBrush x:Key="ButtonBorderBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#FFD400" />
+          <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#FFD400" />
+          <SolidColorBrush x:Key="ButtonForeground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="AccentButtonBackground" Color="#FFD400" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#FFE55C" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#E6BF00" />
+          <SolidColorBrush x:Key="AccentButtonForeground" Color="#000000" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#000000" />
+          <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#000000" />
+          <Color x:Key="SystemAccentColor">#FFD400</Color>
+          <Color x:Key="SystemAccentColorLight1">#FFE55C</Color>
+          <Color x:Key="SystemAccentColorLight2">#FFF099</Color>
+          <Color x:Key="SystemAccentColorLight3">#FFF7CC</Color>
+          <Color x:Key="SystemAccentColorDark1">#FFD400</Color>
+          <Color x:Key="SystemAccentColorDark2">#E6BF00</Color>
+          <Color x:Key="SystemAccentColorDark3">#CCA900</Color>
+          <!-- The help topics (Expander) in this theme's own card colours. -->
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#000000" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#1A1A1A" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#333333" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundDisabled" Color="#000000" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPressed" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushDisabled" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderForeground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPointerOver" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderForegroundPressed" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#000000" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderChevronForeground" Color="#FFD400" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPointerOver" Color="#FFD400" />
+          <SolidColorBrush x:Key="ExpanderChevronForegroundPressed" Color="#FFD400" />
+          <SolidColorBrush x:Key="ExpanderChevronBackground" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBackgroundPressed" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrush" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPointerOver" Color="Transparent" />
+          <SolidColorBrush x:Key="ExpanderChevronBorderBrushPressed" Color="Transparent" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <!-- Line icons on a 24 by 24 grid, drawn for MasterSafe. -->
+      <StreamGeometry x:Key="IconPlus">M12,5 L12,19 M5,12 L19,12</StreamGeometry>
+      <StreamGeometry x:Key="IconLock">M6,11 L18,11 L18,21 L6,21 Z M8,11 L8,7.5 A4,4 0 0 1 16,7.5 L16,11</StreamGeometry>
+      <StreamGeometry x:Key="IconPower">M12,3 L12,11 M7,5.8 A7.5,7.5 0 1 0 17,5.8</StreamGeometry>
+      <StreamGeometry x:Key="IconScan">M4,9 L4,4 L9,4 M15,4 L20,4 L20,9 M20,15 L20,20 L15,20 M9,20 L4,20 L4,15 M7,12 L17,12</StreamGeometry>
+      <StreamGeometry x:Key="IconCodes">M3,12 A9,9 0 1 0 21,12 A9,9 0 1 0 3,12 Z M12,7 L12,12 L15.5,14</StreamGeometry>
+      <StreamGeometry x:Key="IconKey">M3,12 A4,4 0 1 0 11,12 A4,4 0 1 0 3,12 Z M11,12 L21,12 M18,12 L18,15.5 M14.5,12 L14.5,14.5</StreamGeometry>
+      <StreamGeometry x:Key="IconSync">M20,12 A8,8 0 0 1 6.3,17.7 M4,12 A8,8 0 0 1 17.7,6.3 M17.7,2.5 L17.7,6.3 L13.9,6.3 M6.3,21.5 L6.3,17.7 L10.1,17.7</StreamGeometry>
+      <StreamGeometry x:Key="IconMore">M5,12 L5.01,12 M12,12 L12.01,12 M19,12 L19.01,12</StreamGeometry>
+      <StreamGeometry x:Key="IconTrash">M4,7 L20,7 M9,7 L9,4 L15,4 L15,7 M6,7 L7,20 L17,20 L18,7 M10,11 L10,16 M14,11 L14,16</StreamGeometry>
+      <StreamGeometry x:Key="IconSettings">M4,7 L20,7 M4,17 L20,17 M9,4 L9,10 M15,14 L15,20</StreamGeometry>
+      <StreamGeometry x:Key="IconHelp">M3,12 A9,9 0 1 0 21,12 A9,9 0 1 0 3,12 Z M9.5,9.5 A2.5,2.5 0 1 1 13,11.8 C12.3,12.2 12,12.7 12,13.5 M12,17 L12.01,17</StreamGeometry>
+      <StreamGeometry x:Key="IconInfo">M3,12 A9,9 0 1 0 21,12 A9,9 0 1 0 3,12 Z M12,11 L12,17 M12,7.5 L12.01,7.5</StreamGeometry>
+      <StreamGeometry x:Key="IconNext">M9,6 L15,12 L9,18</StreamGeometry>
+      <StreamGeometry x:Key="IconFingerprint">M6,9 A6.5,6.5 0 0 1 18,9 M5,14 A7,7 0 0 0 7,18 M12,8.5 A3,3 0 0 1 15,11.5 L15,13 A6,6 0 0 0 17,18 M9,11.5 A3,3 0 0 1 9.6,9.8 M9,11.5 L9,13 A8,8 0 0 0 11,19.5 M12,12 L12,14 A7,7 0 0 0 14,20</StreamGeometry>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#17806B" RegionColor="#F4F7F9" />
+        <ColorPaletteResources x:Key="Dark" Accent="#2CC3A5" RegionColor="#0F1B27" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <Style Selector="TextBlock.h1">
+      <Setter Property="FontSize" Value="24" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="TextBlock.code">
+      <Setter Property="FontFamily" Value="monospace" />
+      <Setter Property="FontSize" Value="28" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="2" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.initial">
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Button">
+      <Setter Property="MinHeight" Value="48" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="16,8" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.accent">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.danger">
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    </Style>
+
+    <!-- A whole row that can be tapped, with no frame. -->
+    <Style Selector="Button.plain">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource TextControlForeground}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.plain:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource TextControlForeground}" />
+    </Style>
+    <Style Selector="Button.plain:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RingTrackBrush}" />
+    </Style>
+
+    <!-- Round icon buttons of the top bar and the rows. -->
+    <Style Selector="Button.icon">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Width" Value="48" />
+      <Setter Property="Height" Value="48" />
+      <Setter Property="CornerRadius" Value="24" />
+      <Setter Property="Padding" Value="12" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.icon:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RingTrackBrush}" />
+    </Style>
+    <Style Selector="Path.icon">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Stretch" Value="None" />
+      <Setter Property="StrokeThickness" Value="2" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+      <Setter Property="Stroke" Value="{Binding $self.(TextElement.Foreground)}" />
+    </Style>
+    <Style Selector="Path.dots">
+      <Setter Property="StrokeThickness" Value="3.2" />
+    </Style>
+
+    <!-- The tabs at the bottom. -->
+    <Style Selector="Button.tab">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="0,8,0,6" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="Button.tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="Button.tab.selected">
+      <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+    <Style Selector="Button.tab.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+    <Style Selector="Button.tab TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Arc">
+      <Setter Property="Stroke" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+    <Style Selector="Arc.ending">
+      <Setter Property="Stroke" Value="{DynamicResource DangerBrush}" />
+    </Style>
+
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="Border.row">
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+      <Setter Property="Padding" Value="12,10,4,10" />
+    </Style>
+    <Style Selector="Expander">
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="MinHeight" Value="48" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+  </Application.Styles>
+</Application>

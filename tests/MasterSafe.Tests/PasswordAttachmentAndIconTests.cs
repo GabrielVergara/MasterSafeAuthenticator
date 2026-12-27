@@ -460,4 +460,30 @@ public sealed class PasswordAttachmentAndIconTests : IDisposable
         vm.SetFolderIconCommand.Execute(Icon("star"));
         vm.Status.Should().Contain("Choose a folder");
     }
+
+    // ------------------------------------------------------------------ the site's code
+
+    [Fact]
+    public void AnOpenPassword_ShowsTheCodeOfItsSite_AndCopiesItThroughTheCodesPage()
+    {
+        var vm = Vm();
+        var github = new OtpItemViewModel(new OtpAccount { Issuer = "GitHub", Label = "me", Secret = "JBSWY3DPEHPK3PXP" });
+        var other = new OtpItemViewModel(new OtpAccount { Issuer = "Bank", Label = "me", Secret = "GEZDGNBVGY3TQOJQ" });
+        OtpItemViewModel? copied = null;
+        vm.CodeSource = () => [github, other];
+        vm.CopyCodeAction = new CommunityToolkit.Mvvm.Input.RelayCommand<OtpItemViewModel>(i => copied = i);
+        vm.Title = "Work account";
+        vm.Url = "https://github.com/login";
+        vm.Password = "pw";
+        vm.SaveCommand.Execute(null);
+
+        vm.EditCommand.Execute(vm.Snapshot().Single());
+        vm.SiteCodeItems.Should().Equal(github);
+        vm.HasSiteCodes.Should().BeTrue();
+        vm.CopySiteCodeCommand.Execute(github);
+        copied.Should().BeSameAs(github);
+
+        vm.ClearFormCommand.Execute(null);
+        vm.HasSiteCodes.Should().BeFalse();
+    }
 }

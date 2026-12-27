@@ -40,6 +40,7 @@ Añadir una cuenta:
 - Añadir cuenta: escriba el emisor, la etiqueta y la clave secreta que muestra el servicio.
 - Importar: pegue el enlace otpauth:// que hay detrás de un código QR (por ejemplo otpauth://totp/Emisor:usuario?secret=...).
 - Imagen de código QR: arrastre una imagen PNG, JPG o BMP del código QR a la ventana con la bóveda desbloqueada, o elíjala con «Elegir una imagen...». Se pueden soltar varias imágenes a la vez. Una cuenta que ya está en su bóveda no se añade dos veces.
+- Código QR en una página web: abra la página de configuración del sitio y elija «Escanear la pantalla» en la página Importar. MasterSafe se aparta medio segundo, lee la pantalla en memoria, conserva solo los códigos de autenticación y borra la imagen. También puede hacer una captura de pantalla y elegir «Pegar una imagen QR». En Linux con Wayland solo funciona pegar.
 
 Traer datos de KeePass o KeePassXC:
 - Elija la propia base de datos (.kdbx) con «Elegir un archivo exportado...» en la página Importar, o suéltela en la ventana. Escriba su contraseña, elija su archivo de clave si lo tiene y pulse Abrir. Las bases de datos de KeePass 2 y KeePassXC se abren directamente (AES-256 o ChaCha20). Una base cifrada con Twofish debe cambiarse antes a AES-256 en KeePass. La base de datos solo se lee, nunca se cambia.
@@ -261,7 +262,8 @@ Si una bóveda parece más antigua que la última copia usada en este equipo, la
 title: Ajustes y la bandeja
 summary: Temas, recordatorios y la bandeja del sistema.
 body:
-- Tema: Sistema, Claro, Oscuro o Alto contraste, aplicado de inmediato.
+- Tema: Sistema, Claro, Oscuro o Alto contraste, aplicado de inmediato. Color: verde azulado MasterSafe o azul;
+  el azul, con naranja para los avisos, se distingue mejor si se tiene daltonismo.
 - Idioma: inglés, español o finés. Cambia por completo al reiniciar MasterSafe.
 - Fortaleza de la protección de la contraseña: «Probar y reforzar» mide este equipo y hace que adivinar su contraseña maestra sea lo más lento posible mientras desbloquear siga tardando alrededor de un segundo. Escriba su contraseña maestra para confirmar. No cambia nada más.
 - Recordatorios: muestre u oculte los avisos de la página de códigos (clave de recuperación, copias, actualizaciones).

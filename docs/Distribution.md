@@ -6,6 +6,8 @@ MasterSafe is offered through free stores besides the GitHub releases:
 | --- | --- | --- | --- |
 | Microsoft Store (published 2026-11-26) | Search for MasterSafe Authenticator, open <https://apps.microsoft.com/detail/9PBQMTB6GJT0>, or run `winget install 9PBQMTB6GJT0` (winget's `msstore` source) | Store ID `9PBQMTB6GJT0`, package `GabrielVergaraEzcurdia.MasterSafeAuthenticator` | `installer/windows/msix/`, `installer/build-msix.ps1` |
 | Windows Package Manager (in review) | `winget install mastersafe` once accepted | `GabrielVergara.MasterSafeAuthenticator` | `packaging/winget/<version>/` |
+| Android APK (test version) | The `MasterSafe-Android-<version>.apk` of the newest **Pre-release** on the release page | `io.github.gabrielvergara.mastersafe` | `src/MasterSafe.Android/`, `scripts/build-android.ps1 -Sign` |
+| Google Play (planned) | Once the app bundle, privacy policy and data safety form are accepted | `io.github.gabrielvergara.mastersafe` | `scripts/build-android.ps1 -Sign -Bundle` |
 | Flathub (on hold) | `flatpak install flathub io.github.GabrielVergara.MasterSafeAuthenticator` once accepted | `io.github.GabrielVergara.MasterSafeAuthenticator` | `packaging/flatpak/` |
 
 Both install the **official signed release files**: winget downloads the installer from the GitHub release and checks

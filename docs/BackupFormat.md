@@ -138,6 +138,10 @@ Before encryption the contents are compressed (GZip). They are one of two layout
 
 From 1.8 it can also hold `SignInFailuresSeen`: for each computer (a hash of its random install id) the total of wrong master passwords there when the vault was last opened.
 
+From 1.10 it can also hold `Devices`: the computers and phones that sync the vault (`Id`, `Name`, `IsPhone`, `AddedUtc`,
+`LastSeenUtc`, `RemovedUtc`), and `Sync` holds this device's `DeviceId`. An older version drops the list when it saves; the
+next sync with a newer one brings it back, as each device keeps its own copy.
+
 From 1.6 the JSON can also hold `Security`, `SaveCounter`, `Tombstones` and `Sync`, and entries can hold `Kind`, `Fields`,
 `ExpiresUtc`, `IconPng` and `StateChangedUtc`, and accounts `Group` and `ModifiedUtc`. All are optional, and an older version
 drops them when it saves. Because a card number must not be lost that way, an entry with a kind, fields or a date also carries

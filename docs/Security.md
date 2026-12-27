@@ -56,6 +56,11 @@ method (a "slot"), wrapped under a key that only that method can produce. Conseq
 - **Password policy.** New master passwords and recovery passphrases need at least 12 characters (OWASP ASVS 2.1.1).
 - **Safe file names and image sizes.** Backup names must be plain file names, so a crafted name cannot reach outside
   the backup folder; QR images are limited to 20 MiB and 40 megapixels before they are decoded.
+- **Scanning the screen for a QR code:** only when the person chooses "Scan the screen". The picture stays in memory,
+  is never written to disk, is limited to 33 megapixels and is wiped once read; only `otpauth` and Google Authenticator
+  export codes are kept, other QR codes are ignored. MasterSafe minimises itself for the half second it takes, and
+  "Lock when minimised" does not lock for that. A pasted picture is limited to 64 MiB. On Wayland apps cannot read the
+  screen, so only pasting works there.
 - **Confirmation before deletion** of accounts, passwords and vaults.
 - **No raw key stored.** The older "remember me" feature, which kept the vault key in Windows Credential
   Manager, was removed. Windows Hello replaces it.
@@ -126,6 +131,45 @@ format 3 the next time the vault is unlocked with the master password.
   (a hash of a random install id), so a counter turned back in the settings file is reported.
 - **Program files:** `installed-files.txt` lists every program file with its SHA-256; it is compared with the folder at
   start-up and, when the update check is allowed, with the copy in the signed release manifest. It warns, it never blocks.
+
+## Added for the phone (test version)
+
+- **Adding a phone by QR code:** Backup, Sync, Add a phone shows a QR code and a random 8-digit PIN. The QR code holds the
+  WebDAV address, login and sync key, encrypted with AES-256-GCM under a key made from the PIN with Argon2id (128 MiB,
+  3 passes), with its header bound in; a photo of the QR code alone opens nothing, as trying all 100 million PINs costs
+  100 million Argon2id runs. The code says when it stops working (10 minutes, 3 minutes of clock difference allowed), the
+  computer forgets it after that or when it locks, and the phone drops it after 5 wrong PINs. The QR code and the PIN
+  together give the whole sync, so they should be shown only to one's own phone. A code that asks for Argon2id settings
+  above 1 GiB, 10 passes or 16 lanes is refused.
+- **Devices and a new sync code:** each device writes its name and dates inside the encrypted vault, so the list is only
+  readable with the sync code. Removing a device from the list does not stop it: every device shares one sync key. Make a
+  new sync code does, for everything sent after it (old files on the server stay readable with the old code until they
+  are removed). Files in another code are then ignored, and they no longer stop this computer from sending.
+- **Autofill on the phone:** the autofill service reads nothing from the vault when a sign-in screen asks; it only offers
+  "Fill with MasterSafe". Choosing it opens MasterSafe's own screen (screenshots blocked), which opens the vault with the
+  fingerprint or PIN key, wipes the key at once, and lists the passwords whose address has the same site as the page, or
+  whose site name is part of the app's package name. Only the user name and password picked go back to Android, for the
+  fields it named; nothing else leaves the vault. When nothing fits, all passwords are listed with a warning to check
+  the site. Leaving the screen closes it and drops the list. Android tells the service which app asks; the web address
+  comes from the browser, so a browser itself is trusted on that. A sign-in saved from an app is matched to that app
+  only by its exact package (`androidapp://<package>`), first in the list.
+- **Codes in autofill:** a field marked as a one-time code (Android's hint, `autocomplete="one-time-code"`, or words
+  such as otp, 2fa or verification in its name) gets "Fill the code with MasterSafe". The same fingerprint or PIN opens
+  the list; only the 6 to 8 digits of the code picked go back, for that field. The secret key never leaves the vault.
+  Keyboard suggestions (Android 11+) carry only the offer's text; the long-press on one opens MasterSafe, nothing else.
+- **Saving sign-ins from other apps:** Android shows its own "Save to MasterSafe?" only for a sign-in with a password,
+  never for MasterSafe itself. Saying yes keeps the values in MasterSafe's memory only (never in an intent, which Android
+  stores outside the app), for at most two minutes and handed over once, then opens MasterSafe's screen with the user
+  name and the app's name and package or the site. Nothing is written until the person says Save and passes the
+  fingerprint or PIN; the vault is locked first, so the key is used for this save alone and wiped. A saved password
+  replaces the one for the same site and user name, which goes to its history.
+- **Site icons on the phone** are only the icons saved with passwords on a computer (already redrawn there as a 32 by 32
+  PNG). The phone reads only PNG pictures up to 512 pixels and fetches nothing.
+- **Fingerprint or phone PIN unlock** keeps the vault key encrypted by an Android Keystore key that needs a strong
+  fingerprint or the phone's PIN for each use and is deleted when a fingerprint is added. Each vault on the phone has
+  its own Keystore key and its own folder, so turning the unlock on or off, or removing a vault, never touches another.
+  The vault folders come only from MasterSafe's own names (`main` or 32 hex letters), so a changed settings file cannot
+  point outside the app's storage, and bringing a vault file never replaces one already there.
 
 ## Recovery
 

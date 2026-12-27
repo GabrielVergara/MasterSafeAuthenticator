@@ -41,6 +41,116 @@ public sealed partial class ImportViewModel : ViewModelBase
     /// <summary>File pickers; set by the shell. Without it the "Choose an image" button does nothing.</summary>
     public IFileDialogs? Dialogs { get; set; }
 
+    /// <summary>Reads the screen with MasterSafe out of the way; set by the shell.</summary>
+    public Func<Task<ScreenPixels?>>? CaptureScreen { get; set; }
+
+    /// <summary>The picture on the clipboard as a PNG stream; set by the shell.</summary>
+    public Func<Task<Stream?>>? PastedImage { get; set; }
+
+    /// <summary>The screen can be read on this system (not on Wayland).</summary>
+    public bool CanScanScreen { get; } = ScreenCapture.WhyNot is null;
+
+    /// <summary>Why the screen cannot be read here, or null.</summary>
+    public string? ScreenNote { get; } = ScreenCapture.WhyNot;
+
+    /// <summary>
+    /// Looks for authenticator QR codes on the whole screen, for example a site's set-up page. Only otpauth codes are
+    /// kept; the picture is wiped once read.
+    /// </summary>
+    [RelayCommand]
+    private async Task ScanScreenAsync()
+    {
+        if (CaptureScreen is null)
+        {
+            return;
+        }
+
+        Status = "Looking for a QR code on the screen...";
+        var shot = await CaptureScreen();
+        if (shot is null)
+        {
+            Status = ScreenCapture.WhyNot ?? "The screen could not be read. Take a screenshot and paste it instead.";
+            return;
+        }
+
+        try
+        {
+            ImportTexts(await Task.Run(() => _importer.DecodeAllTexts(shot.Bgra, shot.Width, shot.Height)), "on the screen");
+        }
+        catch (QrImportException ex)
+        {
+            Status = ex.Message;
+        }
+        finally
+        {
+            System.Security.Cryptography.CryptographicOperations.ZeroMemory(shot.Bgra);
+        }
+    }
+
+    /// <summary>Looks for authenticator QR codes in the picture on the clipboard, such as a screenshot.</summary>
+    [RelayCommand]
+    private async Task PasteImageAsync()
+    {
+        if (PastedImage is null)
+        {
+            return;
+        }
+
+        await using var stream = await PastedImage();
+        if (stream is null)
+        {
+            Status = "There is no picture on the clipboard. Take a screenshot of the QR code first.";
+            return;
+        }
+
+        try
+        {
+            ImportTexts(_importer.DecodeAllTexts(stream), "in the pasted picture");
+        }
+        catch (QrImportException ex)
+        {
+            Status = ex.Message;
+        }
+    }
+
+    /// <summary>Adds the accounts of the QR codes found; other QR codes are ignored. Returns how many were added.</summary>
+    public int ImportTexts(IReadOnlyList<string> texts, string where)
+    {
+        ArgumentNullException.ThrowIfNull(texts);
+        if (texts.Count == 0)
+        {
+            Status = $"No QR code was found {where}. Make the code larger on the screen and try again.";
+            return 0;
+        }
+
+        var added = 0;
+        var authenticator = 0;
+        foreach (var text in texts)
+        {
+            if (OtpAuthParser.TryParse(text, out var account) && account is not null)
+            {
+                authenticator++;
+                added += Accept(account, where) ? 1 : 0;
+            }
+            else if (GoogleMigration.TryParse(text, out _))
+            {
+                authenticator++;
+                added += AcceptMigration(text) ? 1 : 0;
+            }
+        }
+
+        if (authenticator == 0)
+        {
+            Status = $"The QR code {where} is not an authenticator code.";
+        }
+        else if (texts.Count > 1)
+        {
+            Status = $"Found {authenticator} authenticator QR codes {where} and added {added}.";
+        }
+
+        return added;
+    }
+
     /// <summary>Returns true when the account is already in the vault; set by the shell.</summary>
     public Func<OtpAccount, bool>? IsDuplicate { get; set; }
 

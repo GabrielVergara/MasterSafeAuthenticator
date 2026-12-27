@@ -19,6 +19,9 @@ public sealed class AppSettings
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public AppTheme Theme { get; set; } = AppTheme.System;
 
+    /// <summary>The colour of the light and dark themes.</summary>
+    public AppColour Colour { get; set; } = AppColour.Teal;
+
     /// <summary>Hide to the tray instead of exiting when the window is closed.</summary>
     public bool MinimizeToTray { get; set; } = true;
 

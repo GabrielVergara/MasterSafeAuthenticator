@@ -27,7 +27,7 @@ The pictures use made-up data. The app keeps itself out of screenshots, so they 
 ## Features
 
 **Authenticator and passwords in one encrypted vault**
-- TOTP / HOTP codes (RFC 6238 / RFC 4226; SHA-1, SHA-256, SHA-512; 6 or 8 digits) from an `otpauth://` link or a QR code
+- TOTP / HOTP codes (RFC 6238 / RFC 4226; SHA-1, SHA-256, SHA-512; 6 or 8 digits) from an `otpauth://` link or a QR code: scanned from the screen (a site's set-up page), pasted, from a picture, or with the phone's camera
   image (drag it onto the window, or choose the file). Search, sort, your own order, groups and rename on the codes page,
   and codes can stay hidden until you click them.
 - Password manager: folders with icons you choose (move a folder with everything in it by dragging), attached files (5 MB each), a recycle bin (30 days), entry history,
@@ -97,11 +97,24 @@ Releases are published at <https://github.com/GabrielVergara/MasterSafeAuthentic
 | Windows 10/11 (x64), portable | `MasterSafe-Authenticator-<version>-win-x64-portable.zip` | Unpack it into a folder only you can write to, and run `MasterSafe.App.exe`. Nothing is installed; delete the folder to remove it (your vault is kept) |
 | Windows, Scoop | `scoop bucket add mastersafe https://github.com/GabrielVergara/MasterSafeAuthenticator` then `scoop install mastersafe` | Installs for your user, no administrator. `scoop update mastersafe` updates it |
 | Linux x64 / arm64, Debian, Ubuntu, Mint | `mastersafe-authenticator_<version>_<amd64 or arm64>.deb` | Double click, or `sudo apt install ./<file>.deb`. To remove it: `sudo apt remove mastersafe-authenticator` (your vault is kept) |
+| Android 8.0 or newer (test version) | `MasterSafe-Android-<version>.apk` from a release marked **Pre-release**; the latest is [0.1.0-preview.18](https://github.com/GabrielVergara/MasterSafeAuthenticator/releases/tag/android-0.1.0-preview.18) | Open the file on the phone and allow installing from that app when asked. Google Play comes later. Check it as in [Verify the Android APK](#verify-the-android-apk) |
 | Linux x64 / arm64 | `MasterSafe-Authenticator-<version>-linux-<arch>.tar.gz` | `tar xzf` the file, then `bash install.sh` (installs to `~/.local`). To remove it: `masterSafe-authenticator-uninstall` (your vault is kept) |
 
 Coming soon, once the stores accept the package: `winget install mastersafe` (the GitHub release) on Windows, and
 `flatpak install flathub io.github.GabrielVergara.MasterSafeAuthenticator` on Linux. Both install the same signed release files; see
 [docs/Distribution.md](docs/Distribution.md).
+
+### Verify the Android APK
+
+The APK is signed with MasterSafe's own Android key. Its certificate's SHA-256 fingerprint is in
+[signing/android-signing-cert.sha256](signing/android-signing-cert.sha256). Check the file's checksum against its
+`.sha256`, and the signature with the Android SDK: `apksigner verify --print-certs MasterSafe-Android-<version>.apk`
+must show that fingerprint. Android itself then refuses any update signed with another key.
+
+Test builds from before the own key (0.1.0-preview.17 and older) were signed with a debug key. To move to a signed
+APK, first make sure the phone's vault is also on a computer (Sync) or in a backup file, then uninstall the test build
+and install the new one: Android does not let an app signed with another key replace it, and uninstalling removes the
+phone's vault.
 
 ### How to verify a download
 
@@ -182,6 +195,7 @@ targets `net10.0`. To build for Linux from any machine pass `-p:MasterSafeTarget
 | Microsoft Store package | `./installer/build-msix.ps1 -Version 1.2.0 -Source <portable zip>` (needs the Windows SDK) | `MasterSafe-Authenticator-<v>-win-x64.msix`, unsigned; the Store signs it |
 | Linux x64 | `bash installer/linux/build-linux.sh 1.2.0 linux-x64` | `MasterSafe-Authenticator-<v>-linux-x64.tar.gz` + `.sha256` |
 | Linux arm64 | `bash installer/linux/build-linux.sh 1.2.0 linux-arm64` | `MasterSafe-Authenticator-<v>-linux-arm64.tar.gz` + `.sha256` |
+| Android test version | `./scripts/build-android.ps1 [-Emulator]`, or `-Sign` / `-Sign -Bundle` to publish (docs/ReleaseProcess.md, Android) (needs `dotnet workload install android` and the Android SDK) | `artifacts/android/io.github.gabrielvergara.mastersafe-Signed.apk` (debug-signed, for testing) |
 | Linux .deb | `bash installer/linux/build-deb.sh artifacts/MasterSafe-Authenticator-<v>-linux-x64.tar.gz` (needs `dpkg-deb`; on Windows run it in a `debian` container) | `mastersafe-authenticator_<v>_amd64.deb` + `.sha256` |
 
 All packages are self-contained, so users do not need to install .NET. The Linux script also runs on Windows
@@ -211,6 +225,8 @@ MasterSafe.slnx
 ├─ src/MasterSafe.Backup       # Encrypted .sauth backups (password or recovery key), local + WebDAV
 ├─ src/MasterSafe.Platform     # System tray abstraction, Windows Hello and FIDO2 security-key unlock providers
 ├─ src/MasterSafe.App          # Avalonia 12 MVVM desktop UI
+├─ src/MasterSafe.Mobile       # Phone screens and logic (Android test version): vaults, accounts, QR scan, passwords (add, change, generate), WebDAV sync, fingerprint unlock, autofill (passwords, codes, saving); tested on the PC
+├─ src/MasterSafe.Android      # Android APK head: internet (sync), fingerprint and camera (QR) only, no backup, no screenshots
 ├─ src/MasterSafe.Cli          # Release tools: verify-release, verify, fingerprint, check-installed, keygen, sign, manifest
 ├─ tests/MasterSafe.Tests      # Unit tests (RFC vectors, vault security, view models)
 ├─ installer/                  # Windows (Inno Setup) and Linux (tar.gz) packaging

@@ -55,23 +55,30 @@ the same time, so the next move is .NET 12 (LTS, November 2027). Monthly .NET 10
 | --- | --- |
 | Keep secrets out of .NET strings (**done**) | Hold decrypted passwords encrypted in memory and decrypt them only while they are used, so nothing readable outlives the lock. In steps: 1. the `SecretText` type (done); 2. passwords, old versions, fields and authenticator keys use it, the vault is read without making strings, and lock wipes the key (done); 3. screens copy without making a string and make one only while a secret is shown or edited, and the strength check stops making one (done); 4. the master password, recovery passphrase and file passwords reach the key derivation as `SecretText` (done). The text box still holds a string while you type, and the WebDAV password is a string because the HTTP client needs one. The vault format does not change |
 
-## Next (1.10): deep protection
+## Done in 1.10: key file, screen QR, phone pairing
+
+| Item | Why |
+| --- | --- |
+| Key file (optional) (**done**) | A small file needed alongside the master password, so a stolen vault cannot be guessed without it. Easier to move between computers than binding to one |
+| Scan a QR code from the screen (**done**) | A site's set-up page is read where it is shown, or from a pasted screenshot (Wayland); only authenticator codes are kept |
+| Add a phone and list the devices (**done**) | A QR code and a one-time PIN join a phone to the sync; the devices that sync are listed and can be removed |
+
+## Next (1.11): deep protection
 
 These change how a vault is opened, so they need migration, rollback and longer tests.
 
 | Item | Why |
 | --- | --- |
-| Key file (optional) | A small file needed alongside the master password, so a stolen vault cannot be guessed without it. Easier to move between computers than binding to one |
 | Bind the vault to this computer (optional) | A second key protected by the TPM or Windows DPAPI is needed besides the master password, so a copied vault file cannot be guessed offline from another machine. One extra recovery step when moving computers; losing the TPM means the recovery key is needed. Linux uses Secret Service |
 | Hardware-only unlock (optional) | Allow turning off master-password sign-in once a security key and a recovery key exist. The recovery key becomes essential |
 
-All three change how a vault is opened, so they need migration and rollback tests. The key file comes first.
+Both change how a vault is opened, so they need migration and rollback tests.
 
 ## Next after that
 
 | Item | Notes |
 | --- | --- |
-| Android test version | First the codes only: open the synced vault, show and copy codes, unlock with a fingerprint. Then passwords. Same vault format and sync |
+| Android test version | Started: own vault on the phone (made there or brought as a file), master password and key file, codes, add and delete accounts, WebDAV sync (join or start), passwords to add, change, delete and generate, fingerprint or phone PIN unlock, QR code scanning, joining a computer's sync by QR code and a one-time PIN, the list of devices that sync, site icons, a start screen, filling passwords and sign-in codes in other apps (Android autofill, keyboard suggestions too) and saving new sign-ins, a lock delay after leaving the app, a More menu with Settings, Help and About, themes in teal or blue (easier with colour blindness) and high contrast, Spanish and Finnish texts and a language choice, several vaults on one phone. Its own signing key is done and a signed APK is a pre-release on GitHub. Next: a native review of the Finnish texts, counter-based codes, then Google Play (app bundle, privacy policy and data safety form, store listing). Same vault format and sync |
 | Flathub | When the points in [Distribution.md](Distribution.md) are met: a source build, more history and licence 1.3 |
 | Linux hardware unlock | FIDO2 through libfido2 |
 | Ignore simulated input for copying (optional) | On Windows, input made by another program is marked. MasterSafe could refuse copies started that way. Off by default, because voice control and other assistive tools work like that |

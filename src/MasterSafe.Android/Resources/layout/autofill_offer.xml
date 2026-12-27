@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The "Fill with MasterSafe" offer under a sign-in field: MasterSafe's icon, so it is clear where the password comes from,
+     and its own colours, since the phone's list style can leave the text the same colour as the background. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="48dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="12dp"
+    android:paddingEnd="16dp"
+    android:background="#FFFFFF">
+  <ImageView
+      android:layout_width="28dp"
+      android:layout_height="28dp"
+      android:layout_marginEnd="12dp"
+      android:src="@mipmap/appicon"
+      android:importantForAccessibility="no" />
+  <TextView
+      android:id="@+id/autofill_offer_text"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:textColor="#12263A"
+      android:textSize="16sp"
+      android:textStyle="bold" />
+</LinearLayout>

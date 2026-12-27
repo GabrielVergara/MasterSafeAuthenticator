@@ -219,6 +219,41 @@ public sealed record Tombstone
     public DateTimeOffset DeletedUtc { get; init; }
 }
 
+/// <summary>
+/// A computer or phone that syncs this vault, for the list of devices. Each device writes its own line. A removed device
+/// stays in the list as removed, so a copy from before the removal cannot bring it back.
+/// </summary>
+public sealed record SyncDevice
+{
+    /// <summary>How many are kept.</summary>
+    public const int MaxKept = 100;
+
+    /// <summary>The longest name kept.</summary>
+    public const int MaxNameLength = 64;
+
+    /// <summary>The device's own id, kept in its <see cref="SyncSettings.DeviceId"/>.</summary>
+    public Guid Id { get; init; }
+
+    /// <summary>The device's name, for example the computer name.</summary>
+    public string Name { get; init; } = string.Empty;
+
+    /// <summary>True for a phone or tablet, false for a computer.</summary>
+    public bool IsPhone { get; init; }
+
+    /// <summary>When it first synced.</summary>
+    public DateTimeOffset AddedUtc { get; init; }
+
+    /// <summary>When it last sent a change, and at least every <c>SyncDevices.RefreshAfter</c> while it syncs.</summary>
+    public DateTimeOffset LastSeenUtc { get; init; }
+
+    /// <summary>When it was removed from the list; null while it is in it.</summary>
+    public DateTimeOffset? RemovedUtc { get; init; }
+
+    /// <summary>True while it is in the list.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsListed => RemovedUtc is null;
+}
+
 /// <summary>How this vault syncs with other computers. Kept inside the vault because it holds a key and a server password.</summary>
 public sealed record SyncSettings
 {
@@ -251,6 +286,9 @@ public sealed record SyncSettings
 
     /// <summary>When the last sync finished.</summary>
     public DateTimeOffset? LastSyncUtc { get; init; }
+
+    /// <summary>This device's id in the list of devices. Made at the first sync.</summary>
+    public Guid? DeviceId { get; init; }
 }
 
 /// <summary>
@@ -295,6 +333,9 @@ public sealed record VaultContents
 
     /// <summary>Items deleted for good.</summary>
     public IReadOnlyList<Tombstone> Tombstones { get; init; } = [];
+
+    /// <summary>The computers and phones that sync this vault.</summary>
+    public IReadOnlyList<SyncDevice> Devices { get; init; } = [];
 
     /// <summary>How this vault syncs. Null when it does not.</summary>
     public SyncSettings? Sync { get; init; }

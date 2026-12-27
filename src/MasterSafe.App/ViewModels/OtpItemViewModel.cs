@@ -16,6 +16,10 @@ public sealed partial class OtpItemViewModel : ViewModelBase
 {
     private readonly OtpAccount _account;
 
+    /// <summary>The site's icon, from a password of the same site; null for the letter.</summary>
+    [ObservableProperty]
+    private string? _iconPng;
+
     /// <summary>How long a code stays shown after it was clicked.</summary>
     public static readonly TimeSpan RevealTime = TimeSpan.FromSeconds(20);
 

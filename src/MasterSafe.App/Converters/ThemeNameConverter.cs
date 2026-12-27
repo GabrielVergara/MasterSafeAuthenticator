@@ -26,7 +26,13 @@ public sealed class ThemeNameConverter : IValueConverter
 
     /// <inheritdoc />
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
-        => value is AppTheme theme ? Describe(theme) : value?.ToString();
+        => value switch
+        {
+            AppTheme theme => Describe(theme),
+            AppColour.Teal => "MasterSafe teal",
+            AppColour.Blue => "Blue (easier with colour blindness)",
+            _ => value?.ToString(),
+        };
 
     /// <inheritdoc />
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
