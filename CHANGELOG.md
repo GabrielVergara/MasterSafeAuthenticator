@@ -27,6 +27,9 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   adds itself when it syncs, and writes its line again only when it sends a change, or once a month, so the server does
   not fill up. A device can be removed from the list, and **Make a new sync code** shuts all the others out: files sent
   after that need the new code, so each kept computer joins again and a phone is added again.
+  A phone set up again, or a computer whose line an older MasterSafe dropped, shows once: the old line of the same name and
+  kind, not seen since the new one joined, is hidden (not removed, so a second device of that name shows again once it
+  syncs).
 - Settings, **Colour**: MasterSafe's teal or **blue**. Blue, with orange for warnings, is easier to tell apart for people
   with red-green or blue-yellow colour blindness. It works with light, dark and "Follow the system"; high contrast keeps
   its own colours. Its contrast is checked by a test, as for the other themes. The phone has the same.

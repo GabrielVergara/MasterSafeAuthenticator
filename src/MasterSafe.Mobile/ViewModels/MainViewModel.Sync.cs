@@ -255,7 +255,7 @@ public sealed partial class MainViewModel
     {
         var sync = _contents.Sync;
         Devices.Clear();
-        foreach (var d in _contents.Devices.Where(d => d.IsListed && sync is not null))
+        foreach (var d in sync is null ? [] : SyncDevices.Shown(_contents.Devices, sync.DeviceId))
         {
             Devices.Add(new DeviceLine(d.Name, $"{(d.IsPhone ? "Phone" : "Computer")} · last seen {d.LastSeenUtc.ToLocalTime():d}", d.Id == sync!.DeviceId));
         }

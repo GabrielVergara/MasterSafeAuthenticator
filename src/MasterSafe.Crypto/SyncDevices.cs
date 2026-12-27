@@ -61,6 +61,19 @@ public static class SyncDevices
         return Order(devices.Where(d => d.Id != id).Append(line));
     }
 
+    /// <summary>
+    /// The lines to show. A line with the same name and kind as a newer one, and not seen since that one was added, is an
+    /// old install of the same device (a phone set up again, or a computer whose id an older MasterSafe dropped), so it is
+    /// hidden. Nothing is removed: if it is really another device, its line shows again once it syncs.
+    /// </summary>
+    public static IReadOnlyList<SyncDevice> Shown(IReadOnlyList<SyncDevice> devices, Guid? self)
+    {
+        ArgumentNullException.ThrowIfNull(devices);
+        var listed = devices.Where(d => d.IsListed).ToList();
+        return listed.Where(d => d.Id == self || !listed.Any(n => n.Id != d.Id && n.IsPhone == d.IsPhone && n.Name == d.Name && n.AddedUtc > d.LastSeenUtc))
+            .ToList();
+    }
+
     /// <summary>Marks a device as removed.</summary>
     public static IReadOnlyList<SyncDevice> Remove(IReadOnlyList<SyncDevice> devices, Guid id, DateTimeOffset now)
     {

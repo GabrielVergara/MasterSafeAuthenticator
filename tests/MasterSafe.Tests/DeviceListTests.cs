@@ -137,4 +137,25 @@ public sealed class DeviceListTests
         SiteIcon.Find(icons, "Gone").Should().BeNull();
         SiteIcon.Find(icons, "").Should().BeNull();
     }
+
+    [Fact]
+    public void Shown_HidesAnOldInstallOfTheSameDevice_ButNotAnotherDevice()
+    {
+        var t = new DateTimeOffset(2026, 12, 26, 10, 0, 0, TimeSpan.Zero);
+        Guid oldPhone = Guid.NewGuid(), newPhone = Guid.NewGuid(), computer = Guid.NewGuid(), twin = Guid.NewGuid();
+        var list = SyncDevices.Touch([], oldPhone, "Galaxy A34", true, t, false);
+        list = SyncDevices.Touch(list, computer, "Galaxy A34", false, t, false);
+        list = SyncDevices.Touch(list, newPhone, "Galaxy A34", true, t.AddDays(1), false);
+
+        // The old phone was not seen after the new install joined. The computer of the same name is another kind.
+        SyncDevices.Shown(list, computer).Select(d => d.Id).Should().BeEquivalentTo([newPhone, computer]);
+        SyncDevices.Shown(list, oldPhone).Select(d => d.Id).Should().Contain(oldPhone, "a device always sees its own line");
+        list.Should().HaveCount(3, "nothing is removed");
+
+        // Another phone of that name joins; once the first one syncs again, both show.
+        list = SyncDevices.Touch(list, twin, "Galaxy A34", true, t.AddDays(2), false);
+        SyncDevices.Shown(list, computer).Select(d => d.Id).Should().NotContain(newPhone);
+        list = SyncDevices.Touch(list, newPhone, "Galaxy A34", true, t.AddDays(3), true);
+        SyncDevices.Shown(list, computer).Select(d => d.Id).Should().BeEquivalentTo([newPhone, twin, computer]);
+    }
 }

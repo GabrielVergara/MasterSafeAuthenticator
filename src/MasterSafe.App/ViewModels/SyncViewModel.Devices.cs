@@ -52,7 +52,7 @@ public sealed partial class SyncViewModel
     {
         DeviceRows.Clear();
         var me = Settings?.DeviceId;
-        foreach (var d in _devices.Where(d => d.IsListed))
+        foreach (var d in SyncDevices.Shown(_devices, me))
         {
             var detail = string.Format(CultureInfo.InvariantCulture, d.IsPhone ? "Phone, added {0:yyyy-MM-dd}, last seen {1:yyyy-MM-dd}" : "Computer, added {0:yyyy-MM-dd}, last seen {1:yyyy-MM-dd}",
                 d.AddedUtc.ToLocalTime(), d.LastSeenUtc.ToLocalTime());
