@@ -880,6 +880,16 @@ public sealed class MobileTests : IDisposable
         entry.Title.Should().Be("example.com");
         entry.Password.Reveal().Should().Be("pass-2");
         entry.History.Should().ContainSingle().Which.Password.Reveal().Should().Be("pass-1");
+
+        // Saved from an app with no web address: it belongs to that app only, and saving again updates it.
+        var address = Autofill.AppAddress("com.example.notes");
+        await Autofill.SaveAsync(_phone.DataFolder, _phone.Quick, "Notes", "me", SecretText.From("app-1"), address, Now);
+        await Autofill.SaveAsync(_phone.DataFolder, _phone.Quick, "Notes", "me", SecretText.From("app-2"), address, Now);
+        var passwords = (await Autofill.OpenAsync(_phone.DataFolder, _phone.Quick)).Passwords;
+        passwords.Should().HaveCount(2);
+        Autofill.Matches(passwords, null, "com.example.notes").First().Password.Reveal().Should().Be("app-2");
+        Autofill.Matches(passwords, null, "com.example.other").Should().ContainSingle().Which.Title.Should().Be("example.com");
+        Autofill.Matches(passwords, "notes.example", "com.android.chrome").Should().BeEmpty("an app's sign-in is not a site's");
     }
 
     private sealed class Phone(string folder) : IMobilePlatform

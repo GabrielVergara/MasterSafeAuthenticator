@@ -58,8 +58,8 @@ public static class Autofill
         ArgumentNullException.ThrowIfNull(password);
         var (result, _) = await UseVaultAsync(dataFolder, quick, "Save the password in MasterSafe", contents =>
         {
-            var site = SiteOf(url);
-            var same = contents.Passwords.FirstOrDefault(p => !p.IsDeleted && site is not null && SiteOf(p.Url) == site
+            var place = PlaceOf(url);
+            var same = contents.Passwords.FirstOrDefault(p => !p.IsDeleted && place is not null && PlaceOf(p.Url) == place
                 && string.Equals(p.UserName, userName, StringComparison.OrdinalIgnoreCase));
             if (same is not null && same.Password == password)
             {
@@ -141,16 +141,30 @@ public static class Autofill
     {
         ArgumentNullException.ThrowIfNull(entries);
         var site = SiteOf(webDomain);
+        var app = site is null && packageName is { Length: > 0 } ? AppAddress(packageName) : null;
         var parts = (packageName ?? string.Empty).ToLowerInvariant().Split('.', StringSplitOptions.RemoveEmptyEntries)
             .Where(p => p.Length > 2 && !GenericParts.Contains(p)).ToHashSet(StringComparer.Ordinal);
 
         return entries
             .Select(e => (Entry: e, Site: SiteOf(e.Url)))
-            .Where(x => x.Site is not null && (site is not null ? x.Site == site : parts.Contains(x.Site.Split('.')[0])))
-            .OrderBy(x => x.Entry.Title, StringComparer.CurrentCultureIgnoreCase)
+            .Where(x => IsApp(x.Entry.Url)
+                ? app is not null && PlaceOf(x.Entry.Url) == app
+                : x.Site is not null && (site is not null ? x.Site == site : parts.Contains(x.Site.Split('.')[0])))
+            .OrderBy(x => !IsApp(x.Entry.Url))
+            .ThenBy(x => x.Entry.Title, StringComparer.CurrentCultureIgnoreCase)
             .Select(x => x.Entry)
             .ToList();
     }
+
+    /// <summary>The address a sign-in saved from an app gets, so it is offered again for that app only.</summary>
+    public static string AppAddress(string packageName) => AppScheme + packageName.Trim().ToLowerInvariant();
+
+    private const string AppScheme = "androidapp://";
+
+    private static bool IsApp(string? url) => url?.TrimStart().StartsWith(AppScheme, StringComparison.OrdinalIgnoreCase) == true;
+
+    // Where a sign-in belongs: its app address, or its site.
+    private static string? PlaceOf(string? url) => IsApp(url) ? url!.Trim().ToLowerInvariant() : SiteOf(url);
 
     // Parts of package names that say nothing about the site.
     private static readonly HashSet<string> GenericParts = new(StringComparer.Ordinal)

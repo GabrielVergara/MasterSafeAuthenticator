@@ -20,6 +20,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   adds itself when it syncs, and writes its line again only when it sends a change, or once a month, so the server does
   not fill up. A device can be removed from the list, and **Make a new sync code** shuts all the others out: files sent
   after that need the new code, so each kept computer joins again and a phone is added again.
+- Passwords: a password whose site also has a sign-in code shows the live code under it, with Copy code, so both are
+  in one place. The phone does the same.
 - Codes show the site's icon when a password of the same site has one (by its name or address), on the computer and on
   the phone. Nothing is fetched for this.
 
@@ -54,7 +56,18 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - **Fill passwords in other apps** with Android's autofill (More, Fill passwords in other apps, Turn on): a sign-in
   screen offers "Fill with MasterSafe"; after the fingerprint or PIN the passwords for that site or app come first, and
   the one picked is filled in. Passwords no longer need the clipboard, which Samsung phones keep in a history. It needs
-  fingerprint or PIN unlock; nothing is saved from other apps.
+  fingerprint or PIN unlock.
+- **Sign-in codes in autofill**: a field for a verification code offers "Fill the code with MasterSafe". After the
+  fingerprint or PIN it lists the codes, those for that site or app first, with the live number and the seconds left;
+  the one picked is filled in without spaces. The number stays readable on the list, for typing it on a computer.
+- On keyboards that support it (Android 11 or newer), the offers also show in the keyboard's suggestion bar.
+- **Save new sign-ins**: after signing in somewhere new, Android asks "Save to MasterSafe?". MasterSafe then shows the
+  user name and the app or site (the app's name and its package, so a look-alike is easy to spot) and asks for the
+  fingerprint or PIN before anything is written. The same site and user name updates that password and keeps the old
+  one in its history. A sign-in from an app is kept as `androidapp://<package>` and offered first for that app only. The
+  password waits only in the app's memory, for at most two minutes.
+- **Add and change passwords on the phone**: Passwords, + adds one; an open password has Change and Delete (deleted
+  ones go to the recycle bin, as on the computer). The generator makes a strong password. Changes sync like any other.
 - Starting the app shows only MasterSafe's colour, then its own start screen, without the system's icon screen first.
 - **In Spanish and Finnish**: the phone follows its own language, or the one chosen under More, Language (phone
   language, English, Español, Suomi). The Finnish texts still need a native speaker's review. The fill screens and the fingerprint prompt are translated too; names, codes and notes are never changed.
@@ -68,8 +81,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - Autofill no longer stops on a field that another app leaves half described.
 - The "Fill with MasterSafe" offer has its own colours, so its text no longer disappears on some Samsung phones.
 - Passwords: the passwords from the vault are listed, with search, and each one opens to show and copy its user name,
-  password, website, notes and extra fields. Secret fields stay hidden until shown. Adding and changing passwords is
-  done on the computer for now.
+  password, website, notes and extra fields. Secret fields stay hidden until shown. A password whose site has a code
+  shows that code under it, with Copy.
 - Unlock with a fingerprint or the phone's PIN (Android 11 or newer), turned on under More. The vault key is encrypted
   with an AES-256-GCM key in the Android Keystore (StrongBox when the phone has it) that works only right after a
   strong fingerprint or the phone's PIN, only while the phone is unlocked, and is deleted by Android when a fingerprint

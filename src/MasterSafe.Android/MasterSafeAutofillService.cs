@@ -147,12 +147,15 @@ public sealed class MasterSafeAutofillService : AutofillService
             var user = AutofillFields.TextOf(structure, fields.User).Trim();
             var site = fields.WebDomain is { Length: > 0 } domain ? domain : null;
             var title = site ?? AppName(fields.Package);
-            var url = site is null ? string.Empty : "https://" + site;
+            var url = site is not null ? "https://" + site
+                : fields.Package.Length > 0 ? Mobile.Services.Autofill.AppAddress(fields.Package) : string.Empty;
             var token = PendingSave.Put(new PendingSave(title, user, SecretText.From(password), url, fields.Target));
-            var intent = new Intent(this, typeof(AutofillActivity)).PutExtra(AutofillActivity.SaveKey, token);
-            var pending = PendingIntent.GetActivity(this, Interlocked.Increment(ref _request), intent,
-                PendingIntentFlags.CancelCurrent | PendingIntentFlags.Immutable)!;
-            callback.OnSuccess(pending.IntentSender);
+            // Opened here, not through an IntentSender: Android hands that to the app being signed into, which has
+            // often closed its sign-in screen by now, so nothing would open. An autofill service may start it itself.
+            var intent = new Intent(this, typeof(AutofillActivity)).PutExtra(AutofillActivity.SaveKey, token)
+                .AddFlags(ActivityFlags.NewTask);
+            StartActivity(intent);
+            callback.OnSuccess();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

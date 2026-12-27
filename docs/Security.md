@@ -144,10 +144,20 @@ format 3 the next time the vault is unlocked with the master password.
   "Fill with MasterSafe". Choosing it opens MasterSafe's own screen (screenshots blocked), which opens the vault with the
   fingerprint or PIN key, wipes the key at once, and lists the passwords whose address has the same site as the page, or
   whose site name is part of the app's package name. Only the user name and password picked go back to Android, for the
-  fields it named; nothing else leaves the vault, and nothing typed in other apps is saved. When nothing fits, all
-  passwords are listed with a warning to check the site. Leaving the screen closes it and drops the list. Android tells
-  the service which app asks; the web address comes from the browser, so a browser itself is trusted on that.
-  Authenticator codes are still copied: they change every 30 seconds.
+  fields it named; nothing else leaves the vault. When nothing fits, all passwords are listed with a warning to check
+  the site. Leaving the screen closes it and drops the list. Android tells the service which app asks; the web address
+  comes from the browser, so a browser itself is trusted on that. A sign-in saved from an app is matched to that app
+  only by its exact package (`androidapp://<package>`), first in the list.
+- **Codes in autofill:** a field marked as a one-time code (Android's hint, `autocomplete="one-time-code"`, or words
+  such as otp, 2fa or verification in its name) gets "Fill the code with MasterSafe". The same fingerprint or PIN opens
+  the list; only the 6 to 8 digits of the code picked go back, for that field. The secret key never leaves the vault.
+  Keyboard suggestions (Android 11+) carry only the offer's text; the long-press on one opens MasterSafe, nothing else.
+- **Saving sign-ins from other apps:** Android shows its own "Save to MasterSafe?" only for a sign-in with a password,
+  never for MasterSafe itself. Saying yes keeps the values in MasterSafe's memory only (never in an intent, which Android
+  stores outside the app), for at most two minutes and handed over once, then opens MasterSafe's screen with the user
+  name and the app's name and package or the site. Nothing is written until the person says Save and passes the
+  fingerprint or PIN; the vault is locked first, so the key is used for this save alone and wiped. A saved password
+  replaces the one for the same site and user name, which goes to its history.
 - **Site icons on the phone** are only the icons saved with passwords on a computer (already redrawn there as a 32 by 32
   PNG). The phone reads only PNG pictures up to 512 pixels and fetches nothing.
 - **Fingerprint or phone PIN unlock** keeps the vault key encrypted by an Android Keystore key that needs a strong

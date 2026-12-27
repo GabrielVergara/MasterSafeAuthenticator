@@ -22,7 +22,8 @@ namespace MasterSafe.Android;
 /// and what was read is dropped when this screen closes; it closes when the person leaves it.
 /// </summary>
 // Opened for a result by the other app, so it must stay in that app's task (a single-instance screen could not answer).
-[Activity(Theme = "@android:style/Theme.DeviceDefault.Dialog.NoActionBar", Exported = false, ExcludeFromRecents = true)]
+[Activity(Theme = "@android:style/Theme.DeviceDefault.Dialog.NoActionBar", Exported = false, ExcludeFromRecents = true,
+    TaskAffinity = "")] // Its own task, so saving does not bring the main screen forward.
 public sealed class AutofillActivity : Activity
 {
     internal const string SaveKey = "mastersafe.save";
@@ -86,7 +87,7 @@ public sealed class AutofillActivity : Activity
         {
             // Nothing is opened until the person says yes.
             _status.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture,
-                Loc.T("Save the password for {0} in MasterSafe?"), save.UserName.Length > 0 ? $"{save.UserName} ({save.Target})" : save.Target);
+                Loc.T("Save the password for {0} in MasterSafe?"), Where(save));
             _confirm.Visibility = ViewStates.Visible;
             return;
         }
@@ -373,6 +374,13 @@ public sealed class AutofillActivity : Activity
             Toast.MakeText(this, Loc.T("Saved in MasterSafe."), ToastLength.Short)?.Show();
             Finish();
         }
+    }
+
+    // The app's name and, when it differs, the package or site Android reported, so a look-alike name is easy to spot.
+    private static string Where(PendingSave save)
+    {
+        var place = save.Title == save.Target ? save.Title : $"{save.Title}, {save.Target}";
+        return save.UserName.Length > 0 ? $"{save.UserName} ({place})" : place;
     }
 }
 
