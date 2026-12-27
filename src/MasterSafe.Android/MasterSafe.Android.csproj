@@ -8,8 +8,9 @@
     <TargetPlatformVersion>36</TargetPlatformVersion>
     <ApplicationId>io.github.gabrielvergara.mastersafe</ApplicationId>
     <ApplicationTitle>MasterSafe</ApplicationTitle>
-    <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
+    <!-- Goes up by one with every APK or bundle that is published: Android and Google Play install only a higher number. -->
+    <ApplicationVersion>18</ApplicationVersion>
+    <ApplicationDisplayVersion>0.1.0-preview.18</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <AndroidSdkDirectory Condition="'$(AndroidSdkDirectory)' == '' And Exists('$(LOCALAPPDATA)\Android\Sdk')">$(LOCALAPPDATA)\Android\Sdk</AndroidSdkDirectory>
     <!-- The vault format is read with reflection-based JSON, so trimming must keep it. -->

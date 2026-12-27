@@ -69,3 +69,25 @@ and, when it may look for updates, the local list with the signed one. Anyone ca
 Signing proves "the maintainer approved this file". The attestation proves "this file was built by the release workflow of
 this repository from that tag". Checking it before signing means the maintainer never signs a file that was swapped or
 built somewhere else, even if the draft release itself was tampered with.
+
+## Android
+
+The Android app has its own signing key, separate from the ML-DSA release key: Android checks every update against the
+key of the app already installed, and refuses one signed with another.
+
+1. **Once:** run `.\scripts\new-android-key.ps1` on the maintainer's computer. It asks for a password (at least 12
+   characters, kept in the password manager), makes a 4096-bit RSA key valid for 30 years in
+   `~/.masterSafe-signing/mastersafe-android.p12` (never in the repository or a cloud folder, never replaced), and writes the
+   certificate's SHA-256 fingerprint to `signing/android-signing-cert.sha256`. Commit that file. Copy the keystore to the
+   same offline place as the release key: without it the app can no longer be updated on phones that have it.
+2. **Each build to publish:** raise `ApplicationVersion` (by one) and `ApplicationDisplayVersion` in
+   `src/MasterSafe.Android/MasterSafe.Android.csproj`, then run `.\scripts\build-android.ps1 -Sign`. It asks for the
+   password, passes it to the build only through an environment variable of that process, checks with `apksigner` that
+   the APK carries the certificate in `signing/android-signing-cert.sha256`, and writes the `.sha256`.
+3. **Release page:** a GitHub release tagged `android-<version>` (not `v*`, so the computer release workflow does not
+   run), marked **Pre-release**, with `MasterSafe-Android-<version>.apk` and its `.sha256`. Pre-releases are never offered
+   by the computer app's update check and never announced or sent to winget.
+4. **Google Play:** `.\scripts\build-android.ps1 -Sign -Bundle` makes the `.aab`. In Play App Signing, choose to use this
+   same key (export it with Google's PEPK tool as the Play Console explains), so the APK from the release page and the
+   app from Play are one app and update each other. If Google makes its own app signing key instead, this key is only the
+   upload key and phones cannot switch between the two without reinstalling.

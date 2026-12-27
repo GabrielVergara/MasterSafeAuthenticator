@@ -35,6 +35,10 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   system asks for less motion).
 
 ### Android (test version)
+- MasterSafe's own Android signing key: `scripts/new-android-key.ps1` makes it once on the maintainer's computer (the
+  keystore stays offline), and `scripts/build-android.ps1 -Sign` signs the APK with it, or `-Sign -Bundle` the app bundle
+  for Google Play, and checks the certificate against `signing/android-signing-cert.sha256`. Signed APKs are published as
+  pre-releases on the release page until Google Play. The version code now goes up with each published build (18).
 - New `MasterSafe.Android` app, built with `scripts/build-android.ps1`. The phone keeps its own vault in the app's private
   folder: made on the phone with a master password, or a vault file brought once through the system file picker (with
   its key file when it has one). It shows and copies codes, and accounts can be added (an `otpauth://` link or the
