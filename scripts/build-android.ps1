@@ -41,6 +41,8 @@ try {
     }
 
     Remove-Item artifacts/android -Recurse -Force -ErrorAction SilentlyContinue
+    # An old file left behind (such as a bundle signed with another key) must never be published by mistake.
+    if (Test-Path artifacts/android) { throw 'artifacts/android could not be emptied. Close what uses it and try again.' }
     dotnet publish src/MasterSafe.Android -c Release -o artifacts/android @properties
     if ($LASTEXITCODE -ne 0) { throw 'Android build failed.' }
 }
