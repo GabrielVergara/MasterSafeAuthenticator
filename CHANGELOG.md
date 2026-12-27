@@ -2,6 +2,15 @@
 
 All notable changes to MasterSafe Authenticator. The newest version is first. Dates are when the version was built.
 
+## Unreleased
+
+### Android (test version)
+- 0.1.0-preview.19: the list of devices that sync shows a phone set up again only once, as on the computer.
+
+### Build
+- `scripts/build-android.ps1` builds from clean `bin` and `obj` folders, so a file from an earlier build (such as a bundle
+  signed with another key) can no longer end up among the files to publish.
+
 ## 1.10.0 (2026-12-27)
 
 ### Security
