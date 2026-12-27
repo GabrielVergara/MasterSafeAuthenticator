@@ -12,7 +12,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   vault file, which open without it. Versions 1.9 and older report a wrong password for such a vault.
 
 ### Added
-- Android: the first APK signed with MasterSafe's own key, 0.1.0-preview.18, is a pre-release on GitHub. Installing it over a
+- Android: the first APK signed with MasterSafe's own key, 0.1.0-preview.18, is a pre-release on GitHub, and
+  [docs/Android.md](docs/Android.md) explains how to install, check and update it without Google Play. Installing it over a
   test build needs an uninstall first, which removes the phone's vault, so sync or back it up before.
 - Import, **Scan the screen**: reads the QR code of a site's set-up page straight from the screen, so it no longer has to
   be saved as a picture first. MasterSafe steps aside for half a second, reads the screen in memory (Windows, and Linux

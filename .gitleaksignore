@@ -24,3 +24,11 @@ cb79685114b2e27d1101fead840e4193db59609a:tests/MasterSafe.Tests/MobileTests.cs:g
 7b286fb9b7777fdc775b779ef0b0fee0c977b0b8:tests/MasterSafe.Tests/MobileTests.cs:generic-api-key:806
 7b286fb9b7777fdc775b779ef0b0fee0c977b0b8:tests/MasterSafe.Tests/MobileTests.cs:generic-api-key:807
 7b286fb9b7777fdc775b779ef0b0fee0c977b0b8:tests/MasterSafe.Tests/PasswordAttachmentAndIconTests.cs:generic-api-key:471
+# The same test secret and XAML text as above, in the squash merge of PR #75 into main.
+b09ac4e713442d04b73bb20472a4e53f5fc7a6f7:src/MasterSafe.Mobile/Views/MainView.axaml:generic-api-key:149
+b09ac4e713442d04b73bb20472a4e53f5fc7a6f7:tests/MasterSafe.Tests/MobileTests.cs:generic-api-key:208
+b09ac4e713442d04b73bb20472a4e53f5fc7a6f7:tests/MasterSafe.Tests/MobileTests.cs:generic-api-key:246
+b09ac4e713442d04b73bb20472a4e53f5fc7a6f7:tests/MasterSafe.Tests/MobileTests.cs:generic-api-key:62
+b09ac4e713442d04b73bb20472a4e53f5fc7a6f7:tests/MasterSafe.Tests/MobileTests.cs:generic-api-key:854
+b09ac4e713442d04b73bb20472a4e53f5fc7a6f7:tests/MasterSafe.Tests/MobileTests.cs:generic-api-key:855
+b09ac4e713442d04b73bb20472a4e53f5fc7a6f7:tests/MasterSafe.Tests/PasswordAttachmentAndIconTests.cs:generic-api-key:471
