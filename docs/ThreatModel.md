@@ -30,6 +30,7 @@ flowchart TD
 | Has your security key but not its PIN | No | The vault asks the key for a secret, and the key requires its PIN and a touch. Too many wrong PINs lock the key |
 | Gets a file you saved out of an entry ("Save as...") | Yes, that file | A saved attachment is a normal file on disk and is no longer protected by the vault. The app says so when it saves one; delete it when you are done |
 | Guesses the master password at your keyboard | Slowed | After 5 wrong passwords, sign-in pauses 30 s to 15 min. This cannot stop guessing on a copy of the vault file; see the first row |
+| Shows a harmful QR code on a web page you scan | No | Only otpauth and Google Authenticator export codes are read, as from an image; anything else is ignored and the screen picture is wiped |
 | Walks up to a computer you left unlocked | Limited | The vault locks after inactivity, when Windows locks or sleeps, and optionally on minimize |
 | Records the screen, shares the screen or takes screenshots | No (Windows) | The window is kept out of captures while the setting is on |
 | Reads the Windows clipboard history or cloud clipboard | No | Secret copies carry the markers that exclude them; they are cleared after the chosen time |

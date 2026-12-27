@@ -27,7 +27,7 @@ The pictures use made-up data. The app keeps itself out of screenshots, so they 
 ## Features
 
 **Authenticator and passwords in one encrypted vault**
-- TOTP / HOTP codes (RFC 6238 / RFC 4226; SHA-1, SHA-256, SHA-512; 6 or 8 digits) from an `otpauth://` link or a QR code
+- TOTP / HOTP codes (RFC 6238 / RFC 4226; SHA-1, SHA-256, SHA-512; 6 or 8 digits) from an `otpauth://` link or a QR code: scanned from the screen (a site's set-up page), pasted, from a picture, or with the phone's camera
   image (drag it onto the window, or choose the file). Search, sort, your own order, groups and rename on the codes page,
   and codes can stay hidden until you click them.
 - Password manager: folders with icons you choose (move a folder with everything in it by dragging), attached files (5 MB each), a recycle bin (30 days), entry history,

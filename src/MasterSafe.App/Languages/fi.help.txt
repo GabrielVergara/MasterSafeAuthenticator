@@ -40,6 +40,7 @@ Yhden tilin lisääminen:
 - Lisää tili: kirjoita myöntäjä, nimike ja palvelun näyttämä salainen avain.
 - Tuo: liitä otpauth://-linkki, joka on QR-koodin takana (esimerkiksi otpauth://totp/Myöntäjä:käyttäjä?secret=...).
 - QR-koodikuva: vedä QR-koodin PNG-, JPG- tai BMP-kuva ikkunaan holvin ollessa avattuna tai valitse se kohdasta "Valitse kuva...". Useita kuvia voi pudottaa kerralla. Tiliä, joka on jo holvissasi, ei lisätä kahdesti.
+- QR-koodi verkkosivulla: avaa sivuston käyttöönottosivu ja valitse Tuo-sivulla "Skannaa näyttö". MasterSafe siirtyy puoleksi sekunniksi sivuun, lukee näytön muistissa, säilyttää vain todennuskoodit ja pyyhkii kuvan. Voit myös ottaa kuvakaappauksen ja valita "Liitä QR-kuva". Linuxissa Waylandilla vain liittäminen toimii.
 
 Siirtyminen KeePassista tai KeePassXC:stä:
 - Valitse itse tietokanta (.kdbx) Tuo-sivun kohdasta "Valitse vientitiedosto..." tai pudota se ikkunaan. Kirjoita sen salasana, valitse avaintiedosto, jos sellainen on, ja valitse Avaa. KeePass 2- ja KeePassXC-tietokannat aukeavat suoraan (AES-256 tai ChaCha20). Twofish-salattu tietokanta pitää ensin vaihtaa KeePassissa AES-256:een. Tietokantaa vain luetaan, sitä ei muuteta.

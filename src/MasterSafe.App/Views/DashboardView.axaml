@@ -84,7 +84,7 @@
       <StackPanel Spacing="6">
         <TextBlock Text="No accounts yet" Classes="h2" />
         <TextBlock Classes="hint"
-                   Text="Use Add account to type a secret key, or Import to read an otpauth link or a QR code image." />
+                   Text="Use Add account to type a secret key, or Import to scan a QR code on the screen, or read an otpauth link or a QR code image." />
       </StackPanel>
     </Border>
 

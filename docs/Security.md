@@ -56,6 +56,11 @@ method (a "slot"), wrapped under a key that only that method can produce. Conseq
 - **Password policy.** New master passwords and recovery passphrases need at least 12 characters (OWASP ASVS 2.1.1).
 - **Safe file names and image sizes.** Backup names must be plain file names, so a crafted name cannot reach outside
   the backup folder; QR images are limited to 20 MiB and 40 megapixels before they are decoded.
+- **Scanning the screen for a QR code:** only when the person chooses "Scan the screen". The picture stays in memory,
+  is never written to disk, is limited to 33 megapixels and is wiped once read; only `otpauth` and Google Authenticator
+  export codes are kept, other QR codes are ignored. MasterSafe minimises itself for the half second it takes, and
+  "Lock when minimised" does not lock for that. A pasted picture is limited to 64 MiB. On Wayland apps cannot read the
+  screen, so only pasting works there.
 - **Confirmation before deletion** of accounts, passwords and vaults.
 - **No raw key stored.** The older "remember me" feature, which kept the vault key in Windows Credential
   Manager, was removed. Windows Hello replaces it.

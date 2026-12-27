@@ -89,6 +89,7 @@ any host with `-p:MasterSafeTargetOs=linux`. Windows-only code sits behind `#if 
 | `AndroidQuickUnlock` (Android) | Encrypts the vault key with an Android Keystore AES-GCM key that needs a strong fingerprint or the phone's PIN for each use (`BiometricPrompt`), is lost when a fingerprint is added, and works only while the phone is unlocked |
 | `KeyFile` (Crypto) | Optional key file needed with the master password: 32 random bytes mixed into the Argon2id key with HKDF; a check value in the password slot reports a wrong file before Argon2id; held for the session and wiped on lock |
 | `RecoveryKeyService`, `RecipientBackupService` (Backup) | Recovery key files and recovery backups |
+| `ScreenCapture`, `ScreenQr` (App) | "Scan the screen" and "Paste a QR image" on Import: the whole screen in BGRA through GDI (Windows) or X11 `XGetImage` (Linux; not on Wayland), or the clipboard picture as PNG; decoded with `QrCodeImporter.DecodeAllTexts`, then `ImportViewModel.ImportTexts` keeps only authenticator codes |
 | `PaperKey`, `RecoveryKeySheet` | The recovery key as QR codes and text pieces, and the printable page that holds them |
 | `KeySplitter` (Backup) | Splits the passphrase-locked key file into 3 parts, any 2 of which rebuild it |
 | `UnlockThrottle`, `ElapsedClock` | The pause after wrong master passwords, timed by the tick count, and a total that only goes up |

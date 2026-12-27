@@ -12,6 +12,11 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   vault file, which open without it. Versions 1.9 and older report a wrong password for such a vault.
 
 ### Added
+- Import, **Scan the screen**: reads the QR code of a site's set-up page straight from the screen, so it no longer has to
+  be saved as a picture first. MasterSafe steps aside for half a second, reads the screen in memory (Windows, and Linux
+  with X11), keeps only authenticator codes and wipes the picture. **Paste a QR image** reads a screenshot from the
+  clipboard, which is the way on Wayland. Several codes on one screen are all added. The phone already scans with its
+  camera.
 - Backup, Sync, **Add a phone** (WebDAV sync only): shows a QR code and a one-time 8-digit PIN for MasterSafe on the
   phone, for 10 minutes. The phone scans the code, asks for the PIN and joins the sync with nothing else to type. The code
   is encrypted under the PIN with Argon2id, so a photo of it alone opens nothing; the computer forgets it when it is done,

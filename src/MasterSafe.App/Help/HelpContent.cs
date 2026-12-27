@@ -85,6 +85,10 @@ public static class HelpContent
             - QR code image: drag a PNG, JPG or BMP picture of the QR code onto the window while the vault is
               unlocked, or choose it with "Choose an image...". Several images can be dropped at once. An account
               that is already in your vault is not added twice.
+            - QR code on a web page: open the site's set-up page and choose "Scan the screen" on the Import page.
+              MasterSafe steps aside for half a second, reads the screen in memory, keeps only authenticator codes
+              and wipes the picture. You can also take a screenshot and choose "Paste a QR image". On Linux with
+              Wayland only pasting works.
 
             Moving over from KeePass or KeePassXC:
             - Choose the database itself (.kdbx) with "Choose an export file..." on the Import page, or drop it

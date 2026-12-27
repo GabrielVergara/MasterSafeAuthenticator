@@ -97,6 +97,28 @@ public sealed class QrCodeImporter
         return _reader.DecodeMultiple(ToLuminanceSource(bitmap))?.Select(r => r.Text).ToList() ?? [];
     }
 
+    /// <summary>
+    /// Decodes every QR code in raw pixels (4 bytes each, blue, green, red, alpha, top row first), for example the screen.
+    /// </summary>
+    public IReadOnlyList<string> DecodeAllTexts(byte[] bgra, int width, int height)
+    {
+        ArgumentNullException.ThrowIfNull(bgra);
+        if (width <= 0 || height <= 0 || (long)width * height > MaxPixels || bgra.Length < (long)width * height * 4)
+        {
+            throw new QrImportException("The picture is too large or incomplete.");
+        }
+
+        var source = new RGBLuminanceSource(bgra, width, height, RGBLuminanceSource.BitmapFormat.BGRA32);
+        return _reader.DecodeMultiple(source)?.Select(r => r.Text).Distinct(StringComparer.Ordinal).ToList() ?? [];
+    }
+
+    /// <summary>Decodes every QR code in an image stream, for example a pasted screenshot.</summary>
+    public IReadOnlyList<string> DecodeAllTexts(Stream imageStream)
+    {
+        using var bitmap = LoadBitmap(imageStream);
+        return _reader.DecodeMultiple(ToLuminanceSource(bitmap))?.Select(r => r.Text).Distinct(StringComparer.Ordinal).ToList() ?? [];
+    }
+
     private static SKBitmap LoadBitmap(Stream imageStream)
     {
         ArgumentNullException.ThrowIfNull(imageStream);

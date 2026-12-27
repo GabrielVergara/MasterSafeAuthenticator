@@ -56,6 +56,8 @@ public partial class App : Application
             var (vault, services) = CreateServices(mainWindow);
             var mainViewModel = new MainWindowViewModel(vault, [.. PlatformServices.CreateUnlockProviders().Select(p => p.SlotType == SlotTypes.WindowsHello ? new SystemPromptProvider(p) : p)], startIdleTimer: true, services: services);
             mainWindow.DataContext = mainViewModel;
+            mainViewModel.Import.CaptureScreen = () => ScreenQr.CaptureAsync(mainWindow);
+            mainViewModel.Import.PastedImage = () => ScreenQr.PastedImageAsync(mainWindow);
             ApplyTheme(mainViewModel.Settings.SelectedTheme, mainViewModel.Settings.SelectedColour);
 
             SetupTray(desktop, mainWindow, mainViewModel);
@@ -198,7 +200,8 @@ public partial class App : Application
         {
             if (e.Property == Avalonia.Controls.Window.WindowStateProperty
                 && window.WindowState == Avalonia.Controls.WindowState.Minimized
-                && viewModel.Settings.LockOnMinimize)
+                && viewModel.Settings.LockOnMinimize
+                && !ScreenQr.IsScanning)
             {
                 viewModel.LockNow();
             }
