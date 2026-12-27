@@ -686,6 +686,12 @@
             </Expander>
             <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
               <Expander.Header>
+                <TextBlock Text="Key file" FontWeight="SemiBold" TextWrapping="Wrap" />
+              </Expander.Header>
+              <TextBlock Text="A vault that uses a key file (.mskey, made in MasterSafe on a computer) asks for it when you sign in. Copy the file to the phone, tap Choose key file under the password and pick it. MasterSafe remembers it on this phone. Keep a copy of the file somewhere other than the phone." TextWrapping="Wrap" />
+            </Expander>
+            <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+              <Expander.Header>
                 <TextBlock Text="Add a sign-in code" FontWeight="SemiBold" TextWrapping="Wrap" />
               </Expander.Header>
               <TextBlock Text="On Codes, tap the scan button and point the camera at the site's QR code, or tap + and type the secret key the site shows. A Google Authenticator export QR code brings all its accounts at once. Tap a code to copy it; it changes every 30 seconds." TextWrapping="Wrap" />

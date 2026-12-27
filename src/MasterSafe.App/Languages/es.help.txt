@@ -183,13 +183,17 @@ Exportar a KeePass escribe un archivo .kdbx que se abre en KeePass y KeePassXC, 
 
 Una copia no sustituye a una clave de recuperación: si olvida su contraseña maestra, solo una copia de recuperación devuelve la bóveda. Vea el tema siguiente.
 
-### Sync between computers
-title: Sincronizar entre equipos
-summary: Tenga la misma bóveda en sus equipos, sin cuentas.
+### Sync between computers and phones
+title: Sincronizar entre equipos y teléfonos
+summary: Tenga la misma bóveda en sus equipos y teléfonos, sin cuentas.
 body:
 La sincronización está desactivada hasta que la configure. Funciona con una carpeta o un servidor WebDAV suyo, por ejemplo una carpeta que una unidad en la nube copia entre sus equipos.
 
 En el primer equipo, abra Copia, elija la carpeta o el servidor en Sincronizar entre equipos, y elija Empezar a sincronizar desde este equipo. MasterSafe crea un código de sincronización aleatorio. En el segundo equipo, desbloquee una bóveda, indique el mismo lugar, escriba el código y elija Unirse con este código. Cada equipo conserva su propia contraseña maestra y su propia forma de desbloquear.
+
+Un teléfono con MasterSafe para Android se une a través de un servidor WebDAV, porque no puede llegar a una carpeta de este equipo. Con la sincronización configurada en un servidor WebDAV, elija Añadir un teléfono en Sincronizar entre equipos. Aparecen un código QR y un PIN durante 10 minutos. En el teléfono, abra Sincronizar, toque Escanear el código QR del ordenador y escriba el PIN. El código QR va cifrado con el PIN, así que una foto del QR sola no abre nada: enséñelos solo a su propio teléfono.
+
+Dispositivos que sincronizan esta bóveda muestra cada equipo y teléfono que sincroniza, con cuándo se añadió y cuándo se vio por última vez. Cada dispositivo se añade solo al sincronizar. Quitar lo saca de la lista, pero no le impide sincronizar. Si pierde un dispositivo, elija Crear un código de sincronización nuevo: el perdido ya no puede leer nada de lo que se envíe después. Sus otros equipos vuelven a unirse con el código nuevo, y cada teléfono con Añadir un teléfono.
 
 A ese lugar solo van archivos cifrados. Están protegidos con el código de sincronización, no con su contraseña maestra, así que quien los robe no tiene nada que adivinar. Sus ajustes, el código y la contraseña del servidor nunca van en ellos. Guarde el código como una contraseña: quien lo tenga y pueda llegar a los archivos puede leer su bóveda y añadirle elementos.
 
@@ -198,7 +202,7 @@ Sincronizar ahora lee lo que escribieron los otros equipos y lo une a esta bóve
 - Cuando un elemento cambió en dos equipos, se usa el más reciente y el anterior queda en su historial.
 - Un elemento solo se quita si se eliminó para siempre en otro equipo y no cambió después. Entonces se quita en todos.
 
-La sincronización solo añade archivos. Nunca sobrescribe ni borra nada en un servidor, así que una contraseña de servidor robada no puede destruir lo que hay. Eso también significa que los archivos antiguos siguen allí hasta que los quite con las herramientas del propio servidor, y aún se pueden leer con el código. Para cambiar el código, deje de sincronizar en todos los equipos y empiece de nuevo; después quite los archivos antiguos. En una carpeta, MasterSafe conserva solo los 20 archivos más recientes.
+La sincronización solo añade archivos. Nunca sobrescribe ni borra nada en un servidor, así que una contraseña de servidor robada no puede destruir lo que hay. Eso también significa que los archivos antiguos siguen allí hasta que los quite con las herramientas del propio servidor, y aún se pueden leer con el código. Para cambiar el código, elija Crear un código de sincronización nuevo; después quite los archivos antiguos. En una carpeta, MasterSafe conserva solo los 20 archivos más recientes.
 
 Sincronizar sola es opcional: sincroniza tras desbloquear y poco después de cada cambio, como mucho cada 15 minutos. La sincronización no es una copia de seguridad. Un error cometido en un equipo llega a los demás, así que conserve también una copia de recuperación.
 
@@ -236,6 +240,19 @@ Además de la contraseña maestra puede desbloquear con:
 - Una llave de seguridad FIDO2: la llave calcula un secreto que nunca sale de ella. Necesita el PIN de la llave y un toque. La mayoría de las llaves actuales admiten la función hmac-secret que esto requiere. Puede configurar hasta 5 llaves por bóveda, así una llave de repuesto sigue funcionando si pierde una: al desbloquear, toque la que tenga.
 
 Añádalos o quítelos en Ajustes. La contraseña maestra siempre sigue funcionando y no se puede quitar. Cambiar la contraseña maestra da a la bóveda una clave de cifrado nueva, así que Windows Hello y las llaves de seguridad se quitan y hay que añadirlos de nuevo. Los intentos fallidos con Windows Hello o una llave están limitados por Windows y por la propia llave.
+
+### Key file
+title: Archivo de clave
+summary: Un pequeño archivo que se necesita junto con la contraseña maestra.
+body:
+Un archivo de clave es un pequeño archivo (.mskey) que la bóveda necesita junto con la contraseña maestra. Así, quien robe el archivo de la bóveda no puede abrirla solo adivinando la contraseña.
+
+- Activarlo: Ajustes, Archivo de clave, Crear un archivo de clave... Escriba la contraseña maestra y elija dónde guardar el archivo. Guárdelo lejos de la bóveda, por ejemplo en una memoria USB, y tenga una copia en un lugar seguro.
+- Al entrar: la pantalla de entrada pide el archivo. Elija Elegir archivo de clave...; MasterSafe recuerda dónde está en este equipo.
+- Windows Hello, una llave de seguridad y la clave de recuperación siguen abriendo la bóveda sin el archivo.
+- Los demás equipos y teléfonos que abren esta bóveda necesitan una copia del archivo. MasterSafe 1.9 y anteriores no pueden abrir una bóveda así e indican que la contraseña es incorrecta, así que actualícelos antes.
+- Sustituir el archivo de clave... crea un archivo nuevo, y Dejar de usar el archivo de clave lo desactiva. Los dos piden la contraseña maestra.
+- Si se pierden todas las copias del archivo, la contraseña maestra sola ya no abre la bóveda. La clave de recuperación sí, así que téngala a mano.
 
 ### Privacy and locking
 title: Privacidad y bloqueo
