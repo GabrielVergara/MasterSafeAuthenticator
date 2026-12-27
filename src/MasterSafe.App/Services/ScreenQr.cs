@@ -37,8 +37,13 @@ public static class ScreenQr
         }
         finally
         {
+            // Back in front with the result. Windows does not let a window in the background take the focus, but one that is
+            // briefly on top of the others is seen, and Activate then gives it the focus as the person just clicked it.
+            window.Show();
             window.WindowState = state == WindowState.Minimized ? WindowState.Normal : state;
+            window.Topmost = true;
             window.Activate();
+            window.Topmost = false;
             IsScanning = false;
         }
     }

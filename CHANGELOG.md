@@ -17,7 +17,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - Import, **Scan the screen**: reads the QR code of a site's set-up page straight from the screen, so it no longer has to
   be saved as a picture first. MasterSafe steps aside for half a second, reads the screen in memory (Windows, and Linux
   with X11), keeps only authenticator codes and wipes the picture. **Paste a QR image** reads a screenshot from the
-  clipboard, which is the way on Wayland. Several codes on one screen are all added. The phone already scans with its
+  clipboard, which is the way on Wayland. MasterSafe comes back in front with the result, also when it minimises to the
+  tray. Several codes on one screen are all added. The phone already scans with its
   camera.
 - Backup, Sync, **Add a phone** (WebDAV sync only): shows a QR code and a one-time 8-digit PIN for MasterSafe on the
   phone, for 10 minutes. The phone scans the code, asks for the PIN and joins the sync with nothing else to type. The code

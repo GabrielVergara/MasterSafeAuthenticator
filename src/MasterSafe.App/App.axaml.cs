@@ -256,7 +256,7 @@ public partial class App : Application
         {
             if (e.Property == Avalonia.Controls.Window.WindowStateProperty
                 && window.WindowState == Avalonia.Controls.WindowState.Minimized
-                && viewModel.Settings.MinimizeToTray && _tray.IsSupported && !_shuttingDown)
+                && viewModel.Settings.MinimizeToTray && _tray.IsSupported && !_shuttingDown && !ScreenQr.IsScanning)
             {
                 window.Hide();
             }
