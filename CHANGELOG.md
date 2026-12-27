@@ -5,6 +5,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 ## Unreleased
 
 ### Android (test version)
+- 0.1.0-preview.20 (version code 20): the first build for the closed test in Google Play, as an app bundle signed with
+  the same key as the APK, so a phone with the APK from GitHub can later update from Play without losing the vault.
 - 0.1.0-preview.19: the list of devices that sync shows a phone set up again only once, as on the computer.
 
 ### Build
