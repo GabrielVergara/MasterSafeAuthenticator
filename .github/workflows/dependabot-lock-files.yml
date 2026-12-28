@@ -1,8 +1,9 @@
 # Dependabot changes package versions but not the lock files, so the build (restore in locked mode) fails on its NuGet pull
 # requests. This refreshes packages.windows.lock.json and packages.linux.lock.json on the Dependabot branch with
-# scripts/update-lock-files.ps1 and commits them. The commit starts the pull request's own build, security and this
-# workflow again; GitHub holds those runs until the owner presses "Approve and run". Checks started any other way (for
-# example a workflow_dispatch) are not counted as the pull request's required checks.
+# scripts/update-lock-files.ps1, keeps Avalonia.Android at the Avalonia version, and commits them. The commit starts the
+# pull request's own build, security and this workflow again; GitHub holds those runs until the owner presses "Approve
+# and run". Checks started any other way (for example a workflow_dispatch) are not counted as the pull request's
+# required checks.
 name: dependabot lock files
 
 on:
@@ -32,17 +33,28 @@ jobs:
         shell: pwsh
         run: ./scripts/update-lock-files.ps1
 
+      # The Android project is not in MasterSafe.slnx (it needs the Android workload), so Dependabot does not see it.
+      - name: Keep Avalonia.Android at the Avalonia version
+        shell: pwsh
+        run: |
+          $v = [regex]::Match((Get-Content src/MasterSafe.Mobile/MasterSafe.Mobile.csproj -Raw), 'Include="Avalonia" Version="([^"]+)"').Groups[1].Value
+          if (-not $v) { throw 'No Avalonia version in MasterSafe.Mobile.csproj.' }
+          $file = 'src/MasterSafe.Android/MasterSafe.Android.csproj'
+          $text = Get-Content $file -Raw
+          $new = [regex]::Replace($text, '(Include="Avalonia.Android" Version=")[^"]+(")', "`${1}$v`${2}")
+          if ($new -ne $text) { [IO.File]::WriteAllText((Resolve-Path $file), $new) }
+
       - name: Commit them to the pull request
         env:
           HEAD_REF: ${{ github.head_ref }}
         shell: bash
         run: |
-          if git diff --quiet -- '*.lock.json'; then
+          if git diff --quiet -- '*.lock.json' src/MasterSafe.Android/MasterSafe.Android.csproj; then
             echo "The lock files already match."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- '*.lock.json'
+          git add -- '*.lock.json' src/MasterSafe.Android/MasterSafe.Android.csproj
           git commit -m "deps: refresh the lock files"
           git push origin "HEAD:$HEAD_REF"
