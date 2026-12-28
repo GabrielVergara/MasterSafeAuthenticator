@@ -27,7 +27,7 @@
         "type": "Project",
         "dependencies": {
           "Konscious.Security.Cryptography.Argon2": "[1.3.1, )",
-          "MasterSafe.Core": "[1.9.0, )"
+          "MasterSafe.Core": "[1.10.0, )"
         }
       },
       "mastersafe.postquantum": {
