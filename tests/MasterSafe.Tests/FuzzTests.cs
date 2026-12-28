@@ -39,7 +39,8 @@ public sealed class FuzzTests
 
     /// <summary>The refusals a reader may answer with. Anything else (a null reference, an index out of range) is a bug.</summary>
     private static bool IsCleanRefusal(Exception ex) => ex is FormatException or InvalidDataException or KeePassImportException
-        or JsonException or XmlException or CryptographicException or ArgumentException or InvalidPasswordException;
+        or JsonException or XmlException or CryptographicException or ArgumentException or InvalidPasswordException
+        or KeyFileRequiredException;
 
     private static byte[] Damage(byte[] sample, Random random)
     {
@@ -163,6 +164,28 @@ public sealed class FuzzTests
         });
 
         Run("VaultContentsCodec", sample, d => VaultContentsCodec.Decode(d), Iterations);
+    }
+
+    [Fact]
+    public async Task AKeyFileCheckAddedToAVaultFile_IsACleanRefusal()
+    {
+        // Found by the nightly fuzz run (seed 194137): a damaged file that gained a key file check asks for the key file.
+        var path = Path.Combine(Path.GetTempPath(), "ms-fuzz-" + Guid.NewGuid().ToString("N") + ".sauth");
+        var kdf = new Argon2Parameters { MemorySizeKib = 1024, Iterations = 1, DegreeOfParallelism = 1, KeyLength = 32 };
+        VaultService Open() => new(new FileVaultRepository(path), new AesGcmEncryptionService(), new MasterPasswordService(), kdf);
+        try
+        {
+            await Open().SaveContentsAsync("pw", new VaultContents());
+            var text = File.ReadAllText(path);
+            var at = text.IndexOf("\"Tag\"", StringComparison.Ordinal);
+            File.WriteAllText(path, text.Insert(at, "\"KeyFileCheck\":\"id2RbjCgLqI6V7sz\",\n      "));
+            var act = () => Open().OpenContentsAsync("pw");
+            (await act.Should().ThrowAsync<Exception>()).Which.Should().Match<Exception>(e => IsCleanRefusal(e));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     [Fact]

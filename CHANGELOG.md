@@ -9,6 +9,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   Make a new sync code. A new topic, "Key file", explains how to turn it on, sign in with it, replace it or stop using
   it, and what happens if every copy is lost. In English, Spanish and Finnish.
 - Android: a new help topic, "Key file", on signing in to a vault that uses one.
+- The fuzz tests count "this vault needs its key file" as a clean refusal of a damaged vault file (the nightly run
+  found a damaged file that gained a key file check), with a test for that case.
 - A test now checks that every text on the phone's screens has a Spanish and a Finnish translation, as on the desktop.
 
 ### Android (test version)
