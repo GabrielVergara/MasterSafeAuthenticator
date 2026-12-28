@@ -19,6 +19,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - 0.1.0-preview.19: the list of devices that sync shows a phone set up again only once, as on the computer.
 
 ### Build
+- Avalonia 12.2.2 on every project, Avalonia.Android too: Dependabot does not see the Android project, so its lock
+  file workflow now keeps Avalonia.Android at the Avalonia version, and a test checks that they match.
 - `scripts/build-android.ps1` builds from clean `bin` and `obj` folders, so a file from an earlier build (such as a bundle
   signed with another key) can no longer end up among the files to publish.
 

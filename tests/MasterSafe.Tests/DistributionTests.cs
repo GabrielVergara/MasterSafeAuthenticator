@@ -30,6 +30,17 @@ public sealed partial class DistributionTests
 
     private static string Version() => VersionTag().Match(File.ReadAllText(Path.Combine(Root(), "Directory.Build.props"))).Groups[1].Value;
 
+    [Fact]
+    public void TheAndroidApp_UsesTheSameAvaloniaVersionAsTheSharedPhoneCode()
+    {
+        // MasterSafe.Android is not in MasterSafe.slnx, so Dependabot updates Avalonia without it.
+        static string Version(string project, string package) => Regex.Match(File.ReadAllText(Path.Combine(Root(), "src", project, project + ".csproj")),
+            $@"Include=""{Regex.Escape(package)}"" Version=""([^""]+)""").Groups[1].Value;
+        var shared = Version("MasterSafe.Mobile", "Avalonia");
+        shared.Should().NotBeEmpty();
+        Version("MasterSafe.Android", "Avalonia.Android").Should().Be(shared, "Avalonia.Android must match Avalonia in MasterSafe.Mobile");
+    }
+
     [Theory]
     [InlineData(null, null)]
     [InlineData("", null)]

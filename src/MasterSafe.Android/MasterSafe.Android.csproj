@@ -38,7 +38,7 @@
     <_TrimmerKeepMetadata Include="parametername" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Avalonia.Android" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Android" Version="12.2.2" />
     <!-- Reads QR codes on the phone itself (Apache 2.0). -->
     <PackageReference Include="ZXing.Net" Version="0.16.11" />
     <!-- The offer above the keyboard (inline suggestions, Android 11 and later). -->
