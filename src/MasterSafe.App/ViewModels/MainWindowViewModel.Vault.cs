@@ -174,7 +174,7 @@ public sealed partial class MainWindowViewModel
         parts.Add(result.Uploaded is null && result.UploadError is null ? "No new sync file was needed." : result.Uploaded is not null ? "A new sync file was written." : $"The sync file could not be written: {result.UploadError}");
         if (result.Rejected > 0)
         {
-            parts.Add($"{result.Rejected} files could not be opened with this sync code and were ignored.");
+            parts.Add($"{result.Rejected} files could not be opened yet, so nothing from them was used. They are still being copied or were made with another sync code. MasterSafe tries them again later.");
         }
 
         if (result.FilesInPlace >= SyncViewModel.ManyFiles)

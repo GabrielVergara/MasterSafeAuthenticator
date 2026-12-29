@@ -4,6 +4,17 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 
 ## Unreleased
 
+### Fixed
+- Sync: a file that another program (Syncthing, Dropbox, a slow server) was still copying when MasterSafe read it was
+  marked as read and never opened again, so the changes in it could be missed until another device sent a newer file.
+  It is now read again later, at the next sync and then less and less often for about 11 days, and never holds up new files.
+  The message after a sync says so, in English, Spanish and Finnish.
+
+### Documentation
+- The threat model no longer lists the Windows clipboard history both as covered and as out of scope: secret copies are
+  kept out of it; other programs that read the clipboard are what is out of scope.
+- The comparison with other apps mentions the Android test version in its summary too.
+
 ### Help
 - Desktop: the sync topic is now "Sync between computers and phones": Add a phone, the list of devices, Remove and
   Make a new sync code. A new topic, "Key file", explains how to turn it on, sign in with it, replace it or stop using

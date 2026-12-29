@@ -337,6 +337,92 @@ public sealed class SyncAndMergeTests : IDisposable
         result.Contents.Sync!.SeenFiles.Should().Contain("vault-20260101-000000.sauth");
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    [InlineData(20)]
+    [InlineData(-1)]
+    public async Task AHalfCopiedFile_IsReadAgainLater_SoItsChangesAreNotLost(int copied)
+    {
+        await Service().RunAsync(new VaultContents { Passwords = [Entry("From one")], Sync = Settings() }, Provider());
+        var (name, whole) = _server.Files.Single();
+        _server.Files[name] = copied < 0 ? whole[..^1] : whole[..copied];
+
+        // This computer has synced before, so a file it cannot open does not stop it.
+        var two = new VaultContents { Passwords = [Entry("From two")], Sync = Settings() with { SeenFiles = ["vault-20260101-000000.sauth"] } };
+        two = (await Service().RunAsync(two, Provider())).Contents;
+        two.Passwords.Should().ContainSingle();
+        two.Sync!.SeenFiles.Should().NotContain(name);
+
+        _server.Files[name] = whole;
+        two = (await Service().RunAsync(two, Provider())).Contents;
+
+        two.Passwords.Select(p => p.Title).Should().BeEquivalentTo("From one", "From two");
+        two.Sync!.SeenFiles.Should().Contain(name);
+        two.Sync.RetryFiles.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task AFileThatNeverOpens_IsTriedLessAndLess_AndThenLeftAlone()
+    {
+        var name = "vault-20260102-000000.sauth";
+        _server.Files[name] = [.. SyncPackage.Magic, .. new byte[100]];
+        var contents = new VaultContents { Passwords = [Entry("Mine")], Sync = Settings() with { SeenFiles = ["vault-20260101-000000.sauth"] } };
+
+        var reads = 0;
+        for (var day = 0; day < 30; day++)
+        {
+            for (var hour = 0; hour < 24; hour++)
+            {
+                _time = new DateTime(2026, 11, 2, 0, 0, 0, DateTimeKind.Utc).AddHours((day * 24) + hour);
+                var result = await Service(0).RunAsync(contents, Provider());
+                reads += result.Rejected;
+                contents = result.Contents;
+            }
+        }
+
+        reads.Should().Be(SyncService.MaxTries);
+        contents.Sync!.SeenFiles.Should().Contain(name);
+        contents.Sync.RetryFiles.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task FilesToTryAgain_DoNotKeepNewFilesWaiting_AndAreForgottenWhenTheyAreGone()
+    {
+        for (var i = 0; i < SyncService.MaxFilesPerRun; i++)
+        {
+            _server.Files[$"vault-20261201-0000{i:00}.sauth"] = [.. SyncPackage.Magic, .. new byte[100]];
+        }
+
+        var two = new VaultContents { Passwords = [Entry("Two")], Sync = Settings() with { SeenFiles = ["vault-20260101-000000.sauth"] } };
+        two = (await Service().RunAsync(two, Provider())).Contents;
+        two.Sync!.RetryFiles.Should().HaveCount(SyncService.MaxFilesPerRun);
+
+        // Its name is older than every broken file, so it would come last if they were all tried first.
+        await Service().RunAsync(new VaultContents { Passwords = [Entry("One")], Sync = Settings() with { SeenFiles = [.. _server.Files.Keys] } }, Provider());
+        two = (await Service().RunAsync(two, Provider())).Contents;
+        two.Passwords.Select(p => p.Title).Should().BeEquivalentTo("One", "Two");
+
+        foreach (var broken in _server.Files.Keys.Where(k => k.StartsWith("vault-20261201", StringComparison.Ordinal)).ToList())
+        {
+            _server.Files.Remove(broken);
+        }
+
+        two = (await Service().RunAsync(two, Provider())).Contents;
+        two.Sync!.RetryFiles.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void TheFilesToTryAgain_AreKeptInTheVault()
+    {
+        var retry = new SyncRetry("vault-20260102-000000.sauth", 3, new DateTimeOffset(2026, 11, 2, 10, 0, 0, TimeSpan.Zero));
+        var contents = new VaultContents { Sync = Settings() with { RetryFiles = [retry] } };
+
+        var again = VaultContentsCodec.Decode(VaultContentsCodec.Encode(contents));
+
+        again.Sync!.RetryFiles.Should().Equal(retry);
+    }
+
     [Fact]
     public async Task FilesMadeWithAnotherCode_AreNotUsed_AndNothingIsWrittenOverThem()
     {

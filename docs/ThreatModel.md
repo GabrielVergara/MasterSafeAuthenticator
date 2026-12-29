@@ -82,7 +82,7 @@ locks, and clears copied passwords from the clipboard after 30 seconds, 1 or 2 m
 - A compromised operating system, malicious drivers, or malware with memory access while the vault is unlocked.
 - Keyloggers capturing the master password or Windows PIN.
 - Screen capture of codes while they are displayed.
-- Windows clipboard history or cloud clipboard capturing a copied value before it is cleared.
+- Another program that reads the clipboard, or a clipboard manager that ignores the markers that keep secrets out of clipboard history, before a copied value is cleared.
 - Physical attacks on the TPM.
 - A program running as you while the vault is unlocked. It can log keystrokes and read the screen. MasterSafe blocks ordinary memory reads, except while a Windows Hello prompt is open, but a program that rewrites that permission, or one running as an administrator, gets past it. No password manager can fully stop this.
 - Weak master passwords. The application requires at least 12 characters and refuses very weak passwords; a longer passphrase is much safer.

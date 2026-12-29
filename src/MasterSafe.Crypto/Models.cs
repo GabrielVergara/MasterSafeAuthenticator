@@ -254,6 +254,12 @@ public sealed record SyncDevice
     public bool IsListed => RemovedUtc is null;
 }
 
+/// <summary>A sync file that could not be opened yet.</summary>
+/// <param name="Name">The file name.</param>
+/// <param name="Tries">How many times it was read.</param>
+/// <param name="LastUtc">When it was last read.</param>
+public sealed record SyncRetry(string Name, int Tries, DateTimeOffset LastUtc);
+
 /// <summary>How this vault syncs with other computers. Kept inside the vault because it holds a key and a server password.</summary>
 public sealed record SyncSettings
 {
@@ -280,6 +286,9 @@ public sealed record SyncSettings
 
     /// <summary>The sync files already merged here.</summary>
     public IReadOnlyList<string> SeenFiles { get; init; } = [];
+
+    /// <summary>Sync files that could not be opened, perhaps because they were still being copied. They are tried again later.</summary>
+    public IReadOnlyList<SyncRetry> RetryFiles { get; init; } = [];
 
     /// <summary>Fingerprint of the state after the last sync, so nothing is written when nothing changed.</summary>
     public string? LastStateHash { get; init; }
