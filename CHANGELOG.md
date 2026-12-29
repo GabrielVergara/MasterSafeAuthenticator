@@ -4,7 +4,14 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 
 ## Unreleased
 
+### Added
+- Desktop: counter-based (HOTP) accounts have a Next code button on the codes page, and show their counter. Use it after
+  the code shown was used: the counter goes up by one and the vault is saved. It never goes back, here or in sync, so a
+  used code is not shown again. In English, Spanish and Finnish, with the help topic updated. Before, the counter could
+  only be changed by adding the account again with another otpauth link.
+
 ### Fixed
+- The screenshots tool built again: it asked for Avalonia 12.1.6 while the app uses 12.2.2.
 - Sync: a file that another program (Syncthing, Dropbox, a slow server) was still copying when MasterSafe read it was
   marked as read and never opened again, so the changes in it could be missed until another device sent a newer file.
   It is now read again later, at the next sync and then less and less often for about 11 days, and never holds up new files.

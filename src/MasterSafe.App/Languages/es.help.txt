@@ -20,7 +20,7 @@ summary: Lea, copie, busque, ordene y renombre sus códigos.
 body:
 La página Códigos del autenticador lista todas las cuentas con su código actual.
 
-- Los códigos TOTP cambian con un horario fijo, normalmente cada 30 segundos. La barra y la cuenta atrás muestran cuándo llega el siguiente. Los códigos HOTP avanzan con un contador y no tienen cuenta atrás.
+- Los códigos TOTP cambian con un horario fijo, normalmente cada 30 segundos. La barra y la cuenta atrás muestran cuándo llega el siguiente. Los códigos HOTP avanzan con un contador y no tienen cuenta atrás: después de usar el código que se muestra, Siguiente código pasa al siguiente. El contador nunca retrocede, así que un código usado no se vuelve a mostrar.
 - Copiar código pone el código en el portapapeles. Se quita de nuevo pasado el tiempo que eligió en Ajustes (2 minutos al principio), y copiar otro secreto reinicia esa espera.
 - Con más de tres cuentas aparecen un cuadro de búsqueda y uno de orden. La búsqueda coincide con el emisor (por ejemplo GitHub) y la etiqueta (normalmente su usuario). El orden se recuerda.
 - Renombrar cambia solo el emisor y la etiqueta. El secreto y los códigos no cambian.
