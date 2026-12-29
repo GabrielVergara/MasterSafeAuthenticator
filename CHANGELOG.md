@@ -30,6 +30,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - 0.1.0-preview.19: the list of devices that sync shows a phone set up again only once, as on the computer.
 
 ### Build
+- Removed the `MasterSafe.Data` project (SQLite through Entity Framework Core), which the app never used, and its packages.
+  Vaults are not affected: they never went through it.
 - Avalonia 12.2.2 on every project, Avalonia.Android too: Dependabot does not see the Android project, so its lock
   file workflow now keeps Avalonia.Android at the Avalonia version, and a test checks that they match.
 - `scripts/build-android.ps1` builds from clean `bin` and `obj` folders, so a file from an earlier build (such as a bundle

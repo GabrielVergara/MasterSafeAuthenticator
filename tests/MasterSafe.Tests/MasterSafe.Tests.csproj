@@ -21,7 +21,6 @@
     <ProjectReference Include="..\..\src\MasterSafe.Crypto\MasterSafe.Crypto.csproj" />
     <ProjectReference Include="..\..\src\MasterSafe.PostQuantum\MasterSafe.PostQuantum.csproj" />
     <ProjectReference Include="..\..\src\MasterSafe.QR\MasterSafe.QR.csproj" />
-    <ProjectReference Include="..\..\src\MasterSafe.Data\MasterSafe.Data.csproj" />
     <ProjectReference Include="..\..\src\MasterSafe.Backup\MasterSafe.Backup.csproj" />
     <ProjectReference Include="..\..\src\MasterSafe.Platform\MasterSafe.Platform.csproj" />
     <ProjectReference Include="..\..\src\MasterSafe.App\MasterSafe.App.csproj" />

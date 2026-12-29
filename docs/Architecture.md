@@ -45,7 +45,6 @@ flowchart LR
 | **MasterSafe.PostQuantum** | ML-KEM-768, hybrid ECDH-P384+ML-KEM-768, ML-DSA-65 signer and verifier, the signed release manifest, the list of installed files (`InstalledFiles`) | net10.0 |
 | **MasterSafe.Backup** | Password and recovery-key `.sauth` backups; local folder and WebDAV (https only) providers; sync; KeePass export; the recovery key on paper (`PaperKey`) and in 3 parts (`KeySplitter`, Shamir 2 of 3) | net10.0 |
 | **MasterSafe.QR** | QR decode (several codes in one photo) and generation, including large print codes for the paper key | net10.0 |
-| **MasterSafe.Data** | EF Core SQLite persistence; not used by the app at present | net10.0 |
 | **MasterSafe.Platform** | Tray abstraction; `WindowsHelloProvider`, `Fido2HmacSecretProvider` (Windows WebAuthn) and `PlatformServices` | net10.0 (Linux) or net10.0-windows10.0.19041.0 (Windows) |
 | **MasterSafe.App** | Avalonia desktop app: sidebar, screens, splash, view models | same as Platform |
 | **MasterSafe.Cli** | Release tools: `verify-release`, `verify`, `fingerprint`, `check-installed`; for maintainers `keygen`, `sign`, `manifest`, `installed-files` | net10.0 |

@@ -19,7 +19,6 @@ flowchart TD
     Platform --> Crypto
     Backup --> Crypto
     Backup --> PQ[MasterSafe.PostQuantum<br/>ML-KEM, hybrid KEM, ML-DSA]
-    Data[MasterSafe.Data<br/>EF Core SQLite, unused by the app] --> Core
     Cli[MasterSafe.Cli<br/>release signing] --> PQ
     Mobile[MasterSafe.Mobile<br/>phone screens, own vault, passwords, sync] --> Backup
     Android[MasterSafe.Android<br/>APK, internet, fingerprint, camera] --> Mobile

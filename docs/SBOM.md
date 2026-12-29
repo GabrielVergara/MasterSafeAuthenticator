@@ -28,7 +28,6 @@ Avalonia and SkiaSharp. The SBOM above lists the NuGet packages; the runtime ver
 | Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.Fonts.Inter | 12.1.4 | MIT |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT |
 | ZXing.Net, SkiaSharp | see `MasterSafe.QR.csproj` (SkiaSharp 4.154) | Apache-2.0 / MIT |
-| Microsoft.EntityFrameworkCore.Sqlite and Design, SQLitePCLRaw | 10.0.14 and 3.x, see `MasterSafe.Data.csproj` | MIT |
 | xunit | 2.9.2 | Apache-2.0 |
 | FluentAssertions | 6.12.1 | Apache-2.0 (check the terms of newer 8.x versions before upgrading) |
 | Moq | 4.20.72 | BSD-3-Clause |
