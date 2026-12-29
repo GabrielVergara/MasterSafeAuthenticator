@@ -60,7 +60,11 @@ No key file chosen yet. => Avaintiedostoa ei ole vielä valittu.
 Key file: {0} => Avaintiedosto: {0}
 
 # Codes
-Use the computer => Käytä tietokonetta
+Next code => Seuraava koodi
+Next code for {0} => Seuraava koodi: {0}
+Next code for {0}. => Seuraava koodi: {0}.
+Counter: {0} => Laskuri: {0}
+This account has no more codes. => Tällä tilillä ei ole enempää koodeja.
 Copied the {0} code. It is removed from the clipboard in {1} seconds. => Palvelun {0} koodi kopioitu. Se poistetaan leikepöydältä {1} sekunnin kuluttua.
 Delete {0}? Sign-in codes for it will stop working here and, after a sync, on your other devices. => Poistetaanko {0}? Sen kirjautumiskoodit lakkaavat toimimasta täällä ja synkronoinnin jälkeen muissa laitteissasi.
 Deleted {0}. => {0} poistettu.
@@ -261,7 +265,7 @@ It is the only key to the vault. Nobody can reset it, not even the author, so wr
 Key file => Avaintiedosto
 A vault that uses a key file (.mskey, made in MasterSafe on a computer) asks for it when you sign in. Copy the file to the phone, tap Choose key file under the password and pick it. MasterSafe remembers it on this phone. Keep a copy of the file somewhere other than the phone. => Holvi, joka käyttää avaintiedostoa (.mskey, tehty MasterSafella tietokoneella), pyytää sitä kirjautuessa. Kopioi tiedosto puhelimeen, napauta salasanan alla Valitse avaintiedosto ja valitse se. MasterSafe muistaa sen tässä puhelimessa. Pidä tiedostosta kopio muualla kuin puhelimessa.
 Add a sign-in code => Lisää kirjautumiskoodi
-On Codes, tap the scan button and point the camera at the site's QR code, or tap + and type the secret key the site shows. A Google Authenticator export QR code brings all its accounts at once. Tap a code to copy it; it changes every 30 seconds. => Napauta Koodit-kohdassa skannauspainiketta ja osoita kameralla sivuston QR-koodia, tai napauta + ja kirjoita sivuston näyttämä salainen avain. Google Authenticatorin vienti-QR-koodi tuo kaikki sen tilit kerralla. Napauta koodia kopioidaksesi sen; se vaihtuu 30 sekunnin välein.
+On Codes, tap the scan button and point the camera at the site's QR code, or tap + and type the secret key the site shows. A Google Authenticator export QR code brings all its accounts at once. Tap a code to copy it; it changes every 30 seconds. A code with a counter (HOTP) has no countdown: after you have used it, tap Next code. The counter never goes back. => Napauta Koodit-kohdassa skannauspainiketta ja osoita kameralla sivuston QR-koodia, tai napauta + ja kirjoita sivuston näyttämä salainen avain. Google Authenticatorin vienti-QR-koodi tuo kaikki sen tilit kerralla. Napauta koodia kopioidaksesi sen; se vaihtuu 30 sekunnin välein. Laskurilla toimivalla koodilla (HOTP) ei ole lähtölaskentaa: kun olet käyttänyt sen, napauta Seuraava koodi. Laskuri ei koskaan palaa taaksepäin.
 On Passwords, + adds a password; the generator makes a strong one. Open a password to copy its user name or password, or to change or delete it. When the site also has a sign-in code, it shows under the password. => Salasanat-kohdassa + lisää salasanan; generaattori luo vahvan. Avaa salasana kopioidaksesi käyttäjänimen tai salasanan, tai muuttaaksesi tai poistaaksesi sen. Jos sivustolla on myös kirjautumiskoodi, se näkyy salasanan alla.
 Fill in other apps and sites => Täyttö muissa sovelluksissa ja sivustoilla
 In Settings, Fill passwords in other apps, tap Turn on and choose MasterSafe. On a sign-in screen, tap Fill with MasterSafe (it has the MasterSafe icon), then your fingerprint or PIN, then the password. A verification code field offers Fill the code with MasterSafe. After you sign in somewhere new, the phone asks whether to save it in MasterSafe. => Valitse Asetuksista Täytä salasanat muissa sovelluksissa, napauta Ota käyttöön ja valitse MasterSafe. Napauta kirjautumisnäytössä Täytä MasterSafella (siinä on MasterSafen kuvake), sitten sormenjälki tai PIN ja sitten salasana. Vahvistuskoodikenttä tarjoaa Täytä koodi MasterSafella. Kun kirjaudut uuteen paikkaan, puhelin kysyy, tallennetaanko se MasterSafeen.

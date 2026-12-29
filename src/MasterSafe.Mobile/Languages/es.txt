@@ -59,7 +59,11 @@ No key file chosen yet. => Aún no has elegido el archivo de clave.
 Key file: {0} => Archivo de clave: {0}
 
 # Codes
-Use the computer => Usa el ordenador
+Next code => Siguiente código
+Next code for {0} => Siguiente código de {0}
+Next code for {0}. => Siguiente código de {0}.
+Counter: {0} => Contador: {0}
+This account has no more codes. => Esta cuenta no tiene más códigos.
 Copied the {0} code. It is removed from the clipboard in {1} seconds. => Se copió el código de {0}. Se borra del portapapeles en {1} segundos.
 Delete {0}? Sign-in codes for it will stop working here and, after a sync, on your other devices. => ¿Eliminar {0}? Sus códigos de inicio de sesión dejarán de funcionar aquí y, tras sincronizar, en tus otros dispositivos.
 Deleted {0}. => Se eliminó {0}.
@@ -260,7 +264,7 @@ It is the only key to the vault. Nobody can reset it, not even the author, so wr
 Key file => Archivo de clave
 A vault that uses a key file (.mskey, made in MasterSafe on a computer) asks for it when you sign in. Copy the file to the phone, tap Choose key file under the password and pick it. MasterSafe remembers it on this phone. Keep a copy of the file somewhere other than the phone. => Una bóveda que usa un archivo de clave (.mskey, creado en MasterSafe en un ordenador) lo pide al entrar. Copia el archivo al teléfono, toca Elegir archivo de clave debajo de la contraseña y elígelo. MasterSafe lo recuerda en este teléfono. Guarda una copia del archivo en otro sitio que no sea el teléfono.
 Add a sign-in code => Añadir un código de inicio de sesión
-On Codes, tap the scan button and point the camera at the site's QR code, or tap + and type the secret key the site shows. A Google Authenticator export QR code brings all its accounts at once. Tap a code to copy it; it changes every 30 seconds. => En Códigos, toca el botón de escanear y apunta la cámara al código QR del sitio, o toca + y escribe la clave secreta que muestra el sitio. Un código QR de exportación de Google Authenticator trae todas sus cuentas de una vez. Toca un código para copiarlo; cambia cada 30 segundos.
+On Codes, tap the scan button and point the camera at the site's QR code, or tap + and type the secret key the site shows. A Google Authenticator export QR code brings all its accounts at once. Tap a code to copy it; it changes every 30 seconds. A code with a counter (HOTP) has no countdown: after you have used it, tap Next code. The counter never goes back. => En Códigos, toca el botón de escanear y apunta la cámara al código QR del sitio, o toca + y escribe la clave secreta que muestra el sitio. Un código QR de exportación de Google Authenticator trae todas sus cuentas de una vez. Toca un código para copiarlo; cambia cada 30 segundos. Un código con contador (HOTP) no tiene cuenta atrás: después de usarlo, toca Siguiente código. El contador nunca retrocede.
 On Passwords, + adds a password; the generator makes a strong one. Open a password to copy its user name or password, or to change or delete it. When the site also has a sign-in code, it shows under the password. => En Contraseñas, + añade una contraseña; el generador crea una segura. Abre una contraseña para copiar el usuario o la contraseña, o para cambiarla o borrarla. Si el sitio también tiene un código de inicio de sesión, aparece debajo de la contraseña.
 Fill in other apps and sites => Rellenar en otras apps y sitios
 In Settings, Fill passwords in other apps, tap Turn on and choose MasterSafe. On a sign-in screen, tap Fill with MasterSafe (it has the MasterSafe icon), then your fingerprint or PIN, then the password. A verification code field offers Fill the code with MasterSafe. After you sign in somewhere new, the phone asks whether to save it in MasterSafe. => En Ajustes, Rellenar contraseñas en otras aplicaciones, toca Activar y elige MasterSafe. En una pantalla de inicio de sesión, toca Rellenar con MasterSafe (lleva el icono de MasterSafe), luego tu huella o PIN y luego la contraseña. Un campo de código de verificación ofrece Rellenar el código con MasterSafe. Al iniciar sesión en un sitio nuevo, el teléfono pregunta si quieres guardarlo en MasterSafe.

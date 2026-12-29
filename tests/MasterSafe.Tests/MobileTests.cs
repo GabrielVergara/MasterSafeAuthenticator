@@ -226,6 +226,54 @@ public sealed class MobileTests : IDisposable
     }
 
     [Fact]
+    public async Task A_counter_based_code_shows_and_moves_on_only_with_Next_code()
+    {
+        // The test key of RFC 4226, appendix D (ASCII "12345678901234567890"): counters 0, 1 and 2 give these codes.
+        var secret = Base32.Encode(System.Text.Encoding.ASCII.GetBytes("12345678901234567890"));
+        var app = await NewPhoneVaultAsync();
+        app.AddLink = $"otpauth://hotp/Demo:a@b.c?secret={secret}&issuer=Demo&counter=0";
+        await app.AddAccountCommand.ExecuteAsync(null);
+
+        var row = app.Codes.Single();
+        row.IsCounterBased.Should().BeTrue();
+        row.Code.Should().Be("755 224");
+        app.Tick();
+        app.Codes.Single().Code.Should().Be("755 224", "time alone never moves a counter-based code on");
+
+        await app.NextCodeCommand.ExecuteAsync(app.Codes.Single());
+        app.Codes.Single().Code.Should().Be("287 082");
+        app.Message.Should().Be("Next code for Demo.");
+        await app.NextCodeCommand.ExecuteAsync(app.Codes.Single());
+        app.Codes.Single().Account.Counter.Should().Be(2);
+
+        // The counter is saved with the vault.
+        app.Lock();
+        await UnlockedAsync(app);
+        app.Codes.Single().Code.Should().Be("359 152");
+
+        // A time-based code has no Next code.
+        app.AddLink = "otpauth://totp/GitHub:a@b.c?secret=JBSWY3DPEHPK3PXP&issuer=GitHub";
+        await app.AddAccountCommand.ExecuteAsync(null);
+        var github = app.Codes.Single(c => c.Issuer == "GitHub");
+        await app.NextCodeCommand.ExecuteAsync(github);
+        app.Codes.Single(c => c.Issuer == "GitHub").Account.Counter.Should().Be(github.Account.Counter);
+    }
+
+    [Fact]
+    public async Task A_counter_based_code_at_the_last_counter_stays_there()
+    {
+        var app = await NewPhoneVaultAsync();
+        app.AddLink = $"otpauth://hotp/Demo:a@b.c?secret={Base32.Encode(new byte[20])}&issuer=Demo&counter={long.MaxValue}";
+        await app.AddAccountCommand.ExecuteAsync(null);
+        app.Codes.Single().Account.Counter.Should().Be(long.MaxValue);
+
+        await app.NextCodeCommand.ExecuteAsync(app.Codes.Single());
+
+        app.Codes.Single().Account.Counter.Should().Be(long.MaxValue);
+        app.Message.Should().Be("This account has no more codes.");
+    }
+
+    [Fact]
     public async Task The_phone_joins_the_computers_sync_and_both_get_each_others_accounts()
     {
         var key = SyncCode.NewKey();

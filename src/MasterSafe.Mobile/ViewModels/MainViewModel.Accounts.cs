@@ -160,6 +160,34 @@ public sealed partial class MainViewModel
         }
     }
 
+    /// <summary>
+    /// Moves a counter-based (HOTP) account on to its next code, after the one shown was used, and saves the vault. The
+    /// counter only goes up, here and in sync, so a used code is never shown again.
+    /// </summary>
+    [RelayCommand]
+    private async Task NextCodeAsync(CodeRow? row)
+    {
+        if (row is not { IsCounterBased: true } || _contents.Accounts.FirstOrDefault(a => a.Id == row.Account.Id) is not { } account)
+        {
+            return;
+        }
+
+        if (account.Counter == long.MaxValue)
+        {
+            Message = "This account has no more codes.";
+            return;
+        }
+
+        PendingDelete = null;
+        var next = account.WithCounter(account.Counter + 1);
+        if (await SaveAsync(_contents with { Accounts = [.. _contents.Accounts.Select(a => a.Id == next.Id ? next : a)] }))
+        {
+            ShowEntries();
+            Message = $"Next code for {row.Issuer}.";
+            SyncAfterChange();
+        }
+    }
+
     [RelayCommand]
     private void AskDelete(CodeRow row) => PendingDelete = row;
 

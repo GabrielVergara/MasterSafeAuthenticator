@@ -6,7 +6,8 @@ GitHub release page. This page explains how, step by step.
 
 ## What it does
 
-- Sign-in codes (TOTP and HOTP), added by scanning the site's QR code with the camera or by typing the key.
+- Sign-in codes (TOTP and HOTP), added by scanning the site's QR code with the camera or by typing the key. A
+  counter-based (HOTP) code moves on with Next code, after the one shown was used.
 - Passwords: add, change, delete, generate and copy them.
 - Sync with your computers through your own WebDAV server: on the computer, Backup, Sync, **Add a phone**, then scan
   the QR code with the phone and type the 8-digit PIN.
