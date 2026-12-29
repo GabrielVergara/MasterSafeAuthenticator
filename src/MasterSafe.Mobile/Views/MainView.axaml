@@ -100,7 +100,7 @@
 
     <Panel Margin="16,12,16,8">
       <!-- First run: make a vault here or bring one -->
-      <ScrollViewer IsVisible="{Binding ShowStart}">
+      <ScrollViewer Classes="page" IsVisible="{Binding ShowStart}">
         <StackPanel Spacing="16" VerticalAlignment="Center">
           <Image Source="avares://MasterSafe.Mobile/Assets/logo-256.png" Width="96" HorizontalAlignment="Center" />
           <TextBlock Classes="h1" Text="MasterSafe Authenticator" HorizontalAlignment="Center" TextWrapping="Wrap" />
@@ -130,7 +130,7 @@
       </ScrollViewer>
 
       <!-- Sign in -->
-      <ScrollViewer IsVisible="{Binding ShowUnlock}">
+      <ScrollViewer Classes="page" IsVisible="{Binding ShowUnlock}">
         <StackPanel Spacing="14" VerticalAlignment="Center">
           <Image Source="avares://MasterSafe.Mobile/Assets/logo-256.png" Width="88" HorizontalAlignment="Center" />
           <StackPanel Spacing="2" HorizontalAlignment="Center">
@@ -175,7 +175,7 @@
             </StackPanel>
           </StackPanel>
         </Border>
-        <ScrollViewer>
+        <ScrollViewer Classes="page">
           <ItemsControl ItemsSource="{Binding Codes}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:CodeRow">
@@ -228,7 +228,7 @@
         <TextBlock DockPanel.Dock="Top" Classes="hint" IsVisible="{Binding HasNoPasswords}"
                    Text="No passwords yet. Add one with +, or make them on your computer: they come here with sync." />
         <Panel>
-          <ScrollViewer IsVisible="{Binding ShowPasswordList}">
+          <ScrollViewer Classes="page" IsVisible="{Binding ShowPasswordList}">
             <ItemsControl ItemsSource="{Binding Passwords}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:PasswordRow">
@@ -257,7 +257,7 @@
             </ItemsControl>
           </ScrollViewer>
           <!-- New or changed password -->
-          <ScrollViewer IsVisible="{Binding IsEditingPassword}">
+          <ScrollViewer Classes="page" IsVisible="{Binding IsEditingPassword}">
             <StackPanel Spacing="10">
               <TextBlock Classes="h1" Text="{Binding EditHeading}" />
               <TextBox PlaceholderText="Title, for example GitHub" Text="{Binding EditTitle}" MaxLength="200" />
@@ -275,7 +275,7 @@
               </StackPanel>
             </StackPanel>
           </ScrollViewer>
-          <ScrollViewer IsVisible="{Binding ShowOpenPassword}">
+          <ScrollViewer Classes="page" IsVisible="{Binding ShowOpenPassword}">
             <StackPanel Spacing="10">
               <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Classes="h1" Tag="data" Text="{Binding OpenTitle}" TextWrapping="Wrap" VerticalAlignment="Center" />
@@ -342,7 +342,7 @@
       </DockPanel>
 
       <!-- Add an account -->
-      <ScrollViewer IsVisible="{Binding ShowAdd}">
+      <ScrollViewer Classes="page" IsVisible="{Binding ShowAdd}">
         <StackPanel Spacing="10">
           <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinHeight="56"
                   Command="{Binding ScanQrCommand}" IsVisible="{Binding CanScanQr}">
@@ -364,7 +364,7 @@
       </ScrollViewer>
 
       <!-- Sync -->
-      <ScrollViewer IsVisible="{Binding ShowSync}">
+      <ScrollViewer Classes="page" IsVisible="{Binding ShowSync}">
         <StackPanel Spacing="10">
           <TextBlock Classes="hint" Text="Keeps this vault the same as on your computers, through your WebDAV server. Only encrypted files go there, locked with a random sync code." />
 
@@ -454,7 +454,7 @@
       </ScrollViewer>
 
       <!-- Vaults: several on one phone, one open at a time -->
-      <ScrollViewer IsVisible="{Binding ShowVaults}">
+      <ScrollViewer Classes="page" IsVisible="{Binding ShowVaults}">
         <StackPanel Spacing="12">
           <Button Content="Back" HorizontalAlignment="Left"
                   Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:MainViewModel+Screen.Codes}" />
@@ -503,7 +503,7 @@
       </ScrollViewer>
 
       <!-- More: a menu of Settings, Vaults, Help and About; open from the start and sign-in screens too -->
-      <ScrollViewer IsVisible="{Binding ShowMore}">
+      <ScrollViewer Classes="page" IsVisible="{Binding ShowMore}">
         <StackPanel Spacing="12">
           <Button Content="Back" HorizontalAlignment="Left" IsVisible="{Binding !ShowMoreMenu}"
                   Command="{Binding OpenMoreCommand}" CommandParameter="{x:Static vm:MainViewModel+MoreScreen.Menu}" />

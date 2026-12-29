@@ -302,6 +302,11 @@
       <Setter Property="FontSize" Value="24" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <!-- A page's scroll bar sits in the page's right margin, beside the text and not over it. -->
+    <Style Selector="ScrollViewer.page">
+      <Setter Property="Margin" Value="0,0,-12,0" />
+      <Setter Property="Padding" Value="0,0,12,0" />
+    </Style>
     <Style Selector="TextBlock.hint">
       <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
       <Setter Property="TextWrapping" Value="Wrap" />

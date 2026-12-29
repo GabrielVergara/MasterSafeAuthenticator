@@ -736,6 +736,30 @@ public sealed class MobileTests : IDisposable
     }
 
     [Fact]
+    public void A_text_box_hint_and_its_accessible_name_are_translated_but_what_is_typed_is_not()
+    {
+        HeadlessUi.Run(() =>
+        {
+            try
+            {
+                Loc.Install();
+                Loc.Use("es");
+                var box = new Avalonia.Controls.TextBox { PlaceholderText = "Title, for example GitHub" };
+                Avalonia.Automation.AutomationProperties.SetName(box, "https://… (WebDAV folder)");
+                box.Text = "Title, for example GitHub";
+
+                box.PlaceholderText.Should().Be("Título, por ejemplo GitHub", "screen readers read the hint as the field's name");
+                Avalonia.Automation.AutomationProperties.GetName(box).Should().Be("https://… (carpeta WebDAV)");
+                box.Text.Should().Be("Title, for example GitHub", "what the person types is theirs");
+            }
+            finally
+            {
+                Loc.Use("en");
+            }
+        });
+    }
+
+    [Fact]
     public async Task A_second_vault_has_its_own_accounts_password_and_fingerprint_unlock()
     {
         var app = await NewPhoneVaultAsync();
