@@ -13,8 +13,8 @@ namespace MasterSafe.Tests;
 /// <summary>The Next code button of counter-based (HOTP) accounts on the codes page.</summary>
 public sealed class HotpNextCodeTests
 {
-    // The test key of RFC 4226, appendix D: counter 0, 1 and 2 give these codes.
-    private const string RfcSecret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+    // The test key of RFC 4226, appendix D (ASCII "12345678901234567890"): counter 0, 1 and 2 give these codes.
+    private static readonly string RfcSecret = Base32.Encode(System.Text.Encoding.ASCII.GetBytes("12345678901234567890"));
 
     private static OtpAccount Hotp(long counter = 0) => new()
     {

@@ -32,3 +32,5 @@ b09ac4e713442d04b73bb20472a4e53f5fc7a6f7:tests/MasterSafe.Tests/MobileTests.cs:g
 b09ac4e713442d04b73bb20472a4e53f5fc7a6f7:tests/MasterSafe.Tests/MobileTests.cs:generic-api-key:854
 b09ac4e713442d04b73bb20472a4e53f5fc7a6f7:tests/MasterSafe.Tests/MobileTests.cs:generic-api-key:855
 b09ac4e713442d04b73bb20472a4e53f5fc7a6f7:tests/MasterSafe.Tests/PasswordAttachmentAndIconTests.cs:generic-api-key:471
+# The public RFC 4226 test key in a test (HOTP Next code), built from its ASCII text in the next commit.
+5be3afeb3b951b3cdaae1c38d6888a0c65d79956:tests/MasterSafe.Tests/HotpNextCodeTests.cs:generic-api-key:17
