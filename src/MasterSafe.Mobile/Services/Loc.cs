@@ -142,17 +142,18 @@ public static partial class Loc
         }
 
         _installed = true;
-        Watch(TextBlock.TextProperty);
-        Watch(ContentControl.ContentProperty);
-        Watch(TextBox.PlaceholderTextProperty);
-        Watch(Avalonia.Automation.AutomationProperties.NameProperty);
+        Watch(TextBlock.TextProperty, inTextBox: false);
+        Watch(ContentControl.ContentProperty, inTextBox: false);
+        // A text box's hint and accessible name are the app's words, and Android reads the hint aloud as the field's name.
+        Watch(TextBox.PlaceholderTextProperty, inTextBox: true);
+        Watch(Avalonia.Automation.AutomationProperties.NameProperty, inTextBox: true);
     }
 
-    private static void Watch<T>(AvaloniaProperty<T> property)
+    private static void Watch<T>(AvaloniaProperty<T> property, bool inTextBox)
         => property.Changed.Subscribe(new AnonymousObserver<AvaloniaPropertyChangedEventArgs<T>>(e =>
         {
-            // A text box holds what the person types, and Tag="data" marks their names, codes and notes.
-            if (Current == "en" || e.Sender is TextBox or Control { Tag: "data" } || e.Sender is not AvaloniaObject target
+            // A text box's text is what the person types, and Tag="data" marks their names, codes and notes.
+            if (Current == "en" || (e.Sender is TextBox && !inTextBox) || e.Sender is Control { Tag: "data" } || e.Sender is not AvaloniaObject target
                 || e.NewValue.GetValueOrDefault() is not string text)
             {
                 return;

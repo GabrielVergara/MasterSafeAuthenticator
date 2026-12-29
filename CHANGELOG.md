@@ -25,6 +25,13 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - A test now checks that every text on the phone's screens has a Spanish and a Finnish translation, as on the desktop.
 
 ### Android (test version)
+- 0.1.0-preview.21 (version code 21): the build for Google Play's closed test, with the fixes below.
+  - In Spanish the phone now says tú everywhere, as its help already did, and names the computer's Backup page
+    "Copias" as the computer does. A test keeps it that way.
+  - A screen reader reads the hint of each field in the phone's language: the hints were translated on screen, but
+    Android read the English ones aloud as the fields' names.
+  - The scroll bar sits beside the text in the page margin, so it no longer covers the end of a line (the closing
+    quote of 'Add a phone' on Sync was hidden). A test checks every page.
 - 0.1.0-preview.20 (version code 20): the first build for the closed test in Google Play, as an app bundle signed with
   the same key as the APK, so a phone with the APK from GitHub can later update from Play without losing the vault.
 - 0.1.0-preview.19: the list of devices that sync shows a phone set up again only once, as on the computer.

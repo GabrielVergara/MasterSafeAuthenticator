@@ -98,6 +98,25 @@ public sealed partial class LocalizationTests : IDisposable
     }
 
     [Fact]
+    public void EveryPhonePage_KeepsItsScrollBarBesideTheText()
+    {
+        var view = File.ReadAllText(Path.Combine(AppFolder, "..", "MasterSafe.Mobile", "Views", "MainView.axaml"));
+        Regex.Matches(view, "<ScrollViewer(?![^>]*Classes=\"page\")[^>]*>").Should().BeEmpty("the scroll bar would cover the end of each line");
+    }
+
+    [Fact]
+    public void ThePhoneInSpanish_SpeaksAsTu()
+    {
+        // The computer app says usted; the phone app, like most phone apps in Spanish, says tú.
+        var file = Path.Combine(AppFolder, "..", "MasterSafe.Mobile", "Languages", "es.txt");
+        var formal = new Regex(@"\b(abra|elija|escriba|escanee|cree|añada|compruebe|desbloquee|péguelo|cópielo|permítalo|actívelo|configure|apunte|pegue|escríbalo|inténtelo|únase|use|vea|toque|ha elegido|perdió un|sincroniza en|su ordenador|sus ordenadores|su bóveda|su huella|su servidor|su mensaje)\b",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        File.ReadAllLines(file).Where(l => l.Contains(" => ", StringComparison.Ordinal))
+            .Select(l => l[(l.IndexOf(" => ", StringComparison.Ordinal) + 4)..])
+            .Where(l => formal.IsMatch(l)).Should().BeEmpty();
+    }
+
+    [Fact]
     public void BothLanguages_TranslateTheSameTexts()
         => Keys("es").Should().BeEquivalentTo(Keys("fi"));
 
