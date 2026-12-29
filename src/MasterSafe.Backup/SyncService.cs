@@ -69,6 +69,12 @@ public static class SyncPackage
     /// <summary>True when the bytes start like a sync file. A normal backup can be in the same folder.</summary>
     public static bool IsPackage(ReadOnlySpan<byte> data) => data.StartsWith(Magic);
 
+    /// <summary>
+    /// True when a file is so far empty, cut off inside its first bytes, or only reserved space (zeros): a program that copies
+    /// the folder has not finished with it, so nobody can tell yet what it is.
+    /// </summary>
+    public static bool IsUnfinished(ReadOnlySpan<byte> data) => Magic.StartsWith(data) && data.Length < Magic.Length || data is [0, ..];
+
     /// <summary>Encrypts the data of <paramref name="contents"/> for the file <paramref name="fileName"/>.</summary>
     public static byte[] Seal(VaultContents contents, byte[] key, string fileName, IEncryptionService encryption)
     {
@@ -149,6 +155,15 @@ public sealed partial class SyncService(IEncryptionService encryption, Func<Date
     /// <summary>How many file names are remembered as seen.</summary>
     public const int MaxSeenKept = 2000;
 
+    /// <summary>
+    /// How often a file that does not open is read before it is left alone. The wait doubles each time, so the last try comes
+    /// about 11 days after the first: long enough for a slow copy, and few reads for a file in another sync code.
+    /// </summary>
+    public const int MaxTries = 16;
+
+    /// <summary>Most files tried again in one run, besides the new ones.</summary>
+    public const int MaxRetriesPerRun = 5;
+
     private const int NameRetries = 5;
 
     private readonly Func<DateTime> _utcNow = utcNow ?? (() => DateTime.UtcNow);
@@ -184,8 +199,18 @@ public sealed partial class SyncService(IEncryptionService encryption, Func<Date
             var rejected = 0;
             var accepted = 0;
 
-            foreach (var name in names.Where(n => !seen.Contains(n)).OrderDescending(StringComparer.Ordinal).Take(MaxFilesPerRun).ToList())
+            // Files that did not open before come after the new ones, and only a few of them, so they never hold up a new file.
+            // One that is no longer there is forgotten.
+            var started = new DateTimeOffset(_utcNow(), TimeSpan.Zero);
+            var retry = settings.RetryFiles.Where(r => names.Contains(r.Name) && !seen.Contains(r.Name))
+                .DistinctBy(r => r.Name, StringComparer.Ordinal).ToDictionary(r => r.Name, StringComparer.Ordinal);
+            var again = retry.Values.Where(r => IsDue(r, started)).OrderBy(r => r.LastUtc).ThenByDescending(r => r.Name, StringComparer.Ordinal)
+                .Take(MaxRetriesPerRun).Select(r => r.Name).ToList();
+            var fresh = names.Where(n => !seen.Contains(n) && !retry.ContainsKey(n)).OrderDescending(StringComparer.Ordinal).Take(MaxFilesPerRun).ToList();
+
+            foreach (var name in fresh.Concat(again))
             {
+                var opened = true;
                 var bytes = await provider.DownloadAsync(name, cancellationToken).ConfigureAwait(false);
                 if (SyncPackage.IsPackage(bytes))
                 {
@@ -200,19 +225,34 @@ public sealed partial class SyncService(IEncryptionService encryption, Func<Date
                     }
                     catch (Exception ex) when (ex is InvalidPasswordException or InvalidDataException)
                     {
-                        // Made with another sync code, or changed on the way. Nothing from it is used.
+                        // Made with another sync code, changed on the way, or still being copied into the folder. The
+                        // encryption cannot tell these apart. Nothing from it is used now.
                         rejected++;
+                        opened = false;
                     }
                 }
+                else if (SyncPackage.IsUnfinished(bytes))
+                {
+                    opened = false;
+                }
 
-                seen.Add(name);
+                var tries = retry.TryGetValue(name, out var before) ? before.Tries + 1 : 1;
+                if (opened || tries >= MaxTries)
+                {
+                    retry.Remove(name);
+                    seen.Add(name);
+                }
+                else
+                {
+                    retry[name] = new SyncRetry(name, tries, started);
+                }
             }
 
             var hasData = merged.Accounts.Count > 0 || merged.Passwords.Count > 0;
 
             // Joining with a code that opens none of the files there must change nothing. Once a device has synced, files
             // in another code (from a device that was shut out with a new code) are only ignored.
-            var wrongCode = rejected > 0 && accepted == 0 && settings.SeenFiles.Count == 0;
+            var wrongCode = rejected > 0 && accepted == 0 && settings.SeenFiles.Count == 0 && settings.RetryFiles.Count == 0;
             var deviceId = settings.DeviceId ?? (self is null ? null : Guid.NewGuid());
 
             // Nothing is written when the place already holds this state, so two computers do not answer each other for ever.
@@ -249,6 +289,7 @@ public sealed partial class SyncService(IEncryptionService encryption, Func<Date
             var updated = settings with
             {
                 SeenFiles = seen.OrderDescending(StringComparer.Ordinal).Take(MaxSeenKept).ToList(),
+                RetryFiles = retry.Values.OrderByDescending(r => r.Name, StringComparer.Ordinal).Take(MaxSeenKept).ToList(),
                 LastStateHash = uploadError is null ? state : settings.LastStateHash,
                 LastSyncUtc = new DateTimeOffset(_utcNow(), TimeSpan.Zero),
                 DeviceId = deviceId,
@@ -261,6 +302,10 @@ public sealed partial class SyncService(IEncryptionService encryption, Func<Date
             CryptographicOperations.ZeroMemory(key);
         }
     }
+
+    /// <summary>The second try comes with the next sync, then after 1, 2, 4... minutes. A clock that was turned back does not stop it.</summary>
+    private static bool IsDue(SyncRetry file, DateTimeOffset now)
+        => file.Tries <= 1 || now < file.LastUtc || now - file.LastUtc >= TimeSpan.FromMinutes(1L << Math.Min(file.Tries - 2, MaxTries));
 
     private async Task<string> UploadAsync(VaultContents contents, byte[] key, IBackupProvider provider, HashSet<string> seen, CancellationToken cancellationToken)
     {

@@ -6,8 +6,9 @@ version 1.8 on 2026-11-22. Products change, so check the sources
 below before you rely on a detail. If something here is wrong, please [open an issue](https://github.com/GabrielVergara/MasterSafeAuthenticator/issues).
 
 **In short:** MasterSafe keeps passwords and authenticator codes together in one encrypted file on your own computer, with
-no account and no cloud, and can sync through a folder or server of your own. If you need autofill in the browser, a phone
-app, or software that has had an independent security audit, one of the other apps suits you better today.
+no account and no cloud, and can sync through a folder or server of your own. Its Android app is still a test version. If you need autofill
+in the browser on a computer, an iPhone app, a finished phone app, or software that has had an independent security audit,
+one of the other apps suits you better today.
 
 In the tables, **?** means we could not confirm it from the sources we used. It does not mean the app lacks the feature.
 

@@ -231,7 +231,6 @@ MasterSafe.slnx
 ├─ src/MasterSafe.Crypto       # Argon2id, AES-256-GCM, vault format 3 with key slots, atomic file repository
 ├─ src/MasterSafe.PostQuantum  # ML-KEM-768, hybrid ECDH-P384+ML-KEM-768, ML-DSA-65 release signing
 ├─ src/MasterSafe.QR           # ZXing.Net + SkiaSharp QR decode/generate
-├─ src/MasterSafe.Data         # EF Core SQLite persistence (not used by the app at present)
 ├─ src/MasterSafe.Backup       # Encrypted .sauth backups (password or recovery key), local + WebDAV
 ├─ src/MasterSafe.Platform     # System tray abstraction, Windows Hello and FIDO2 security-key unlock providers
 ├─ src/MasterSafe.App          # Avalonia 12 MVVM desktop UI
@@ -273,7 +272,6 @@ and release builds bundle the newest patched .NET runtime. The self-assessment a
 | Konscious.Security.Cryptography.Argon2 | Argon2id KDF |
 | BouncyCastle.Cryptography | ML-DSA-65 signature checks on systems without ML-DSA (OpenSSL older than 3.5) |
 | ZXing.Net + SkiaSharp | QR decode/generate |
-| Microsoft.EntityFrameworkCore.Sqlite + SQLitePCLRaw | Persistence library |
 | Avalonia 12 + CommunityToolkit.Mvvm | Desktop UI |
 | xunit / FluentAssertions / Moq / coverlet | Testing |
 

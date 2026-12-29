@@ -25,7 +25,7 @@ person maintains it. It has no account and no server. It holds everything in one
 | Hostile settings file | Everything read from `settings.json`, network paths | `SettingsStore.cs`, `VaultPathSafety.cs`, `VaultCatalog.cs`, `MainWindowViewModel.Vault.cs` |
 | Process and same-user protection | Memory access, DLL planting, one running copy, clipboard | `ProcessHardening.cs`, `SingleInstance.cs`, `ClipboardClearScheduler.cs`, `SecretClipboard.cs` |
 
-**Out of scope:** the `src/MasterSafe.Data` project, which the app does not use for the vault; the author's web site; and
+**Out of scope:** the author's web site; and
 the attackers listed as out of scope in [ThreatModel.md](ThreatModel.md), such as an administrator or malware reading
 memory while the vault is unlocked.
 

@@ -4,6 +4,17 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 
 ## Unreleased
 
+### Fixed
+- Sync: a file that another program (Syncthing, Dropbox, a slow server) was still copying when MasterSafe read it was
+  marked as read and never opened again, so the changes in it could be missed until another device sent a newer file.
+  It is now read again later, at the next sync and then less and less often for about 11 days, and never holds up new files.
+  The message after a sync says so, in English, Spanish and Finnish.
+
+### Documentation
+- The threat model no longer lists the Windows clipboard history both as covered and as out of scope: secret copies are
+  kept out of it; other programs that read the clipboard are what is out of scope.
+- The comparison with other apps mentions the Android test version in its summary too.
+
 ### Help
 - Desktop: the sync topic is now "Sync between computers and phones": Add a phone, the list of devices, Remove and
   Make a new sync code. A new topic, "Key file", explains how to turn it on, sign in with it, replace it or stop using
@@ -19,6 +30,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - 0.1.0-preview.19: the list of devices that sync shows a phone set up again only once, as on the computer.
 
 ### Build
+- Removed the `MasterSafe.Data` project (SQLite through Entity Framework Core), which the app never used, and its packages.
+  Vaults are not affected: they never went through it.
 - Avalonia 12.2.2 on every project, Avalonia.Android too: Dependabot does not see the Android project, so its lock
   file workflow now keeps Avalonia.Android at the Avalonia version, and a test checks that they match.
 - `scripts/build-android.ps1` builds from clean `bin` and `obj` folders, so a file from an earlier build (such as a bundle

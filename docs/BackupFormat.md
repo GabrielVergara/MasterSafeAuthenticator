@@ -23,7 +23,9 @@ Written by sync, named `vault-<date>-<time>.sauth` so it fits a server that acce
 The key is the 256-bit sync code, which is random and is not derived from a password. The associated data is
 `MasterSafe.Sync|v1|<file name>`, so a file cannot be passed off under another name. Sync files hold data only: never the
 settings, the sync code, the WebDAV password, the save counter or the recovery key fingerprint. A file is never changed once
-written. Each computer reads the files it has not seen, merges them (see `VaultMerger`) and adds a new one when needed.
+written. Each computer reads the files it has not seen, merges them (see `VaultMerger`) and adds a new one when needed. A file
+that does not open may still be arriving, so it is read again later: at the next sync, then after 1, 2, 4... minutes, up to 16
+times in all (about 11 days). The list is `RetryFiles` in `Sync`, inside the vault; an older version drops it when it saves.
 
 ## 1. Password backup (version 1, before 1.6)
 
