@@ -69,6 +69,12 @@ public sealed partial class OtpItemViewModel : ViewModelBase
     /// <summary>True for a time-based code, which has a timer. A counter-based code changes only when asked.</summary>
     public bool IsTimed => _account.Type == OtpType.Totp;
 
+    /// <summary>True for a counter-based (HOTP) code, which moves on only when the user asks for the next one.</summary>
+    public bool IsCounterBased => _account.Type == OtpType.Hotp;
+
+    /// <summary>The counter of a counter-based code, in words.</summary>
+    public string CounterText => string.Format(System.Globalization.CultureInfo.CurrentCulture, Loc.T("Counter: {0}"), _account.Counter);
+
     /// <summary>The time left in words, for screen readers.</summary>
     public string TimerText => string.Format(System.Globalization.CultureInfo.CurrentCulture, Loc.T("{0} seconds until the next code"), SecondsRemaining);
 

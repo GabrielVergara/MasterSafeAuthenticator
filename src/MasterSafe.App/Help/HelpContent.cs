@@ -55,7 +55,9 @@ public static class HelpContent
             The Authenticator codes page lists every account with its current code.
 
             - TOTP codes change on a fixed schedule, usually every 30 seconds. The bar and the countdown
-              show when the next one arrives. HOTP codes advance by a counter and have no countdown.
+              show when the next one arrives. HOTP codes advance by a counter and have no countdown:
+              after you have used the code shown, Next code moves on to the following one. The counter
+              never goes back, so a used code is not shown again.
             - Copy code puts the code on the clipboard. It is removed again after the time you chose in
               Settings (2 minutes at first), and copying another secret restarts that wait.
             - With more than three accounts a search box and an order box appear. Search matches the issuer

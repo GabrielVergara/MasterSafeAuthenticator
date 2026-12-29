@@ -105,6 +105,7 @@
                   <TextBlock Tag="data" Text="{Binding Label}" Classes="hint" />
                   <TextBlock Tag="data" Text="{Binding Group}" Classes="hint" IsVisible="{Binding HasGroup}" />
                   <TextBlock Tag="data" Text="{Binding DisplayCode}" Classes="code" Margin="0,6,0,0" />
+                  <TextBlock Tag="data" Text="{Binding CounterText}" Classes="hint" IsVisible="{Binding IsCounterBased}" />
                 </StackPanel>
                 <Panel Grid.Column="2" VerticalAlignment="Center" Margin="16,0" Width="44" Height="44"
                        IsVisible="{Binding IsTimed}" ToolTip.Tip="Time until the next code">
@@ -126,6 +127,11 @@
                           CommandParameter="{Binding}" />
                   <Button Classes="accent" Content="Copy code"
                           Command="{Binding $parent[ItemsControl].((vm:DashboardViewModel)DataContext).CopyCodeCommand}"
+                          CommandParameter="{Binding}" />
+                  <Button Content="Next code" IsVisible="{Binding IsCounterBased}"
+                          ToolTip.Tip="Use it after you have used the code shown. The counter never goes back."
+                          AutomationProperties.Name="{Binding Issuer, StringFormat='Next code for {0}'}"
+                          Command="{Binding $parent[ItemsControl].((vm:DashboardViewModel)DataContext).NextCodeCommand}"
                           CommandParameter="{Binding}" />
                   <Button Content="Rename"
                           Command="{Binding $parent[ItemsControl].((vm:DashboardViewModel)DataContext).BeginEditCommand}"

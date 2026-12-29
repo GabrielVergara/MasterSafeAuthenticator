@@ -146,6 +146,44 @@ public sealed partial class DashboardViewModel : ViewModelBase, IDisposable
         }
     }
 
+    /// <summary>
+    /// Moves a counter-based (HOTP) account on to its next code, after the one shown was used, and saves the vault.
+    /// The counter only goes up, here and in sync, so a used code is never shown again.
+    /// </summary>
+    [RelayCommand]
+    private void NextCode(OtpItemViewModel? item)
+    {
+        var index = item is null || !item.IsCounterBased ? -1 : Accounts.IndexOf(item);
+        if (index < 0)
+        {
+            return;
+        }
+
+        if (item!.Account.Counter == long.MaxValue)
+        {
+            StatusMessage = "This account has no more codes.";
+            return;
+        }
+
+        PendingDelete = null;
+        var next = NewItem(item.Account.WithCounter(item.Account.Counter + 1));
+        Accounts[index] = next;
+        if (Editing == item)
+        {
+            Editing = null;
+        }
+
+        Refresh();
+        if (!item.IsHidden && next.IsHidden)
+        {
+            // A code the user had shown stays shown, for the usual short time.
+            next.ToggleReveal();
+        }
+
+        StatusMessage = $"Next code for {item.Issuer}.";
+        AccountsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     [RelayCommand]
     private void CopyCode(OtpItemViewModel? item)
     {
