@@ -737,7 +737,10 @@
               <Expander.Header>
                 <TextBlock Text="Locking" FontWeight="SemiBold" TextWrapping="Wrap" />
               </Expander.Header>
-              <TextBlock Text="The vault locks when you leave the app, or after the time chosen in Settings, and at once when the screen turns off. The lock button at the top locks it now. The clipboard is emptied when it locks." TextWrapping="Wrap" />
+              <StackPanel Spacing="8">
+                <TextBlock Text="The vault locks when you leave the app, or after the time chosen in Settings, and at once when the screen turns off. The lock button at the top locks it now. The clipboard is emptied when it locks." TextWrapping="Wrap" />
+                <TextBlock Text="MasterSafe marks each copy as sensitive, so Android 13 and newer leave it out of clipboard previews. A keyboard with a clipboard history of its own (Gboard, Samsung Keyboard) may still keep it: turn that history off in the keyboard's settings, or use Fill with MasterSafe, which never uses the clipboard." TextWrapping="Wrap" />
+              </StackPanel>
             </Expander>
             <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
               <Expander.Header>

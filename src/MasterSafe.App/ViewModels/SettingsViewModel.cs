@@ -97,6 +97,9 @@ public sealed partial class SettingsViewModel : ViewModelBase
     /// <summary>Unlock methods currently set up for the vault, including the master password.</summary>
     public ObservableCollection<UnlockMethodRowViewModel> UnlockMethods { get; } = [];
 
+    /// <summary>Says why a new master password is in known breaches; null when it is not or the check is off.</summary>
+    public Func<SecretText, Task<string?>>? CheckBreaches { get; set; }
+
     /// <summary>Hardware or OS methods that can be added on this computer.</summary>
     public ObservableCollection<AddMethodOptionViewModel> AddableMethods { get; } = [];
 
@@ -462,9 +465,9 @@ public sealed partial class SettingsViewModel : ViewModelBase
             return;
         }
 
-        if (NewPassword.Length < LoginViewModel.MinPasswordLength)
+        if (MasterPasswordRules.WhyWeak(NewPassword) is { } weak)
         {
-            PasswordChangeStatus = $"New password must be at least {LoginViewModel.MinPasswordLength} characters.";
+            PasswordChangeStatus = weak;
             return;
         }
 
@@ -474,7 +477,14 @@ public sealed partial class SettingsViewModel : ViewModelBase
             return;
         }
 
-        var error = await ChangePasswordHandler(SecretText.From(CurrentPassword), SecretText.From(NewPassword));
+        var next = SecretText.From(NewPassword);
+        if (CheckBreaches is not null && await CheckBreaches(next) is { } breached)
+        {
+            PasswordChangeStatus = breached;
+            return;
+        }
+
+        var error = await ChangePasswordHandler(SecretText.From(CurrentPassword), next);
         if (error is null)
         {
             CurrentPassword = NewPassword = ConfirmNewPassword = string.Empty;
@@ -503,6 +513,9 @@ public sealed class UnlockMethodRowViewModel(KeySlotInfo slot)
 
     /// <summary>The master password is permanent; other methods can be removed.</summary>
     public bool CanRemove { get; } = slot.Type != SlotTypes.Password;
+
+    /// <summary>The Argon2id settings of a password slot, for the security check-up.</summary>
+    public Argon2Parameters? Kdf { get; } = slot.Kdf;
 }
 
 /// <summary>An "add" button in Settings for one available unlock method.</summary>

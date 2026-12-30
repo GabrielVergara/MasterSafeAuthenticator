@@ -13,6 +13,9 @@ public sealed record CheckupItem(string Title, bool IsGood, string Detail)
 }
 
 /// <summary>The settings the check-up looks at.</summary>
+/// <param name="CanBlockScreenCapture">False on Linux, where no window can be kept out of screenshots; hidden codes are checked instead.</param>
+/// <param name="HideCodes">Codes are hidden until clicked.</param>
+/// <param name="PasswordKdf">The Argon2id settings of the master password, when known.</param>
 public sealed record CheckupInput(
     int AutoLockMinutes,
     bool LockOnSessionLock,
@@ -21,12 +24,43 @@ public sealed record CheckupInput(
     bool HasRecoveryKey,
     bool AutoRecoveryBackup,
     bool BreachCheckEnabled,
-    int UnlockMethodCount);
+    int UnlockMethodCount,
+    bool CanBlockScreenCapture = true,
+    bool HideCodes = false,
+    MasterSafe.Crypto.Argon2Parameters? PasswordKdf = null);
 
 /// <summary>Looks at the app's own settings and says which ones weaken protection. Nothing is changed.</summary>
 public static class SecurityCheckup
 {
-    public static IReadOnlyList<CheckupItem> Run(CheckupInput i) =>
+    public static IReadOnlyList<CheckupItem> Run(CheckupInput i)
+    {
+        ArgumentNullException.ThrowIfNull(i);
+        var items = Settings(i).ToList();
+        if (!i.CanBlockScreenCapture)
+        {
+            // Linux cannot keep a window out of screenshots, so the advice that can be followed there is hidden codes.
+            items[items.FindIndex(x => x.Title == "Screen capture protection")] = new("Codes hidden until clicked",
+                i.HideCodes,
+                i.HideCodes
+                    ? "On Linux no window can be kept out of screenshots, so your codes stay hidden until you click them."
+                    : "On Linux no window can be kept out of screenshots or screen sharing. Turn on Hide authenticator codes until I click them in Settings.");
+        }
+
+        if (i.PasswordKdf is { } kdf)
+        {
+            var strong = kdf.MemorySizeKib >= MasterSafe.Crypto.Argon2Parameters.Default.MemorySizeKib
+                && kdf.Iterations >= MasterSafe.Crypto.Argon2Parameters.Default.Iterations;
+            items.Add(new("Master password protection",
+                strong,
+                strong
+                    ? $"Each guess at your master password costs {kdf.MemorySizeKib / 1024} MiB of memory and {kdf.Iterations} passes. Test and strengthen in Settings raises it when this computer allows."
+                    : $"Each guess at your master password costs only {kdf.MemorySizeKib / 1024} MiB of memory and {kdf.Iterations} passes, which makes guessing a copied vault cheaper. Use Test and strengthen in Settings."));
+        }
+
+        return items;
+    }
+
+    private static IEnumerable<CheckupItem> Settings(CheckupInput i) =>
     [
         new("Automatic lock",
             i.AutoLockMinutes <= 10,

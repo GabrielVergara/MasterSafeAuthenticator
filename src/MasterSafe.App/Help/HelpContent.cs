@@ -74,7 +74,8 @@ public static class HelpContent
             once groups exist, a list above the codes shows one group at a time.
 
             In Settings you can hide codes until you click them, so nobody can read them over your shoulder.
-            A shown code hides again after 20 seconds, and Copy code works without showing it.
+            A shown code hides again after 20 seconds, and Copy code works without showing it. On Linux this
+            is on at first, because no window can be kept out of screenshots there.
             """),
         new(
             "Adding and importing",
@@ -204,8 +205,9 @@ public static class HelpContent
             """
             The top of the page is a Security check-up of MasterSafe itself: the lock time, locking with the
             computer, the screen capture block, clipboard clearing, the recovery key and backup, a second way
-            to unlock and the breach check. Each line says "Good" or "Improve" and what to change. Nothing is
-            changed for you.
+            to unlock, the breach check and how much each guess at the master password costs. On Linux, which
+            cannot block screenshots, hidden codes are checked instead of the capture block. Each line says
+            "Good" or "Improve" and what to change. Nothing is changed for you.
 
             Below it, the page checks your passwords on this computer:
 
@@ -223,7 +225,9 @@ public static class HelpContent
             When you run it, your password is never sent: MasterSafe computes its SHA-1 hash on your computer
             and sends only the first 5 characters to api.pwnedpasswords.com. The service answers with all
             hashes that start the same way, and the comparison happens here. A password found in a breach
-            should be changed whatever its strength.
+            should be changed whatever its strength. While it is allowed, a new master password (for a new
+            vault, Change master password or a reset with the recovery key) is checked the same way, and one
+            found in a breach is refused. If the service cannot be reached, the new password is not held up.
 
             It also lists entries that look like copies of each other (with a button to move one to the
             recycle bin), addresses that start with http:// (with a button to change them to https), and
