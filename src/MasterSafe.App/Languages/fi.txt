@@ -589,6 +589,7 @@ Very weak => Erittäin heikko
 Weak => Heikko
 Fair => Kohtalainen
 Strong => Vahva
+A phrase of several words is easier to remember than random characters. => Usean sanan lause on helpompi muistaa kuin satunnaiset merkit.
 Good. A few more characters would make it strong. => Hyvä. Muutama merkki lisää tekisi siitä vahvan.
 It contains the title or user name. Avoid using them in the password. => Se sisältää otsikon tai käyttäjätunnuksen. Vältä niitä salasanassa.
 Longer is better. A phrase of four or more random words is strong and easy to remember. => Pidempi on parempi. Neljän tai useamman satunnaisen sanan lause on vahva ja helppo muistaa.

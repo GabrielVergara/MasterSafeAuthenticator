@@ -172,6 +172,18 @@ public sealed partial class LocalizationTests : IDisposable
         Loc.T(english).Should().Be(expected);
     }
 
+    [Theory]
+    [InlineData("es", "Fuerte. Una frase de varias palabras es más fácil de recordar que caracteres al azar.")]
+    [InlineData("fi", "Vahva. Usean sanan lause on helpompi muistaa kuin satunnaiset merkit.")]
+    [InlineData("en", "Strong. A phrase of several words is easier to remember than random characters.")]
+    public void TheHintUnderANewMasterPassword_IsTranslated(string code, string expected)
+    {
+        Loc.Use(code);
+        var login = new MasterSafe.App.ViewModels.LoginViewModel { IsCreateMode = true, MasterPassword = "correct-horse-battery-staple-4C8!x" };
+
+        login.PasswordHint.Should().Be(expected);
+    }
+
     [Fact]
     public void English_IsLeftAlone()
     {

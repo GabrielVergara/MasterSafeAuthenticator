@@ -32,7 +32,7 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - A test now checks that every text on the phone's screens has a Spanish and a Finnish translation, as on the desktop.
 
 ### Android (test version)
-- 0.1.0-preview.22 (version code 22): the next build for Google Play's closed test.
+- 0.1.0-preview.22 (version code 22): the next build for Google Play's closed test, also published on GitHub as a pre-release with the APK.
   - Counter-based (HOTP) accounts show their code and counter, with a Next code button, as on the computer: after the
     code shown was used, it moves the counter up by one, saves the vault and syncs. Before, the phone only said "Use
     the computer". Filling in other apps still offers time-based codes only. In English, Spanish and Finnish, with the

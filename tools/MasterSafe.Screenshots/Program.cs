@@ -16,11 +16,11 @@ using MasterSafe.Crypto;
 // The real app blocks screen capture, so the store screenshots are drawn here instead: the real windows and pages,
 // rendered by Skia without a screen, from a demo vault that exists only in a temporary folder. The user's vault is
 // never opened.
-//   dotnet run --project tools/MasterSafe.Screenshots -- <output folder> [--scene store|tour|snapshots|manual] [--data-folder <new folder>]
+//   dotnet run --project tools/MasterSafe.Screenshots -- <output folder> [--scene store|tour|snapshots|manual] [--data-folder <new folder>] [--lang en|es|fi]
 // "manual" draws the pages of the user manual. "store" draws the store screenshots. "tour" draws the pages of the getting-started article. "snapshots" draws the pages
 // of the snapshots article and also does the restore described there with real file copies. --data-folder shows that path on the Vaults page (for example a Linux home
 // folder in a container); it must not exist yet, because the tool deletes it at the end.
-string? outputArgument = null, dataFolderArgument = null;
+string? outputArgument = null, dataFolderArgument = null, langArgument = null;
 var scene = "store";
 for (var i = 0; i < args.Length; i++)
 {
@@ -32,15 +32,19 @@ for (var i = 0; i < args.Length; i++)
         case "--data-folder" when i + 1 < args.Length:
             dataFolderArgument = Path.GetFullPath(args[++i]);
             break;
+        case "--lang" when i + 1 < args.Length:
+            langArgument = args[++i];
+            break;
         default:
             outputArgument ??= args[i];
             break;
     }
 }
 
-if (scene is not ("store" or "tour" or "snapshots" or "manual") || (dataFolderArgument is not null && Directory.Exists(dataFolderArgument)))
+if (scene is not ("store" or "tour" or "snapshots" or "manual") || (dataFolderArgument is not null && Directory.Exists(dataFolderArgument))
+    || langArgument is not (null or "en" or "es" or "fi"))
 {
-    Console.Error.WriteLine("Unknown scene, or the data folder already exists (it is deleted at the end, so it must be new).");
+    Console.Error.WriteLine("Unknown scene or language (en, es, fi), or the data folder already exists (it is deleted at the end, so it must be new).");
     return 1;
 }
 
@@ -56,7 +60,12 @@ AppBuilder.Configure<MasterSafe.App.App>()
 
 try
 {
-    var task = Dispatcher.UIThread.InvokeAsync(() => DrawAsync(output, root, dataFolderArgument is not null, scene));
+    var task = Dispatcher.UIThread.InvokeAsync(() =>
+    {
+        // --lang draws the app in Spanish or Finnish, as with Settings, Language. English by default.
+        MasterSafe.App.Services.Loc.Use(langArgument ?? "en");
+        return DrawAsync(output, root, dataFolderArgument is not null, scene);
+    });
     while (!task.IsCompleted)
     {
         Dispatcher.UIThread.RunJobs();
