@@ -80,6 +80,17 @@
       </Grid>
     </Border>
 
+    <!-- Counts down until a copied secret leaves the clipboard -->
+    <Border DockPanel.Dock="Bottom" Classes="card" Margin="16,0,16,10" Padding="12,8" IsVisible="{Binding IsClipboardCounting}">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+        <TextBlock Text="{Binding ClipboardText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Grid.RowSpan="2" Margin="12,0,0,0" VerticalAlignment="Center" Content="Clear now"
+                Command="{Binding ClearClipboardNowCommand}" />
+        <ProgressBar Grid.Row="1" Margin="0,6,0,0" Minimum="0" Maximum="1" Value="{Binding ClipboardFraction}"
+                     AutomationProperties.Name="Time until the clipboard clears" />
+      </Grid>
+    </Border>
+
     <!-- Messages -->
     <Border DockPanel.Dock="Bottom" Classes="card" Margin="16,0,16,10" Padding="12,10"
             IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
@@ -165,7 +176,7 @@
 
       <!-- Codes -->
       <DockPanel IsVisible="{Binding ShowCodes}">
-        <TextBox DockPanel.Dock="Top" PlaceholderText="Search" Text="{Binding Filter}" Margin="0,0,0,10" />
+        <TextBox DockPanel.Dock="Top" Classes="search clearButton" PlaceholderText="Search" Text="{Binding Filter}" Margin="0,0,0,10" />
         <Border DockPanel.Dock="Top" Classes="card" Padding="12" Margin="0,0,0,10" IsVisible="{Binding IsAskingDelete}">
           <StackPanel Spacing="8">
             <TextBlock Text="{Binding DeleteQuestion}" TextWrapping="Wrap" />
@@ -230,7 +241,7 @@
 
       <!-- Passwords: look up and copy -->
       <DockPanel IsVisible="{Binding ShowPasswords}">
-        <TextBox DockPanel.Dock="Top" PlaceholderText="Search" Text="{Binding Filter}" Margin="0,0,0,10"
+        <TextBox DockPanel.Dock="Top" Classes="search clearButton" PlaceholderText="Search" Text="{Binding Filter}" Margin="0,0,0,10"
                  IsVisible="{Binding ShowPasswordList}" />
         <TextBlock DockPanel.Dock="Top" Classes="hint" IsVisible="{Binding HasNoPasswords}"
                    Text="No passwords yet. Add one with +, or make them on your computer: they come here with sync." />
@@ -737,7 +748,7 @@
               <Expander.Header>
                 <TextBlock Text="Locking" FontWeight="SemiBold" TextWrapping="Wrap" />
               </Expander.Header>
-              <TextBlock Text="The vault locks when you leave the app, or after the time chosen in Settings, and at once when the screen turns off. The lock button at the top locks it now. The clipboard is emptied when it locks." TextWrapping="Wrap" />
+              <TextBlock Text="The vault locks when you leave the app, or after the time chosen in Settings, and at once when the screen turns off. The lock button at the top locks it now. The clipboard is emptied when it locks. A copy is removed from the clipboard after 30 seconds: the bar at the bottom counts down, and Clear now removes it at once." TextWrapping="Wrap" />
             </Expander>
             <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
               <Expander.Header>

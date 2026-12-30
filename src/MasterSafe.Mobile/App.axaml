@@ -442,5 +442,9 @@
       <Setter Property="CornerRadius" Value="10" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
+    <!-- Search boxes: the x that empties them has a name for screen readers. -->
+    <Style Selector="TextBox.search Button">
+      <Setter Property="AutomationProperties.Name" Value="Clear the search" />
+    </Style>
   </Application.Styles>
 </Application>

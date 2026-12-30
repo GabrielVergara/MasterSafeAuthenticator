@@ -273,7 +273,7 @@ On the computer, open Backup, Sync, Add a phone. On the phone, open Sync, tap Sc
 Several vaults => Varias bóvedas
 Under More, Vaults, add another vault, open it, rename it or remove it. Each has its own master password. Filling in other apps uses the vault opened last. => En Más, Bóvedas, añade otra bóveda, ábrela, cámbiale el nombre o quítala. Cada una tiene su propia contraseña maestra. El relleno en otras apps usa la última bóveda abierta.
 Locking => Bloqueo
-The vault locks when you leave the app, or after the time chosen in Settings, and at once when the screen turns off. The lock button at the top locks it now. The clipboard is emptied when it locks. => La bóveda se bloquea al salir de la app, o tras el tiempo elegido en Ajustes, y al instante cuando se apaga la pantalla. El botón del candado de arriba la bloquea ya. El portapapeles se vacía al bloquearse.
+The vault locks when you leave the app, or after the time chosen in Settings, and at once when the screen turns off. The lock button at the top locks it now. The clipboard is emptied when it locks. A copy is removed from the clipboard after 30 seconds: the bar at the bottom counts down, and Clear now removes it at once. => La bóveda se bloquea al salir de la app, o tras el tiempo elegido en Ajustes, y al instante cuando se apaga la pantalla. El botón del candado de arriba la bloquea ya. El portapapeles se vacía al bloquearse. Una copia se borra del portapapeles a los 30 segundos: la barra de abajo cuenta el tiempo y Vaciar ahora la borra al instante.
 If you lose the phone => Si pierdes el teléfono
 The vault cannot be opened without the master password. Keep another copy, on your computer through sync or as a backup file: a lost phone with no other copy means the codes are lost. Keep the recovery codes each site gives you, too. => La bóveda no se puede abrir sin la contraseña maestra. Guarda otra copia, en tu ordenador mediante la sincronización o como archivo de copia de seguridad: un teléfono perdido sin otra copia significa perder los códigos. Guarda también los códigos de recuperación que te da cada sitio.
 Colours and contrast => Colores y contraste
@@ -283,3 +283,8 @@ In Settings, Appearance, choose light, dark or high contrast, in MasterSafe's te
 MasterSafe in Chrome => MasterSafe en Chrome
 Chrome uses its own passwords unless told otherwise. In Chrome, open the menu, Settings, Autofill services, and choose Autofill using another service; Chrome starts again. In the phone's settings, choose MasterSafe as the autofill service, and turn off the others, such as Samsung Pass or Google, so they do not offer themselves first. => Chrome usa sus propias contraseñas salvo que se le indique otra cosa. En Chrome, abre el menú, Configuración, Servicios de autocompletar, y elige Autocompletar con otro servicio; Chrome se reinicia. En los ajustes del teléfono, elige MasterSafe como servicio de autocompletar y desactiva los demás, como Samsung Pass o Google, para que no se ofrezcan primero.
 In Chrome, also choose Autofill using another service under Chrome's Settings, Autofill services. => En Chrome, elige también Autocompletar con otro servicio en Configuración de Chrome, Servicios de autocompletar.
+The clipboard clears in {0} s. => El portapapeles se vacía en {0} s.
+The clipboard was cleared. => Se vació el portapapeles.
+Clear now => Vaciar ahora
+Time until the clipboard clears => Tiempo hasta que se vacíe el portapapeles
+Clear the search => Borrar la búsqueda
