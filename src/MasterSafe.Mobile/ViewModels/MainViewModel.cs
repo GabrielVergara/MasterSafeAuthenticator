@@ -28,8 +28,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>The same rule as on the computer.</summary>
     public const int MinPasswordLength = 12;
 
-    /// <summary>How long a copied code stays on the clipboard.</summary>
-    public static readonly TimeSpan ClipboardTime = TimeSpan.FromSeconds(30);
+    /// <summary>How long a copied code stays on the clipboard: the time chosen under Settings, 30 seconds at first.</summary>
+    public TimeSpan ClipboardTime => TimeSpan.FromSeconds(ClipboardSeconds);
 
     private readonly IMobilePlatform _platform;
     private readonly IFilePicker _picker;
@@ -674,6 +674,9 @@ public sealed record MobileSettings
 
     /// <summary>How long the vault stays open after leaving the app: 0 (at once), 30, 60 or 300 seconds.</summary>
     public int LockDelaySeconds { get; init; }
+
+    /// <summary>How long a copy stays on the clipboard: 30, 60 or 120 seconds; 0 in older settings means 30.</summary>
+    public int ClipboardSeconds { get; init; }
 
     /// <summary>The app's language: <c>System</c> (the phone's), <c>en</c>, <c>es</c> or <c>fi</c>.</summary>
     public string? Language { get; init; }

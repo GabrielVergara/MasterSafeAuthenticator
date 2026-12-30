@@ -12,14 +12,18 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   to Test and strengthen when it is below the default, for example in a vault made on a phone or by an old version.
 - Linux: codes are hidden until clicked on a new install, because no window can be kept out of screenshots there, and
   the check-up asks for hidden codes instead of a screen capture block Linux cannot have.
-- Android: the help says that a keyboard with its own clipboard history (Gboard, Samsung Keyboard) may keep a copy,
-  and how to avoid it.
+- Android: the help says that a keyboard with its own clipboard history (such as Gboard) may keep a copy, and how to
+  avoid it, and that Samsung phones keep one in the system whatever the keyboard, which no app can empty.
 - A bar at the bottom of the window, and of the phone's screen, counts down the seconds until a copied password or code
   leaves the clipboard, with Clear now to remove it at once. At the end the computer says whether the clipboard was
   cleared or left alone because it holds something else; screen readers hear only that, not every second. Windows,
   Linux and Android, in English, Spanish and Finnish, with the help updated.
 - Every search box (codes, passwords and help on the computer; codes and passwords on the phone) has an x that empties
   it, and Esc empties it too. In an empty box Esc still goes back or closes as before.
+- Android: choose how long a copy stays on the clipboard in Settings: 30 seconds (as before), 1 minute or 2 minutes, as
+  on the computer. On Samsung phones, whose system keeps its own clipboard history that no app can empty, whatever the
+  keyboard, the countdown and Settings say so and point to Fill with MasterSafe. In English, Spanish and Finnish, with
+  the help updated.
 - Desktop: counter-based (HOTP) accounts have a Next code button on the codes page, and show their counter. Use it after
   the code shown was used: the counter goes up by one and the vault is saved. It never goes back, here or in sync, so a
   used code is not shown again. In English, Spanish and Finnish, with the help topic updated. Before, the counter could

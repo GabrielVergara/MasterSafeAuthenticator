@@ -13,6 +13,7 @@ namespace MasterSafe.Mobile.ViewModels;
 public partial class MainViewModel
 {
     private DateTimeOffset _clipboardClearsAt;
+    private TimeSpan _clipboardWait;
 
     /// <summary>True while a copied secret waits to be removed from the clipboard.</summary>
     [ObservableProperty]
@@ -30,7 +31,8 @@ public partial class MainViewModel
     /// <summary>Starts (or restarts) the bar for a secret that was just copied.</summary>
     private void StartClipboardCountdown()
     {
-        _clipboardClearsAt = _clock() + ClipboardTime;
+        _clipboardWait = ClipboardTime;
+        _clipboardClearsAt = _clock() + _clipboardWait;
         IsClipboardCounting = true;
         UpdateClipboardCountdown();
     }
@@ -51,7 +53,7 @@ public partial class MainViewModel
             return;
         }
 
-        ClipboardFraction = Math.Clamp(left / ClipboardTime, 0, 1);
+        ClipboardFraction = Math.Clamp(left / _clipboardWait, 0, 1);
         ClipboardText = string.Format(System.Globalization.CultureInfo.CurrentCulture, Loc.T("The clipboard clears in {0} s."),
             (int)Math.Ceiling(left.TotalSeconds));
     }
