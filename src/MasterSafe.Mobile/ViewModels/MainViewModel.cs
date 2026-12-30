@@ -722,8 +722,11 @@ public sealed partial class CodeRow(OtpAccount account) : ObservableObject
     [ObservableProperty]
     private double _sweep;
 
-    /// <summary>Counter-based (HOTP) codes are shown on the computer for now.</summary>
-    public bool IsCounterBased { get; } = account.Type != OtpType.Totp;
+    /// <summary>A counter-based (HOTP) code moves on only when Next code is tapped; it has no countdown.</summary>
+    public bool IsCounterBased { get; } = account.Type == OtpType.Hotp;
+
+    /// <summary>The counter of a counter-based code, in words.</summary>
+    public string CounterText => string.Format(System.Globalization.CultureInfo.CurrentCulture, Loc.T("Counter: {0}"), Account.Counter);
 
     [ObservableProperty]
     private string _code = string.Empty;
@@ -739,14 +742,13 @@ public sealed partial class CodeRow(OtpAccount account) : ObservableObject
 
     public void Update(DateTimeOffset now)
     {
+        var code = Account.GenerateCode(now);
+        Code = code.Length == 6 ? $"{code[..3]} {code[3..]}" : code;
         if (IsCounterBased)
         {
-            Code = "Use the computer";
             return;
         }
 
-        var code = Account.GenerateCode(now);
-        Code = code.Length == 6 ? $"{code[..3]} {code[3..]}" : code;
         var remaining = TotpGenerator.RemainingSeconds(now, Account.Period);
         Progress = (double)remaining / Account.Period;
         SecondsLeft = remaining;

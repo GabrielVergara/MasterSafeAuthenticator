@@ -180,8 +180,8 @@
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:CodeRow">
                 <Border Classes="row" IsVisible="{Binding IsVisible}">
-                  <Grid ColumnDefinitions="*,Auto">
-                    <Button Classes="plain" IsEnabled="{Binding !IsCounterBased}"
+                  <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <Button Classes="plain"
                             Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).CopyCommand}"
                             CommandParameter="{Binding}">
                       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
@@ -197,8 +197,7 @@
                           <TextBlock Tag="data" Text="{Binding Issuer}" FontWeight="SemiBold" FontSize="16" TextTrimming="CharacterEllipsis" />
                           <TextBlock Classes="muted" Tag="data" Text="{Binding Label}" TextTrimming="CharacterEllipsis"
                                      IsVisible="{Binding Label, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-                          <TextBlock Classes="code" Text="{Binding Code}" Margin="0,2,0,0"
-                                     Classes.muted="{Binding IsCounterBased}" />
+                          <TextBlock Classes="code" Tag="data" Text="{Binding Code}" Margin="0,2,0,0" />
                         </StackPanel>
                         <Panel Grid.Column="2" Width="36" Height="36" VerticalAlignment="Center" IsVisible="{Binding !IsCounterBased}">
                           <Ellipse Stroke="{DynamicResource RingTrackBrush}" StrokeThickness="3" />
@@ -213,6 +212,14 @@
                             CommandParameter="{Binding}">
                       <Path Classes="icon" Data="{StaticResource IconTrash}" />
                     </Button>
+                    <!-- A counter-based code: the next one, after the one shown was used. -->
+                    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="12" Margin="56,4,0,2"
+                                IsVisible="{Binding IsCounterBased}">
+                      <Button Content="Next code" AutomationProperties.Name="{Binding Issuer, StringFormat='Next code for {0}'}"
+                              Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).NextCodeCommand}"
+                              CommandParameter="{Binding}" />
+                      <TextBlock Classes="muted" Text="{Binding CounterText}" VerticalAlignment="Center" />
+                    </StackPanel>
                   </Grid>
                 </Border>
               </DataTemplate>
@@ -694,7 +701,7 @@
               <Expander.Header>
                 <TextBlock Text="Add a sign-in code" FontWeight="SemiBold" TextWrapping="Wrap" />
               </Expander.Header>
-              <TextBlock Text="On Codes, tap the scan button and point the camera at the site's QR code, or tap + and type the secret key the site shows. A Google Authenticator export QR code brings all its accounts at once. Tap a code to copy it; it changes every 30 seconds." TextWrapping="Wrap" />
+              <TextBlock Text="On Codes, tap the scan button and point the camera at the site's QR code, or tap + and type the secret key the site shows. A Google Authenticator export QR code brings all its accounts at once. Tap a code to copy it; it changes every 30 seconds. A code with a counter (HOTP) has no countdown: after you have used it, tap Next code. The counter never goes back." TextWrapping="Wrap" />
             </Expander>
             <Expander HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
               <Expander.Header>

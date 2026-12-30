@@ -32,6 +32,10 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - A test now checks that every text on the phone's screens has a Spanish and a Finnish translation, as on the desktop.
 
 ### Android (test version)
+- Counter-based (HOTP) accounts show their code and counter, with a Next code button, as on the computer: after the
+  code shown was used, it moves the counter up by one, saves the vault and syncs. Before, the phone only said "Use the
+  computer". Filling in other apps still offers time-based codes only. In English, Spanish and Finnish, with the help
+  topic "Add a sign-in code" updated, and tests (RFC 4226 codes 755224, 287082, 359152).
 - 0.1.0-preview.21 (version code 21): the build for Google Play's closed test, with the fixes below.
   - In Spanish the phone now says tú everywhere, as its help already did, and names the computer's Backup page
     "Copias" as the computer does. A test keeps it that way.
