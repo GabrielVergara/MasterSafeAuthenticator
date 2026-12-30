@@ -58,8 +58,11 @@ public sealed class AppSettings
     /// <summary>Keep the window out of screenshots and screen sharing (Windows).</summary>
     public bool BlockScreenCapture { get; set; } = true;
 
-    /// <summary>Codes stay hidden until they are clicked.</summary>
-    public bool HideCodes { get; set; }
+    /// <summary>
+    /// Codes stay hidden until they are clicked. On at first on Linux, where no window can be kept out of screenshots or
+    /// screen sharing; off at first on Windows, which blocks capture instead.
+    /// </summary>
+    public bool HideCodes { get; set; } = OperatingSystem.IsLinux();
 
     /// <summary>Revealed passwords hide again when the window loses focus.</summary>
     public bool HideRevealedOnFocusLoss { get; set; } = true;

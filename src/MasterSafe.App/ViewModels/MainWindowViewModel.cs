@@ -29,6 +29,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase
     private readonly DispatcherTimer? _idleTimer;
     private readonly DispatcherTimer? _lockoutTimer;
     private readonly UnlockThrottle _throttle;
+    private readonly BreachChecker _breachChecker = new(BreachChecker.CreateClient());
     private byte[]? _sessionKey;
     private DateTimeOffset _lastActivity;
     private long _lastActivityTicks;
@@ -272,11 +273,13 @@ public sealed partial class MainWindowViewModel : ViewModelBase
                 RefreshNotices();
             }
         };
-        Health = new HealthViewModel(() => Passwords.Snapshot(), () => Settings.BreachCheckEnabled, new BreachChecker(BreachChecker.CreateClient()), _clock,
+        Health = new HealthViewModel(() => Passwords.Snapshot(), () => Settings.BreachCheckEnabled, _breachChecker, _clock,
             () => new CheckupInput(
                 Settings.AutoLockMinutes, Settings.LockOnSessionLock, Settings.BlockScreenCapture,
                 Settings.SelectedClipboardDelay.Seconds, Recovery!.HasKey, Recovery.AutoBackupEnabled,
-                Settings.BreachCheckEnabled, Settings.UnlockMethods.Count))
+                Settings.BreachCheckEnabled, Settings.UnlockMethods.Count,
+                CanBlockScreenCapture: OperatingSystem.IsWindows(), HideCodes: Settings.HideCodes,
+                PasswordKdf: Settings.UnlockMethods.FirstOrDefault(m => !m.CanRemove)?.Kdf))
         {
             OpenEntry = id =>
             {
@@ -424,6 +427,8 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         };
         Guide = new GuideViewModel(GuideSteps, () => CurrentPage = Dashboard);
         Settings.ChangePasswordHandler = (current, next) => ChangeMasterPasswordAsync(current, next);
+        Settings.CheckBreaches = WhyBreachedAsync;
+        Login.Forgot.CheckBreaches = WhyBreachedAsync;
         Settings.StrengthenHandler = StrengthenProtectionAsync;
         Settings.KeyFileHandler = ChangeKeyFileAsync;
         Login.ChooseKeyFileRequested = ChooseKeyFileAsync;
@@ -740,6 +745,10 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Why a new master password should not be used because it is in known breaches; null when the check is off.</summary>
+    private Task<string?> WhyBreachedAsync(SecretText password)
+        => MasterPasswordRules.WhyBreachedAsync(password, Settings.BreachCheckEnabled ? p => _breachChecker.CountAsync(p) : null);
+
     /// <summary>Creates (first run) or opens the vault with the master password and shows the dashboard.</summary>
     public async Task UnlockVaultAsync(SecretText password)
     {
@@ -755,6 +764,12 @@ public sealed partial class MainWindowViewModel : ViewModelBase
         {
             if (!await _vault!.ExistsAsync())
             {
+                if (await WhyBreachedAsync(password) is { } breached)
+                {
+                    Login.Error = breached;
+                    return;
+                }
+
                 await _vault.CreateAsync(password);
             }
 

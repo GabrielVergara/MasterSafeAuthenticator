@@ -30,7 +30,7 @@ Jokaisella tilillä on värillinen ruutu ja sen ensimmäinen kirjain, jotta löy
 
 Kun Oma järjestys on valittuna, Ylös ja Alas siirtävät tiliä. Nimeä uudelleen asettaa myös ryhmän, kuten Työ; kun ryhmiä on, koodien yläpuolella oleva luettelo näyttää yhden ryhmän kerrallaan.
 
-Asetuksissa voit piilottaa koodit, kunnes napsautat niitä, jottei kukaan lue niitä olkasi yli. Näytetty koodi piiloutuu 20 sekunnin kuluttua, ja Kopioi koodi toimii näyttämättä sitä.
+Asetuksissa voit piilottaa koodit, kunnes napsautat niitä, jottei kukaan lue niitä olkasi yli. Näytetty koodi piiloutuu 20 sekunnin kuluttua, ja Kopioi koodi toimii näyttämättä sitä. Linuxissa tämä on aluksi käytössä, koska siellä mitään ikkunaa ei voi pitää poissa kuvakaappauksista.
 
 ### Adding and importing
 title: Lisääminen ja tuonti
@@ -117,7 +117,7 @@ Molemmat tallennetaan salatun holvin sisään. Vanhat salasanat siksi pysyvät h
 title: Salasanojen kunto
 summary: Löydä heikot, uudelleenkäytetyt ja vanhat salasanat.
 body:
-Sivun yläosa on MasterSafen oma Turvatarkistus: lukitusaika, lukitus tietokoneen mukana, kuvakaappausten esto, leikepöydän tyhjennys, palautusavain ja -varmuuskopio, toinen avaustapa ja vuototarkistus. Jokainen rivi kertoo "Hyvä" tai "Paranna" ja mitä muuttaa. Mitään ei muuteta puolestasi.
+Sivun yläosa on MasterSafen oma Turvatarkistus: lukitusaika, lukitus tietokoneen mukana, kuvakaappausten esto, leikepöydän tyhjennys, palautusavain ja -varmuuskopio, toinen avaustapa, vuototarkistus ja se, paljonko jokainen pääsalasanan arvaus maksaa. Linuxissa, joka ei voi estää kuvakaappauksia, tarkistetaan kuvakaappausten eston sijaan piilotetut koodit. Jokainen rivi kertoo "Hyvä" tai "Paranna" ja mitä muuttaa. Mitään ei muuteta puolestasi.
 
 Sen alla sivu tarkistaa salasanasi tällä tietokoneella:
 
@@ -128,7 +128,7 @@ Sen alla sivu tarkistaa salasanasi tällä tietokoneella:
 Jokaisella rivillä on Avaa-painike, joka vie merkintään.
 
 Valinnainen vuototarkistus
-Se voi myös hakea salasanojasi tunnetuista tietovuodoista Have I Been Pwnedin (haveibeenpwned.com, Troy Hunt) Pwned Passwords -palvelun avulla. Se on pois päältä, kunnes sallit sen Asetuksissa. Kun ajat sen, salasanaasi ei koskaan lähetetä: MasterSafe laskee sen SHA-1-tiivisteen tietokoneellasi ja lähettää vain 5 ensimmäistä merkkiä osoitteeseen api.pwnedpasswords.com. Palvelu vastaa kaikilla samalla tavalla alkavilla tiivisteillä, ja vertailu tehdään täällä. Vuodosta löytynyt salasana tulee vaihtaa vahvuudesta riippumatta.
+Se voi myös hakea salasanojasi tunnetuista tietovuodoista Have I Been Pwnedin (haveibeenpwned.com, Troy Hunt) Pwned Passwords -palvelun avulla. Se on pois päältä, kunnes sallit sen Asetuksissa. Kun ajat sen, salasanaasi ei koskaan lähetetä: MasterSafe laskee sen SHA-1-tiivisteen tietokoneellasi ja lähettää vain 5 ensimmäistä merkkiä osoitteeseen api.pwnedpasswords.com. Palvelu vastaa kaikilla samalla tavalla alkavilla tiivisteillä, ja vertailu tehdään täällä. Vuodosta löytynyt salasana tulee vaihtaa vahvuudesta riippumatta. Kun tarkistus on sallittu, uusi pääsalasana (uudelle holville, pääsalasanan vaihdossa tai palautusavaimella nollattaessa) tarkistetaan samalla tavalla, ja vuodosta löytynyt hylätään. Jos palveluun ei saada yhteyttä, uutta salasanaa ei pysäytetä.
 
 Sivu listaa myös toistensa kopioilta näyttävät merkinnät (painikkeella yhden voi siirtää roskakoriin), http://-alkuiset osoitteet (painikkeella ne vaihtuvat https:ään) ja kohteet, joiden vanhenemispäivä on tullut.
 

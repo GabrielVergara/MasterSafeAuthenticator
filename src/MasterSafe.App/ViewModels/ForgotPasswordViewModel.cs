@@ -165,6 +165,9 @@ public sealed partial class ForgotPasswordViewModel : ViewModelBase
     /// <summary>Unlocks the vault with the new master password after a restore.</summary>
     public Func<SecretText, Task>? Restored { get; set; }
 
+    /// <summary>Says why a new master password is in known breaches; null when it is not or the check is off.</summary>
+    public Func<SecretText, Task<string?>>? CheckBreaches { get; set; }
+
     /// <summary>Raised after the active vault changed so the shell reloads the login screen.</summary>
     public Func<Task>? ActiveVaultChanged { get; set; }
 
@@ -283,15 +286,21 @@ public sealed partial class ForgotPasswordViewModel : ViewModelBase
             return;
         }
 
-        if (NewPassword.Length < LoginViewModel.MinPasswordLength)
+        if (MasterPasswordRules.WhyWeak(NewPassword) is { } weak)
         {
-            Status = $"The new master password must be at least {LoginViewModel.MinPasswordLength} characters.";
+            Status = weak;
             return;
         }
 
         if (NewPassword != ConfirmPassword)
         {
             Status = "The new passwords do not match.";
+            return;
+        }
+
+        if (CheckBreaches is not null && await CheckBreaches(SecretText.From(NewPassword)) is { } breached)
+        {
+            Status = breached;
             return;
         }
 

@@ -5,6 +5,15 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 ## Unreleased
 
 ### Added
+- When the breach check is allowed in Settings, a new master password (a new vault, Change master password, or a
+  reset with the recovery key) is looked up the same way as other passwords (only 5 characters of its SHA-1 hash are
+  sent) and refused if it is in known breaches. A service that cannot be reached never holds up the new password.
+- The Security check-up says how much each guess at the master password costs (Argon2id memory and passes) and points
+  to Test and strengthen when it is below the default, for example in a vault made on a phone or by an old version.
+- Linux: codes are hidden until clicked on a new install, because no window can be kept out of screenshots there, and
+  the check-up asks for hidden codes instead of a screen capture block Linux cannot have.
+- Android: the help says that a keyboard with its own clipboard history (Gboard, Samsung Keyboard) may keep a copy,
+  and how to avoid it.
 - A bar at the bottom of the window, and of the phone's screen, counts down the seconds until a copied password or code
   leaves the clipboard, with Clear now to remove it at once. At the end the computer says whether the clipboard was
   cleared or left alone because it holds something else; screen readers hear only that, not every second. Windows,
@@ -17,6 +26,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   only be changed by adding the account again with another otpauth link.
 
 ### Fixed
+- Change master password and the reset with the recovery key checked only the length of the new master password; they
+  now refuse one that is too easy to guess, as creating a vault always did.
 - The screenshots tool built again: it asked for Avalonia 12.1.6 while the app uses 12.2.2.
 - Sync: a file that another program (Syncthing, Dropbox, a slow server) was still copying when MasterSafe read it was
   marked as read and never opened again, so the changes in it could be missed until another device sent a newer file.

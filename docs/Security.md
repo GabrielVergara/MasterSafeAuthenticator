@@ -171,6 +171,15 @@ format 3 the next time the vault is unlocked with the master password.
   The vault folders come only from MasterSafe's own names (`main` or 32 hex letters), so a changed settings file cannot
   point outside the app's storage, and bringing a vault file never replaces one already there.
 
+## Added in 1.11
+
+- **New master passwords:** wherever one is chosen (a new vault, Change master password, a reset with the recovery key)
+  it must pass the same length and strength rules. While the breach check is allowed, it is also looked up in Pwned
+  Passwords (5 characters of its SHA-1 hash leave the computer) and refused when found; a failed lookup never blocks it.
+- **Check-up:** reports the Argon2id cost of the master password and, on Linux, asks for hidden codes instead of a capture
+  block. Codes are hidden at first on new Linux installs.
+- **Clipboard:** a bar counts down to the clear, with Clear now; the end says whether the copy was removed or left alone.
+
 ## Recovery
 
 Recovery requires the master password, a set-up unlock method, or a recovery-key backup with the recovery key (as a file, on paper or from 2 of its 3 parts) and its passphrase. There is no
