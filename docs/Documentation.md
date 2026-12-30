@@ -234,7 +234,7 @@ Unit tests cover the vault logic with a fake provider; these steps cover the rea
 | Press Ctrl+B, Ctrl+C, Ctrl+U, Ctrl+F, Ctrl+N and Delete on the Passwords page after clicking an entry | Copies user name, copies password, opens the site, focuses search, starts a new entry, asks to delete |
 | Drag an entry onto a folder, and onto Recycle bin | It moves; dropping on the bin asks nothing but can be restored |
 | Move a folder with subfolders into another with the box under the list, then drag it onto All passwords; try to drag it into its own subfolder | It moves with its passwords, subfolders and icons each time; the move into its own subfolder is refused and nothing changes |
-| Help, search "clipboard"; About, Open the Article button | Matching topics; the browser opens https://www.gabriel-vergara.com/articles/mastersafe-authenticator/ |
+| Help, search "clipboard"; About, Open the MasterSafe page button | Matching topics; the browser opens https://www.gabriel-vergara.com/mastersafe/ (/es/ or /fi/ in those languages) |
 | Settings, Language, choose Suomi or Español, restart | Every screen, the Help and the messages are in that language; "Follow the system" uses the computer's language |
 | Tray menu, Lock vault; Settings, turn on Ctrl+Alt+L, then press it from another program | The vault locks both ways, also with the window hidden |
 | Settings, Text size 150%, then About | The About window is larger in the same proportion, nothing is cut off; it scrolls only if the screen is too small |

@@ -530,9 +530,10 @@ public sealed class MobileTests : IDisposable
         app.ShowMore.Should().BeTrue();
         app.ShowStart.Should().BeFalse();
         app.VersionText.Should().StartWith("Android test version");
-        app.OpenLinkCommand.Execute(MainViewModel.ArticleUrl);
+        app.OpenLinkCommand.Execute(app.PageUrl);
         app.OpenLinkCommand.Execute("https://evil.test/");
-        _phone.Opened.Should().Equal(MainViewModel.ArticleUrl);
+        _phone.Opened.Should().Equal(app.PageUrl);
+        app.PageUrl.Should().Be("https://www.gabriel-vergara.com/mastersafe/");
     }
 
     [Fact]

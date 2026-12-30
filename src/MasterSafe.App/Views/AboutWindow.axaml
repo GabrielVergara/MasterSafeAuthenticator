@@ -39,8 +39,8 @@
         </Grid>
 
         <WrapPanel ItemSpacing="8" LineSpacing="8">
-          <Button Classes="accent" Content="Read the article about MasterSafe"
-                  Command="{Binding OpenArticleCommand}" ToolTip.Tip="{Binding ArticleUrl}" />
+          <Button Classes="accent" Content="Open the MasterSafe page"
+                  Command="{Binding OpenPageCommand}" ToolTip.Tip="{Binding PageUrl}" />
           <Button Content="Support MasterSafe" Command="{Binding OpenSupportCommand}"
                   ToolTip.Tip="MasterSafe is free for personal use. A donation is voluntary and helps pay for code signing and security fixes." />
         </WrapPanel>

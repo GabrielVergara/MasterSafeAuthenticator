@@ -10,6 +10,12 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   used code is not shown again. In English, Spanish and Finnish, with the help topic updated. Before, the counter could
   only be changed by adding the account again with another otpauth link.
 
+### Changed
+- About, on the computer and on the phone: the main button opens the new MasterSafe page on the author's site, in the
+  language the app shows (what it does, how to install it, common questions). The list on the computer starts with
+  the technical article (how MasterSafe came to be and how it is built). The help's About topic links both. Before,
+  the button opened the article, in English.
+
 ### Fixed
 - The screenshots tool built again: it asked for Avalonia 12.1.6 while the app uses 12.2.2.
 - Sync: a file that another program (Syncthing, Dropbox, a slow server) was still copying when MasterSafe read it was

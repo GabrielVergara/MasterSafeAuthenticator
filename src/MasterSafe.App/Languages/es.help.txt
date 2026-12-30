@@ -377,7 +377,8 @@ MasterSafe Authenticator está escrito por Gabriel Vergara Ezcurdia. Es gratuito
 
 Si MasterSafe le resulta útil, puede apoyarlo con una donación voluntaria. Ayuda a pagar la firma de código y las correcciones de seguridad, y no desbloquea nada: todas las funciones siguen siendo gratuitas.
 
-- Artículo sobre MasterSafe: https://www.gabriel-vergara.com/articles/mastersafe-authenticator/
+- Página de MasterSafe: https://www.gabriel-vergara.com/es/mastersafe/
+- Artículo técnico: https://www.gabriel-vergara.com/es/articles/mastersafe-authenticator/
 - Apoyar MasterSafe: https://www.gabriel-vergara.com/es/support-mastersafe/
 - Sitio web: https://www.gabriel-vergara.com/
 - Código fuente, versiones e incidencias: https://github.com/GabrielVergara/MasterSafeAuthenticator

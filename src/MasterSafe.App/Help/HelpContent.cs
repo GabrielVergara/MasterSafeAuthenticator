@@ -607,7 +607,8 @@ public static class HelpContent
             If MasterSafe is useful to you, you can support it with a voluntary donation. It helps pay for
             code signing and security fixes, and it does not unlock anything: every feature stays free.
 
-            - Article about MasterSafe: https://www.gabriel-vergara.com/articles/mastersafe-authenticator/
+            - MasterSafe page: https://www.gabriel-vergara.com/mastersafe/
+            - Technical article: https://www.gabriel-vergara.com/articles/mastersafe-authenticator/
             - Support MasterSafe: https://www.gabriel-vergara.com/support-mastersafe/
             - Website: https://www.gabriel-vergara.com/
             - Source code, releases and issues: https://github.com/GabrielVergara/MasterSafeAuthenticator
