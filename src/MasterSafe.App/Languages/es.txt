@@ -591,6 +591,7 @@ Very weak => Muy débil
 Weak => Débil
 Fair => Aceptable
 Strong => Fuerte
+A phrase of several words is easier to remember than random characters. => Una frase de varias palabras es más fácil de recordar que caracteres al azar.
 Good. A few more characters would make it strong. => Bien. Unos pocos caracteres más la harían fuerte.
 It contains the title or user name. Avoid using them in the password. => Contiene el título o el usuario. Evite usarlos en la contraseña.
 Longer is better. A phrase of four or more random words is strong and easy to remember. => Cuanto más larga, mejor. Una frase de cuatro o más palabras aleatorias es fuerte y fácil de recordar.

@@ -134,10 +134,12 @@ public sealed partial class LoginViewModel : ViewModelBase
                 return $"At least {MinPasswordLength} characters ({MinPasswordLength - MasterPassword.Length} more). A phrase of several words works well.";
             }
 
+            // Each part is translated on its own: the whole sentence is made here, so it is not in the language files.
             var strength = PasswordStrength.Evaluate(MasterPassword);
-            return strength.Score <= MinCreateScore - 1
-                ? $"{strength.Label}. {strength.Hint}"
-                : $"{strength.Label}. {(strength.Hint ?? "A phrase of several words is easier to remember than random characters.")}";
+            var hint = strength.Score <= MinCreateScore - 1
+                ? strength.Hint
+                : strength.Hint ?? "A phrase of several words is easier to remember than random characters.";
+            return hint is null ? $"{Loc.T(strength.Label)}." : $"{Loc.T(strength.Label)}. {Loc.T(hint)}";
         }
     }
 
