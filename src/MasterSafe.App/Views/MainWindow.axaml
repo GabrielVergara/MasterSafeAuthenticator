@@ -81,6 +81,19 @@
           <Button Grid.Column="1" Margin="12,0,0,0" Classes="accent" Content="Keep unlocked" Command="{Binding KeepUnlockedCommand}" />
         </Grid>
       </Border>
+      <!-- Counts down until a copied secret leaves the clipboard; screen readers hear only the end -->
+      <Border DockPanel.Dock="Bottom" Classes="card" Margin="0,12,0,0" Padding="12,8" IsVisible="{Binding Clipboard.IsVisible}">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+          <TextBlock Text="{Binding Clipboard.Text}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding Clipboard.IsCounting}" />
+          <TextBlock Text="{Binding Clipboard.Announcement}" TextWrapping="Wrap" VerticalAlignment="Center"
+                     IsVisible="{Binding Clipboard.IsShowingResult}" AutomationProperties.LiveSetting="Polite" />
+          <Button Grid.Column="1" Grid.RowSpan="2" Margin="12,0,0,0" VerticalAlignment="Center" Content="Clear now"
+                  IsVisible="{Binding Clipboard.IsCounting}" Command="{Binding Clipboard.ClearAtOnceCommand}"
+                  ToolTip.Tip="Remove the copied secret from the clipboard now" />
+          <ProgressBar Grid.Row="1" Margin="0,6,0,0" Minimum="0" Maximum="1" Value="{Binding Clipboard.Fraction}"
+                       IsVisible="{Binding Clipboard.IsCounting}" AutomationProperties.Name="Time until the clipboard clears" />
+        </Grid>
+      </Border>
       <Button DockPanel.Dock="Top" Margin="0,0,0,12" HorizontalAlignment="Left" Content="Back to sign in"
               IsVisible="{Binding IsLockedHelp}" Command="{Binding BackToSignInCommand}" />
       <ContentControl Content="{Binding CurrentPage}" />

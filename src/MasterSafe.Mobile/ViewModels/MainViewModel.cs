@@ -401,6 +401,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
+        IsClipboardCounting = false;
+
         Codes.Clear();
         CloseEntry();
         Passwords.Clear();
@@ -436,6 +438,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         {
             row.Update(now);
         }
+
+        UpdateClipboardCountdown();
     }
 
     /// <summary>
@@ -513,6 +517,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var token = _clipboardTimer.Token;
         _ = Task.Delay(ClipboardTime, token).ContinueWith(
             _ => _platform.ClearClipboard(), token, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+        StartClipboardCountdown();
     }
 
     /// <summary>Writes the vault. False, with a message, when it could not be written.</summary>

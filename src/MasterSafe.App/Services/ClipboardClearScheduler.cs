@@ -57,11 +57,17 @@ public sealed class ClipboardClearScheduler(Func<TimeSpan, Func<Task>, IDisposab
     private const int ClearAttempts = 5;
 
     private IDisposable? _timer;
-    private Func<Task>? _pending;
+    private Func<Task<bool?>>? _pending;
     private int _generation;
 
     /// <summary>True while a clear is waiting to happen.</summary>
     public bool IsPending => _timer is not null;
+
+    /// <summary>
+    /// Raised when a waiting clear has run: true when the copy was removed, false when the clipboard held something else
+    /// and was left alone, null when the clipboard stayed busy. Not raised when a newer copy replaces the wait.
+    /// </summary>
+    public event Action<bool?>? Finished;
 
     /// <summary>Starts (or restarts) the wait for a secret that was just copied.</summary>
     /// <param name="text">What was copied.</param>
@@ -114,17 +120,22 @@ public sealed class ClipboardClearScheduler(Func<TimeSpan, Func<Task>, IDisposab
         _pending = null;
     }
 
-    private Task TakePending()
+    private async Task TakePending()
     {
         var pending = _pending;
         Cancel();
-        return pending?.Invoke() ?? Task.CompletedTask;
+        if (pending is not null)
+        {
+            // Not Finished?.Invoke(await pending()): with no listener that would skip the clear itself.
+            var result = await pending();
+            Finished?.Invoke(result);
+        }
     }
 
     private static byte[] Fingerprint(byte[] salt, ReadOnlySpan<char> text)
         => System.Security.Cryptography.HMACSHA256.HashData(salt, System.Runtime.InteropServices.MemoryMarshal.AsBytes(text));
 
-    private static async Task ClearIfStillThereAsync(byte[] salt, byte[] expected, Func<Task<string?>> read, Func<Task> clear)
+    private static async Task<bool?> ClearIfStillThereAsync(byte[] salt, byte[] expected, Func<Task<string?>> read, Func<Task> clear)
     {
         // Windows lets only one program use the clipboard at a time, and this is the last chance to clear it.
         for (var attempt = 0; attempt < ClearAttempts; attempt++)
@@ -136,14 +147,17 @@ public sealed class ClipboardClearScheduler(Func<TimeSpan, Func<Task>, IDisposab
                     && System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(Fingerprint(salt, current), expected))
                 {
                     await clear();
+                    return true;
                 }
 
-                return;
+                return false;
             }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or InvalidOperationException or IOException)
             {
                 await Task.Delay(100);
             }
         }
+
+        return null;
     }
 }

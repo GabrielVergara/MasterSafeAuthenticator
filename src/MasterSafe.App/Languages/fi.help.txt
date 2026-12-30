@@ -21,8 +21,8 @@ body:
 Todennuskoodit-sivu luettelee jokaisen tilin ja sen nykyisen koodin.
 
 - TOTP-koodit vaihtuvat kiinteän aikataulun mukaan, yleensä 30 sekunnin välein. Palkki ja lähtölaskenta näyttävät, milloin seuraava tulee. HOTP-koodit etenevät laskurilla, eikä niillä ole lähtölaskentaa: kun olet käyttänyt näytetyn koodin, Seuraava koodi siirtyy seuraavaan. Laskuri ei koskaan palaa taaksepäin, joten käytettyä koodia ei näytetä uudelleen.
-- Kopioi koodi laittaa koodin leikepöydälle. Se poistetaan sieltä Asetuksissa valitun ajan kuluttua (aluksi 2 minuuttia), ja toisen salaisuuden kopiointi aloittaa odotuksen alusta.
-- Kun tilejä on yli kolme, näkyviin tulevat hakukenttä ja järjestysvalinta. Haku vertaa myöntäjää (esimerkiksi GitHub) ja nimikettä (yleensä käyttäjätunnuksesi). Järjestys muistetaan.
+- Kopioi koodi laittaa koodin leikepöydälle. Se poistetaan sieltä Asetuksissa valitun ajan kuluttua (aluksi 2 minuuttia), ja toisen salaisuuden kopiointi aloittaa odotuksen alusta. Ikkunan alareunan palkki laskee jäljellä olevat sekunnit; Tyhjennä nyt poistaa kopion heti.
+- Kun tilejä on yli kolme, näkyviin tulevat hakukenttä ja järjestysvalinta. Haku vertaa myöntäjää (esimerkiksi GitHub) ja nimikettä (yleensä käyttäjätunnuksesi). Kentän x tai Esc tyhjentää sen. Järjestys muistetaan.
 - Nimeä uudelleen muuttaa vain myöntäjän ja nimikkeen. Salainen avain ja koodit pysyvät samoina.
 - Poista poistaa tilin heti vahvistuksen jälkeen. Varmista ensin, että pääset kyseiseen palveluun muullakin tavalla: ilman salaisuutta koodeja ei voi saada takaisin muuten kuin varmuuskopiosta.
 
@@ -63,7 +63,7 @@ Salasanat-sivu säilyttää tunnukset salatussa holvissasi.
 - Salasanakentän alla oleva vahvuuspalkki arvioi, kuinka vaikea salasana on arvata. Se on arvio: se ei näe kaikkia heikkoja kaavoja, joten pitkä satunnainen salasana tai useasta toisiinsa liittymättömästä sanasta koostuva lause on aina turvallisempi valinta.
 - Kopioi tunnus ja Kopioi salasana laittavat arvon leikepöydälle. Se poistetaan sieltä Asetuksissa määritetyn ajan kuluttua, ja se pidetään poissa Windowsin leikepöytähistoriasta (Win+V) ja pilvileikepöydältä, joten se ei jää sinne.
 - Avaa sivusto avaa merkinnän osoitteen selaimessasi. Vain http- ja https-osoitteet avataan, ja salaamattomasta http-osoitteesta tulee varoitus.
-- Haku vertaa otsikkoa, käyttäjätunnusta, osoitetta, kansiota ja tunnisteita. Järjestysvalinta lajittelee otsikon, viimeisimmän muutoksen tai kansion mukaan.
+- Haku vertaa otsikkoa, käyttäjätunnusta, osoitetta, kansiota ja tunnisteita. Kentän x tai Esc tyhjentää sen. Järjestysvalinta lajittelee otsikon, viimeisimmän muutoksen tai kansion mukaan.
 - Valitse useita merkintöjä poistettavaksi tai siirrettäväksi yhdessä. Haun tai kansion vaihtaminen poistaa valinnat, joten et koskaan poista vahingossa jotain, mitä et näe.
 
 Kohteen tyyppi: kirjautumistietojen lisäksi voit säilyttää suojattuja muistiinpanoja, maksukortteja ja henkilötietoja. Kaikissa kohteissa voi olla lisäkenttiä; piilotettu kenttä on näytöllä peitetty ja kopioituu kuin salasana. Pilkuilla erotetuilla tunnisteilla voi suodattaa luetteloa.

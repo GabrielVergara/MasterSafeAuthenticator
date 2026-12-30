@@ -978,3 +978,11 @@ On Linux no window can be kept out of screenshots or screen sharing. Turn on Hid
 Master password protection => Protección de la contraseña maestra
 Each guess at your master password costs {0} MiB of memory and {1} passes. Test and strengthen in Settings raises it when this computer allows. => Cada intento de adivinar su contraseña maestra cuesta {0} MiB de memoria y {1} pasadas. «Probar y reforzar» en Ajustes lo sube cuando este equipo lo permite.
 Each guess at your master password costs only {0} MiB of memory and {1} passes, which makes guessing a copied vault cheaper. Use Test and strengthen in Settings. => Cada intento de adivinar su contraseña maestra cuesta solo {0} MiB de memoria y {1} pasadas, lo que abarata adivinar una copia de la bóveda. Use «Probar y reforzar» en Ajustes.
+The clipboard clears in {0} s. => El portapapeles se vacía en {0} s.
+The clipboard was cleared. => Se vació el portapapeles.
+The clipboard holds something else now, so it was left alone. => El portapapeles ya contiene otra cosa, así que no se tocó.
+The clipboard could not be cleared: another program is using it. Copy something else to replace it. => No se pudo vaciar el portapapeles: otro programa lo está usando. Copie otra cosa para sustituirlo.
+Clear now => Vaciar ahora
+Remove the copied secret from the clipboard now => Quitar ya del portapapeles el secreto copiado
+Time until the clipboard clears => Tiempo hasta que se vacíe el portapapeles
+Clear the search => Borrar la búsqueda

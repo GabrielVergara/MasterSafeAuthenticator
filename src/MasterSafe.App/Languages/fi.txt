@@ -976,3 +976,11 @@ On Linux no window can be kept out of screenshots or screen sharing. Turn on Hid
 Master password protection => Pääsalasanan suojaus
 Each guess at your master password costs {0} MiB of memory and {1} passes. Test and strengthen in Settings raises it when this computer allows. => Jokainen pääsalasanan arvaus vie {0} MiB muistia ja {1} kierrosta. Asetusten ”Testaa ja vahvista” nostaa sitä, kun tämä tietokone sen sallii.
 Each guess at your master password costs only {0} MiB of memory and {1} passes, which makes guessing a copied vault cheaper. Use Test and strengthen in Settings. => Jokainen pääsalasanan arvaus vie vain {0} MiB muistia ja {1} kierrosta, mikä tekee kopioidun holvin arvaamisesta halvempaa. Käytä Asetusten ”Testaa ja vahvista” -toimintoa.
+The clipboard clears in {0} s. => Leikepöytä tyhjenee {0} s kuluttua.
+The clipboard was cleared. => Leikepöytä tyhjennettiin.
+The clipboard holds something else now, so it was left alone. => Leikepöydällä on nyt jotain muuta, joten siihen ei koskettu.
+The clipboard could not be cleared: another program is using it. Copy something else to replace it. => Leikepöytää ei voitu tyhjentää: toinen ohjelma käyttää sitä. Kopioi jotain muuta sen tilalle.
+Clear now => Tyhjennä nyt
+Remove the copied secret from the clipboard now => Poista kopioitu salaisuus leikepöydältä nyt
+Time until the clipboard clears => Aikaa leikepöydän tyhjenemiseen
+Clear the search => Tyhjennä haku

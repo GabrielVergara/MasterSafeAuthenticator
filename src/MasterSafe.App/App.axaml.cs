@@ -29,6 +29,7 @@ public partial class App : Application
     public override void OnFrameworkInitializationCompleted()
     {
         AutoHideReveal.Install();
+        SearchBoxes.Install();
 
         // The language is chosen before any window exists, so even the first screen is in it.
         Loc.Install();

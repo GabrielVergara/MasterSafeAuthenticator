@@ -54,8 +54,9 @@ The pictures use made-up data. The app keeps itself out of screenshots, so they 
 - Sign-in pauses after repeated wrong passwords, timed so that changing the clock does not end it, and a counter turned back
   in the settings is reported; the vault locks after inactivity, when Windows locks or sleeps, and
   optionally on minimize; locking wipes the key and decrypted data. Weak master passwords are refused.
-- Copied secrets are cleared from the clipboard (30 seconds, 1 or 2 minutes, your choice) and kept out of the Windows
-  clipboard history and cloud clipboard; the window can be kept out of screenshots.
+- Copied secrets are cleared from the clipboard (30 seconds, 1 or 2 minutes, your choice), with a bar that counts down
+  and Clear now, and kept out of the Windows clipboard history and cloud clipboard; the window can be kept out of
+  screenshots.
 - Security settings are kept inside the encrypted vault, one copy runs at a time, a vault on a network share is not opened
   until you agree, and an older copy of the vault is noticed.
 - **Recovery**: a recovery key and recovery backups (optionally automatic) let you get your data back if you forget the
