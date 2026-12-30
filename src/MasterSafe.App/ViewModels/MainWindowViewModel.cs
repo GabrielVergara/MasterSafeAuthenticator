@@ -189,6 +189,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase
 
     public SettingsViewModel Settings { get; }
 
+    /// <summary>The bar that counts down until a copied secret leaves the clipboard.</summary>
+    public Services.ClipboardCountdown Clipboard => Services.ClipboardCountdown.Shared;
+
     public VaultsViewModel Vaults { get; }
 
     public RecoveryViewModel Recovery { get; }

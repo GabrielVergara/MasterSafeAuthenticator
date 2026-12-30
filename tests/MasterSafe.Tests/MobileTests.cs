@@ -51,7 +51,9 @@ public sealed class MobileTests : IDisposable
 
     private static OtpAccount GitHub() => new() { Issuer = "GitHub", Label = "a@b.c", Secret = "JBSWY3DPEHPK3PXP" };
 
-    private MainViewModel NewApp() => new(_phone, _picker, () => Now, _ => new LocalFolderBackupProvider(_syncFolder), FastKdf);
+    private DateTimeOffset _now = Now;
+
+    private MainViewModel NewApp() => new(_phone, _picker, () => _now, _ => new LocalFolderBackupProvider(_syncFolder), FastKdf);
 
     private async Task<string> ComputerVaultAsync(KeyFile? keyFile = null)
     {
@@ -173,6 +175,44 @@ public sealed class MobileTests : IDisposable
         app.OnBackground();
         app.IsUnlocked.Should().BeFalse();
         app.Codes.Should().BeEmpty();
+        _phone.Clipboard.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task A_copy_shows_a_bar_counting_down_to_the_clear_and_Clear_now_ends_it()
+    {
+        await ComputerVaultAsync();
+        var app = NewApp();
+        await app.ImportVaultCommand.ExecuteAsync(null);
+        await UnlockedAsync(app);
+        app.ClearClipboardNowCommand.CanExecute(null).Should().BeFalse("nothing was copied");
+
+        app.CopyCommand.Execute(app.Codes.Single(c => c.Issuer == "GitHub"));
+        app.IsClipboardCounting.Should().BeTrue();
+        app.ClipboardText.Should().Be("The clipboard clears in 30 s.");
+        app.ClipboardFraction.Should().Be(1);
+
+        _now += TimeSpan.FromSeconds(12.5);
+        app.Tick();
+        app.ClipboardText.Should().Be("The clipboard clears in 18 s.", "the seconds are rounded up");
+        app.ClipboardFraction.Should().BeApproximately(17.5 / 30, 0.001);
+
+        app.ClearClipboardNowCommand.Execute(null);
+        _phone.Clipboard.Should().BeNull();
+        app.IsClipboardCounting.Should().BeFalse();
+        app.Message.Should().Be("The clipboard was cleared.");
+
+        // At the end of the wait the bar goes and says so.
+        app.CopyCommand.Execute(app.Codes.Single(c => c.Issuer == "GitHub"));
+        _now += MainViewModel.ClipboardTime;
+        app.Tick();
+        app.IsClipboardCounting.Should().BeFalse();
+        app.Message.Should().Be("The clipboard was cleared.");
+
+        // Locking clears the clipboard and the bar.
+        app.CopyCommand.Execute(app.Codes.Single(c => c.Issuer == "GitHub"));
+        app.LockNow();
+        app.IsClipboardCounting.Should().BeFalse();
         _phone.Clipboard.Should().BeNull();
     }
 

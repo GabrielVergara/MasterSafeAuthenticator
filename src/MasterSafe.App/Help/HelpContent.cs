@@ -59,9 +59,11 @@ public static class HelpContent
               after you have used the code shown, Next code moves on to the following one. The counter
               never goes back, so a used code is not shown again.
             - Copy code puts the code on the clipboard. It is removed again after the time you chose in
-              Settings (2 minutes at first), and copying another secret restarts that wait.
+              Settings (2 minutes at first), and copying another secret restarts that wait. A bar at the
+              bottom of the window counts the seconds down; Clear now removes the copy at once.
             - With more than three accounts a search box and an order box appear. Search matches the issuer
-              (for example GitHub) and the label (usually your user name). The order is remembered.
+              (for example GitHub) and the label (usually your user name). The x in the box, or Esc, empties
+              it. The order is remembered.
             - Rename changes the issuer and the label only. The secret and the codes stay the same.
             - Delete removes an account at once after a confirmation. Make sure you can still sign in to that
               service another way first: without the secret there is no way to get the codes back, except
@@ -129,8 +131,8 @@ public static class HelpContent
               clipboard, so it does not linger there.
             - Open site opens the address of the entry in your browser. Only http and https addresses are
               opened, and an unencrypted http address comes with a warning.
-            - Search matches the title, user name, address, folder and tags. The order box sorts by title,
-              by recently changed, or by folder.
+            - Search matches the title, user name, address, folder and tags. The x in the box, or Esc,
+              empties it. The order box sorts by title, by recently changed, or by folder.
             - Tick several entries to delete or move them together. Changing the search or the folder
               clears the ticks, so something you cannot see is never deleted by accident.
 

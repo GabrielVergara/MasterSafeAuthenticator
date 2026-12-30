@@ -229,5 +229,9 @@
     <Style Selector="Window.easyRead TextBox">
       <Setter Property="LetterSpacing" Value="0.8" />
     </Style>
+    <!-- Search boxes: the x that empties them has a name for screen readers. -->
+    <Style Selector="TextBox.search Button">
+      <Setter Property="AutomationProperties.Name" Value="Clear the search" />
+    </Style>
   </Application.Styles>
 </Application>

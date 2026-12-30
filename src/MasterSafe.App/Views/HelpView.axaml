@@ -13,7 +13,7 @@
 
     <DockPanel Grid.Row="1" Grid.Column="0">
     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-      <TextBox PlaceholderText="Search the help" Text="{Binding SearchText, Mode=TwoWay}" />
+      <TextBox Classes="search clearButton" PlaceholderText="Search the help" Text="{Binding SearchText, Mode=TwoWay}" />
       <TextBlock Text="Nothing matches your search." Classes="hint" Margin="0,6,0,0" IsVisible="{Binding HasNoResults}" />
     </StackPanel>
     <ListBox ToolTip.Tip="Help topics"
