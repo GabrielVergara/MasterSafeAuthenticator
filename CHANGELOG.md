@@ -30,6 +30,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   only be changed by adding the account again with another otpauth link.
 
 ### Fixed
+- Android: locking no longer leaves the last message on the unlock screen, such as "Copied the GitHub code", which
+  named an account and said the clipboard would be cleared after it already was.
 - Change master password and the reset with the recovery key checked only the length of the new master password; they
   now refuse one that is too easy to guess, as creating a vault always did.
 - The screenshots tool built again: it asked for Avalonia 12.1.6 while the app uses 12.2.2.

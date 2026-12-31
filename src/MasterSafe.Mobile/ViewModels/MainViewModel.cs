@@ -402,6 +402,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         IsClipboardCounting = false;
+        // A message from the open vault ("Copied the GitHub code ...") would stay on the lock screen and name an account.
+        Message = null;
 
         Codes.Clear();
         CloseEntry();
