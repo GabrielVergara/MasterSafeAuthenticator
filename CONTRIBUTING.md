@@ -10,7 +10,8 @@ reviewed carefully and some ideas will be declined to keep the program small and
   what you did, and what happened. Never paste a vault, a backup, a password, a recovery key or a code secret.
 - **Ideas:** open an issue with the idea form first, before writing code, so we can agree on the approach. Check the
   [roadmap](docs/Roadmap.md) and the [comparison with other apps](docs/Comparison.md): some things are left out on purpose.
-- **Translations:** see [docs/Translating.md](docs/Translating.md). A native speaker reviewing Spanish or Finnish is very welcome.
+- **Translations:** a native speaker reviewing the Spanish or Finnish is very welcome. New languages are not accepted for
+  now: see [docs/Translating.md](docs/Translating.md) for why.
 
 ## Licence of contributions
 
@@ -53,7 +54,7 @@ in the [README](README.md#build-the-installers). Warnings fail the build, so fix
   in [docs/Translating.md](docs/Translating.md).
 - **Accessibility:** every control has a name a screen reader can read, and pages still fit at 200% text size. See
   [docs/Accessibility.md](docs/Accessibility.md).
-- **Documentation:** update the [CHANGELOG](CHANGELOG.md) under "Not released yet" and any doc your change affects.
+- **Documentation:** update the [CHANGELOG](CHANGELOG.md) under "Unreleased" and any doc your change affects.
 
 Workflows from outside contributors only run after the owner approves them. The owner decides what is merged and makes
 every release; releases are signed offline as described in [docs/ReleaseProcess.md](docs/ReleaseProcess.md).
