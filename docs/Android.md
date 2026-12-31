@@ -18,7 +18,9 @@ GitHub release page. This page explains how, step by step.
   MasterSafe for passwords, or delete the copies from that history.
 - Several vaults, a lock delay, light, dark and high contrast themes in teal or blue, and English, Spanish and Finnish.
 - It asks only for the internet (sync, https only), the fingerprint (optional) and the camera (QR codes). The vault is
-  left out of Android's cloud backup, and MasterSafe's screens cannot be captured.
+  left out of Android's cloud backup, and MasterSafe's screens cannot be captured. Other apps' overlays are hidden over
+  MasterSafe (Android 12 and newer), and a tap that comes through another app's window is ignored, so a screen drawn on
+  top cannot trick you into tapping something in MasterSafe.
 
 ## Install it without Google Play
 

@@ -45,9 +45,12 @@ public sealed class AutofillActivity : Activity
 
     private bool ForCode => _fields?.ForCode == true;
 
+    /// <summary>Drops taps that came through another app's window covering this screen.</summary>
+    public override bool DispatchTouchEvent(MotionEvent? ev) => ScreenGuard.Blocks(this, ev) || base.DispatchTouchEvent(ev);
+
     protected override void OnCreate(Bundle? savedInstanceState)
     {
-        Window?.SetFlags(WindowManagerFlags.Secure, WindowManagerFlags.Secure);
+        ScreenGuard.Protect(this);
         base.OnCreate(savedInstanceState);
         _save = PendingSave.Take(Intent?.GetStringExtra(SaveKey));
         _fields = _save is null ? AutofillFields.ReadFrom(Intent) : null;

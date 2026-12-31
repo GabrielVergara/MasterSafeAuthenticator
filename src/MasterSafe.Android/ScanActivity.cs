@@ -50,9 +50,12 @@ internal sealed class ScanActivity : Activity, TextureView.ISurfaceTextureListen
         return pending.Task;
     }
 
+    /// <summary>Drops taps that came through another app's window covering this screen.</summary>
+    public override bool DispatchTouchEvent(MotionEvent? ev) => ScreenGuard.Blocks(this, ev) || base.DispatchTouchEvent(ev);
+
     protected override void OnCreate(Bundle? savedInstanceState)
     {
-        Window?.SetFlags(WindowManagerFlags.Secure, WindowManagerFlags.Secure);
+        ScreenGuard.Protect(this);
         base.OnCreate(savedInstanceState);
 
         var root = new FrameLayout(this);

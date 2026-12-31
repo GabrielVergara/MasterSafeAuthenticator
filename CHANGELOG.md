@@ -5,6 +5,10 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 ## Unreleased
 
 ### Added
+- Android: protection against overlays (tapjacking). On Android 12 and newer, other apps' overlay windows are hidden
+  while MasterSafe, its QR scanner or its autofill list shows; on every version, a tap that comes through another app's
+  window is ignored, with a message saying why. A new permission, HIDE_OVERLAY_WINDOWS, is granted at install without a
+  prompt. In English, Spanish and Finnish.
 - When the breach check is allowed in Settings, a new master password (a new vault, Change master password, or a
   reset with the recovery key) is looked up the same way as other passwords (only 5 characters of its SHA-1 hash are
   sent) and refused if it is in known breaches. A service that cannot be reached never holds up the new password.
