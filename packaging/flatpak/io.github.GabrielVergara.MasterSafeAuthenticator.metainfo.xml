@@ -73,6 +73,12 @@
     <control>pointing</control>
   </supports>
   <releases>
+    <release version="1.11.0" date="2026-12-31">
+      <url type="details">https://github.com/GabrielVergara/MasterSafeAuthenticator/releases/tag/v1.11.0</url>
+      <description>
+        <p>A bar counts down until a copied password or code leaves the clipboard, with Clear now. Every search box can be emptied with one click or Esc. A new master password is checked against known breaches when the breach check is on, and changing it now needs a strong one. The Security check-up shows how hard the master password is to guess. On Linux, codes are hidden until clicked on a new install.</p>
+      </description>
+    </release>
     <release version="1.10.0" date="2026-12-27">
       <url type="details">https://github.com/GabrielVergara/MasterSafeAuthenticator/releases/tag/v1.10.0</url>
       <description>

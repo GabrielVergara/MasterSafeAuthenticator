@@ -63,7 +63,16 @@ the same time, so the next move is .NET 12 (LTS, November 2027). Monthly .NET 10
 | Scan a QR code from the screen (**done**) | A site's set-up page is read where it is shown, or from a pasted screenshot (Wayland); only authenticator codes are kept |
 | Add a phone and list the devices (**done**) | A QR code and a one-time PIN join a phone to the sync; the devices that sync are listed and can be removed |
 
-## Next (1.11): deep protection
+## Done in 1.11: clipboard countdown and small security steps
+
+| Item | Why |
+| --- | --- |
+| Clipboard countdown (**done**) | A bar shows when a copied secret leaves the clipboard, with Clear now, on the computer and the phone. The phone lets you choose the time and warns Samsung users about the system's own clipboard history |
+| Clear the search (**done**) | An x and Esc empty every search box |
+| Master password checks (**done**) | A new master password is refused if it is in known breaches (with the breach check on) or too easy to guess; the Security check-up shows how much each guess costs |
+| Linux and phone protection (**done**) | Codes hidden until clicked on Linux; on Android, other apps' overlays are hidden and taps through them ignored (tapjacking) |
+
+## Next (1.12): deep protection
 
 These change how a vault is opened, so they need migration, rollback and longer tests.
 
@@ -78,7 +87,7 @@ Both change how a vault is opened, so they need migration and rollback tests.
 
 | Item | Notes |
 | --- | --- |
-| Android test version | Started: own vault on the phone (made there or brought as a file), master password and key file, codes, add and delete accounts, WebDAV sync (join or start), passwords to add, change, delete and generate, fingerprint or phone PIN unlock, QR code scanning, joining a computer's sync by QR code and a one-time PIN, the list of devices that sync, site icons, a start screen, filling passwords and sign-in codes in other apps (Android autofill, keyboard suggestions too) and saving new sign-ins, a lock delay after leaving the app, a More menu with Settings, Help and About, themes in teal or blue (easier with colour blindness) and high contrast, Spanish and Finnish texts and a language choice, several vaults on one phone, counter-based (HOTP) codes with Next code. Its own signing key is done and a signed APK is a pre-release on GitHub. Next: a native review of the Finnish texts, then Google Play's closed test (app bundle, privacy policy, data safety form and store listing are ready). Same vault format and sync |
+| Android test version | Started: own vault on the phone (made there or brought as a file), master password and key file, codes, add and delete accounts, WebDAV sync (join or start), passwords to add, change, delete and generate, fingerprint or phone PIN unlock, QR code scanning, joining a computer's sync by QR code and a one-time PIN, the list of devices that sync, site icons, a start screen, filling passwords and sign-in codes in other apps (Android autofill, keyboard suggestions too) and saving new sign-ins, a lock delay after leaving the app, a More menu with Settings, Help and About, themes in teal or blue (easier with colour blindness) and high contrast, Spanish and Finnish texts and a language choice, several vaults on one phone, counter-based (HOTP) codes with Next code. Its own signing key is done and a signed APK is a pre-release on GitHub. In Google Play's closed test since version 20; the Finnish texts were reviewed by a native speaker. Same vault format and sync |
 | Flathub | When the points in [Distribution.md](Distribution.md) are met: a source build, more history and licence 1.3 |
 | Linux hardware unlock | FIDO2 through libfido2 |
 | Ignore simulated input for copying (optional) | On Windows, input made by another program is marked. MasterSafe could refuse copies started that way. Off by default, because voice control and other assistive tools work like that |
