@@ -213,6 +213,7 @@ public sealed class MobileTests : IDisposable
         app.CopyCommand.Execute(app.Codes.Single(c => c.Issuer == "GitHub"));
         app.LockNow();
         app.IsClipboardCounting.Should().BeFalse();
+        app.Message.Should().BeNullOrEmpty("the copy message would name the account on the lock screen");
         _phone.Clipboard.Should().BeNull();
     }
 
