@@ -220,9 +220,9 @@
       "mastersafe.backup": {
         "type": "Project",
         "dependencies": {
-          "MasterSafe.Core": "[1.10.0, )",
-          "MasterSafe.Crypto": "[1.10.0, )",
-          "MasterSafe.PostQuantum": "[1.10.0, )"
+          "MasterSafe.Core": "[1.11.0, )",
+          "MasterSafe.Crypto": "[1.11.0, )",
+          "MasterSafe.PostQuantum": "[1.11.0, )"
         }
       },
       "mastersafe.core": {
@@ -232,13 +232,13 @@
         "type": "Project",
         "dependencies": {
           "Konscious.Security.Cryptography.Argon2": "[1.3.1, )",
-          "MasterSafe.Core": "[1.10.0, )"
+          "MasterSafe.Core": "[1.11.0, )"
         }
       },
       "mastersafe.platform": {
         "type": "Project",
         "dependencies": {
-          "MasterSafe.Crypto": "[1.10.0, )",
+          "MasterSafe.Crypto": "[1.11.0, )",
           "Microsoft.Win32.SystemEvents": "[10.0.0, )"
         }
       },
@@ -251,7 +251,7 @@
       "mastersafe.qr": {
         "type": "Project",
         "dependencies": {
-          "MasterSafe.Core": "[1.10.0, )",
+          "MasterSafe.Core": "[1.11.0, )",
           "SkiaSharp": "[4.159.0, )",
           "SkiaSharp.NativeAssets.Linux": "[4.159.0, )",
           "ZXing.Net": "[0.16.11, )"
