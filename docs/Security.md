@@ -170,6 +170,11 @@ format 3 the next time the vault is unlocked with the master password.
   its own Keystore key and its own folder, so turning the unlock on or off, or removing a vault, never touches another.
   The vault folders come only from MasterSafe's own names (`main` or 32 hex letters), so a changed settings file cannot
   point outside the app's storage, and bringing a vault file never replaces one already there.
+- **Overlays (tapjacking) on the phone:** every MasterSafe screen (the app, the QR scanner and the autofill list) asks
+  Android to hide other apps' overlay windows while it shows (`setHideOverlayWindows`, permission `HIDE_OVERLAY_WINDOWS`,
+  Android 12 and newer, granted at install), and drops any tap Android marks as having come through another app's window
+  (`FLAG_WINDOW_IS_OBSCURED`), with a short message saying why. On Android 8 to 11, which cannot hide overlays, the
+  dropped taps are the protection. System windows such as the keyboard and the notification shade are not affected.
 - **Clipboard on the phone:** a copy is marked as sensitive (left out of previews from Android 13) and removed after 30
   seconds, 1 or 2 minutes (Settings; 30 seconds at first), and at once when the vault locks. Samsung's One UI keeps its
   own clipboard history at system level, whatever the keyboard, and no app can empty it: on Samsung phones MasterSafe

@@ -62,11 +62,13 @@ public sealed class MainActivity : AvaloniaMainActivity
         base.OnStart();
     }
 
+    /// <summary>Drops taps that came through another app's window covering this screen.</summary>
+    public override bool DispatchTouchEvent(MotionEvent? ev) => ScreenGuard.Blocks(this, ev) || base.DispatchTouchEvent(ev);
+
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         Current = this;
-        // No screenshots, no screen recording and a blank preview in the recent apps list.
-        Window?.SetFlags(WindowManagerFlags.Secure, WindowManagerFlags.Secure);
+        ScreenGuard.Protect(this);
         base.OnCreate(savedInstanceState);
         var filter = new global::Android.Content.IntentFilter(global::Android.Content.Intent.ActionScreenOff);
         if (OperatingSystem.IsAndroidVersionAtLeast(33))
