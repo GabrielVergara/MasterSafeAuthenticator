@@ -3,6 +3,17 @@
 MasterSafe Authenticator is available in **English**, **Spanish (Español)** and **Finnish (Suomi)**. The language follows the
 computer by default; change it in Settings, Language. A change applies completely the next time the program starts.
 
+**New languages are not accepted for now, and neither are language files from outside the project.** Many texts in
+MasterSafe are security warnings and instructions, and the author must be able to check every one of them and keep it
+right in each release. Reviews of the Spanish and Finnish by native speakers are welcome: see
+[CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## Why the languages are built in
+
+The language files are built into the program on purpose. A file that could be changed outside the signed release could
+also change what a security warning says, for example telling someone that it is safe to share a recovery key. Built in,
+every text is covered by the release signature.
+
 ## How it works
 
 The English text in the program is the key. Wherever a label, button, hint, tooltip, window title or message is set, the program
@@ -17,6 +28,9 @@ translation is never an error, only untranslated text.
   `summary:` and `body:` (the text up to the next `###`).
 
 ## Adding a language
+
+These steps are for the maintainer, and for a build you make on your own devices for your own personal use. Under the
+[LICENSE](../LICENSE), a build from changed source code may not be published or shared with others.
 
 1. Copy `es.txt` and `es.help.txt` to the new two-letter code and translate the right-hand sides.
 2. Add the code to `Loc.Choices`, `Loc.NameOf` and `Loc.Resolve` in `Services/Loc.cs`.
