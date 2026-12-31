@@ -16,7 +16,7 @@
         <StackPanel Spacing="6">
           <TextBlock Text="How it works" Classes="h2" />
           <TextBlock TextWrapping="Wrap"
-                     Text="1. Create a recovery key and save its file somewhere safe, away from this computer, with its passphrase." />
+                     Text="1. Create a recovery key and save its file somewhere safe, away from this computer. Keep its passphrase in a different place." />
           <TextBlock TextWrapping="Wrap"
                      Text="2. Create a recovery backup now and then. It holds your accounts and passwords, locked so that only your recovery key can open it. Keep it anywhere, even in the cloud." />
           <TextBlock TextWrapping="Wrap"

@@ -50,7 +50,8 @@ The pictures use made-up data. The app keeps itself out of screenshots, so they 
 - An optional **key file** (`.mskey`), needed together with the master password, so a stolen vault cannot be opened by
   guessing the password alone.
 - Unlock with the master password, **Windows Hello** or a **FIDO2 security key** (tested with a Thales SafeNet key).
-  Each method is a separate key slot, so changing the master password never re-encrypts the vault.
+  Each method is a separate key slot. Changing the master password gives the vault a new encryption key, so Windows
+  Hello and security keys are removed and added again afterwards.
 - Sign-in pauses after repeated wrong passwords, timed so that changing the clock does not end it, and a counter turned back
   in the settings is reported; the vault locks after inactivity, when Windows locks or sleeps, and
   optionally on minimize; locking wipes the key and decrypted data. Weak master passwords are refused.
