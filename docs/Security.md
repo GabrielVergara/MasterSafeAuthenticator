@@ -22,7 +22,9 @@ flowchart TD
 The vault contents are encrypted with one random 256-bit **data key**. That key is stored once per unlock
 method (a "slot"), wrapped under a key that only that method can produce. Consequences:
 
-- Changing the master password, or adding or removing Windows Hello, never re-encrypts the contents.
+- Adding or removing Windows Hello or a security key never re-encrypts the contents. Changing the master password
+  does: it makes a new data key, so Windows Hello and security keys are removed and must be added again. "Test and
+  strengthen" keeps the password and the key, and so the other methods.
 - Windows Hello and FIDO2 security keys are real additional ways to unlock. Nothing stored on disk can open
   the vault without the Hello prompt or the physical key (and its PIN), and the master password always keeps working.
 - Every encryption binds the vault identifier as associated data, and every slot also binds its own id and

@@ -238,7 +238,7 @@
         <ScrollViewer>
           <Border Classes="card" Margin="0,12,0,0" MaxWidth="{StaticResource PageMaxWidth}" HorizontalAlignment="Stretch">
               <StackPanel Spacing="12">
-                <TextBlock Classes="hint" Text="The new password protects your vault key from now on. Windows Hello keeps working. Choose a long passphrase you will remember." />
+                <TextBlock Classes="hint" Text="The new password protects your vault from now on. Windows Hello and security keys are removed, so add them again afterwards. Choose a long passphrase you will remember." />
                 <StackPanel>
                   <TextBlock Text="Current password" Classes="label" />
                   <v:SecretTextBox Classes="revealPasswordButton" Text="{Binding CurrentPassword, Mode=TwoWay}" />

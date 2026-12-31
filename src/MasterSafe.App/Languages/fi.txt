@@ -81,7 +81,8 @@ Strength of the password protection => Salasanasuojauksen vahvuus
 A stronger setting makes guessing your master password slower for an attacker. MasterSafe tests this computer and picks the strongest setting that still unlocks in about a second. Your password does not change. => Vahvempi asetus hidastaa hyökkääjän yrityksiä arvata pääsalasanasi. MasterSafe testaa tämän tietokoneen ja valitsee vahvimman asetuksen, jolla avaus kestää edelleen noin sekunnin. Salasanasi ei muutu.
 Test and strengthen => Testaa ja vahvista
 Change master password => Vaihda pääsalasana
-The new password protects your vault key from now on. Windows Hello keeps working. Choose a long passphrase you will remember. => Uusi salasana suojaa holviavaintasi tästä lähtien. Windows Hello toimii edelleen. Valitse pitkä salalause, jonka muistat.
+# Needs native Finnish review (new wording):
+The new password protects your vault from now on. Windows Hello and security keys are removed, so add them again afterwards. Choose a long passphrase you will remember. => Uusi salasana suojaa holviasi tästä lähtien. Windows Hello ja suojausavaimet poistetaan, joten lisää ne sen jälkeen uudelleen. Valitse pitkä salalause, jonka muistat.
 Current password => Nykyinen salasana
 New password => Uusi salasana
 Confirm new password => Vahvista uusi salasana
@@ -108,7 +109,8 @@ Move it aside and start a new vault => Siirrä se sivuun ja aloita uusi holvi
 Recovery => Palautus
 If you forget your master password, nobody can recover your data for you. A recovery key is your safety net. => Jos unohdat pääsalasanasi, kukaan ei voi palauttaa tietojasi puolestasi. Palautusavain toimii turvaverkkonasi.
 How it works => Näin se toimii
-1. Create a recovery key and save its file somewhere safe, away from this computer, with its passphrase. => 1. Luo palautusavain ja tallenna sen tiedosto turvalliseen paikkaan, pois tästä tietokoneesta, yhdessä salalauseen kanssa.
+# Needs native Finnish review (new wording):
+1. Create a recovery key and save its file somewhere safe, away from this computer. Keep its passphrase in a different place. => 1. Luo palautusavain ja tallenna sen tiedosto turvalliseen paikkaan, pois tästä tietokoneesta. Säilytä sen salalause eri paikassa.
 2. Create a recovery backup now and then. It holds your accounts and passwords, locked so that only your recovery key can open it. Keep it anywhere, even in the cloud. => 2. Luo palautusvarmuuskopio silloin tällöin. Se sisältää tilisi ja salasanasi salattuna niin, että sen voi avata vain palautusavaimellasi. Säilytä sitä missä haluat, vaikka pilvessä.
 3. If you forget your master password, choose Forgot your master password on the sign-in screen and restore from the backup with your key. => 3. Jos unohdat pääsalasanasi, valitse kirjautumisnäytöllä Unohditko pääsalasanasi? ja palauta tiedot varmuuskopiosta avaimellasi.
 This computer's operating system does not provide the post-quantum encryption needed for recovery keys. Update the system and try again. => Tämän tietokoneen käyttöjärjestelmä ei tarjoa palautusavaimiin tarvittavaa kvanttiturvallista salausta. Päivitä järjestelmä ja yritä uudelleen.
