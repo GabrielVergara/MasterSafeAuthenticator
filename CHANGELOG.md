@@ -5,7 +5,8 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 ## Unreleased
 
 ### Android (test version)
-- 0.1.0-preview.23 (version code 23): the next build for Google Play's closed test, with the phone's part of 1.11.
+- 0.1.0-preview.23 (version code 23): the next build for Google Play's closed test, with the phone's part of 1.11,
+  also published on GitHub as a pre-release with the APK.
   - A bar at the bottom counts down until a copy leaves the clipboard, with Clear now; the time can be chosen in
     Settings (30 seconds, 1 or 2 minutes). On Samsung phones it says that the system keeps its own clipboard history,
     which MasterSafe cannot empty, and points to Fill with MasterSafe.
