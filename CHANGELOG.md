@@ -52,6 +52,11 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - The threat model no longer lists the Windows clipboard history both as covered and as out of scope: secret copies are
   kept out of it; other programs that read the clipboard are what is out of scope.
 - The comparison with other apps mentions the Android test version in its summary too.
+- docs/Translating.md and CONTRIBUTING.md now say that new languages and outside language files are not accepted for
+  now, because every security text must be checked and kept right by the author. The languages are built into the
+  signed program on purpose. The steps for adding a language are kept, for the maintainer and for personal builds.
+  Native-speaker reviews of the Spanish and Finnish are still welcome. CONTRIBUTING.md now names the CHANGELOG section
+  "Unreleased", as it is called.
 
 ### Help
 - Desktop: the sync topic is now "Sync between computers and phones": Add a phone, the list of devices, Remove and
