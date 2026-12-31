@@ -4,6 +4,18 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 
 ## Unreleased
 
+### Android (test version)
+- 0.1.0-preview.23 (version code 23): the next build for Google Play's closed test, with the phone's part of 1.11.
+  - A bar at the bottom counts down until a copy leaves the clipboard, with Clear now; the time can be chosen in
+    Settings (30 seconds, 1 or 2 minutes). On Samsung phones it says that the system keeps its own clipboard history,
+    which MasterSafe cannot empty, and points to Fill with MasterSafe.
+  - The search boxes on Codes and Passwords have an x that empties them.
+  - Protection against overlays (tapjacking): other apps' overlays are hidden on Android 12 and newer, and a tap that
+    comes through another app's window is ignored. New permission HIDE_OVERLAY_WINDOWS, granted at install without a
+    prompt.
+  - Locking no longer leaves the last message, which could name an account, on the unlock screen.
+  - The help on Locking explains the clipboard history of keyboards and of Samsung phones.
+
 ## 1.11.0 (2026-12-31)
 
 ### Security
