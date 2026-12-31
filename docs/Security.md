@@ -170,6 +170,10 @@ format 3 the next time the vault is unlocked with the master password.
   its own Keystore key and its own folder, so turning the unlock on or off, or removing a vault, never touches another.
   The vault folders come only from MasterSafe's own names (`main` or 32 hex letters), so a changed settings file cannot
   point outside the app's storage, and bringing a vault file never replaces one already there.
+- **Clipboard on the phone:** a copy is marked as sensitive (left out of previews from Android 13) and removed after 30
+  seconds, 1 or 2 minutes (Settings; 30 seconds at first), and at once when the vault locks. Samsung's One UI keeps its
+  own clipboard history at system level, whatever the keyboard, and no app can empty it: on Samsung phones MasterSafe
+  says so under the countdown and in Settings, and points to Fill with MasterSafe, which never uses the clipboard.
 
 ## Added in 1.11
 

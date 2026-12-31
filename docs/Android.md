@@ -13,6 +13,9 @@ GitHub release page. This page explains how, step by step.
   the QR code with the phone and type the 8-digit PIN.
 - Fill passwords and sign-in codes in other apps and in Chrome (Android autofill), and save new sign-ins.
 - Unlock with a fingerprint or the phone's PIN (Android 11 or newer), after the master password.
+- Copied codes and passwords leave the clipboard after 30 seconds, 1 or 2 minutes (Settings), with a bar that counts
+  down and Clear now. Samsung phones keep their own clipboard history, which no app can empty: there, use Fill with
+  MasterSafe for passwords, or delete the copies from that history.
 - Several vaults, a lock delay, light, dark and high contrast themes in teal or blue, and English, Spanish and Finnish.
 - It asks only for the internet (sync, https only), the fingerprint (optional) and the camera (QR codes). The vault is
   left out of Android's cloud backup, and MasterSafe's screens cannot be captured.

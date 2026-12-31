@@ -50,6 +50,11 @@ public interface IMobilePlatform
     {
     }
 
+    /// <summary>
+    /// The system keeps a history of copies that apps cannot empty, as Samsung's One UI does with any keyboard.
+    /// </summary>
+    bool KeepsClipboardHistory => false;
+
     /// <summary>The phone's language, for example <c>es</c>.</summary>
     string Language => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 }

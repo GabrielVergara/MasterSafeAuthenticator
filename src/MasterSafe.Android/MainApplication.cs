@@ -106,6 +106,8 @@ internal sealed class AndroidPlatform(Context context) : IMobilePlatform
     private global::Android.Views.Autofill.AutofillManager? Autofill
         => (MainActivity.Current as Context ?? context).GetSystemService(Java.Lang.Class.FromType(typeof(global::Android.Views.Autofill.AutofillManager))) as global::Android.Views.Autofill.AutofillManager;
 
+    public bool KeepsClipboardHistory { get; } = string.Equals(global::Android.OS.Build.Manufacturer, "samsung", StringComparison.OrdinalIgnoreCase);
+
     public void ClearClipboard()
     {
         if (context.GetSystemService(Context.ClipboardService) is not ClipboardManager clipboard)

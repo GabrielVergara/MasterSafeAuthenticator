@@ -204,7 +204,7 @@ public sealed class MobileTests : IDisposable
 
         // At the end of the wait the bar goes and says so.
         app.CopyCommand.Execute(app.Codes.Single(c => c.Issuer == "GitHub"));
-        _now += MainViewModel.ClipboardTime;
+        _now += app.ClipboardTime;
         app.Tick();
         app.IsClipboardCounting.Should().BeFalse();
         app.Message.Should().Be("The clipboard was cleared.");
@@ -936,6 +936,33 @@ public sealed class MobileTests : IDisposable
     }
 
     [Fact]
+    public async Task The_clipboard_time_can_be_chosen_and_Samsung_phones_are_warned_about_their_history()
+    {
+        await ComputerVaultAsync();
+        var app = NewApp();
+        await app.ImportVaultCommand.ExecuteAsync(null);
+        await UnlockedAsync(app);
+        app.ClipboardSeconds.Should().Be(30, "30 seconds unless chosen");
+        app.KeepsClipboardHistory.Should().BeFalse();
+        app.ChooseClipboardTimeCommand.Execute("5");
+        app.ClipboardSeconds.Should().Be(30, "only the times offered");
+        app.ChooseClipboardTimeCommand.Execute("120");
+        app.ClipboardChoice.Should().Be("120");
+        NewApp().ClipboardSeconds.Should().Be(120, "the choice is kept");
+
+        app.CopyCommand.Execute(app.Codes.Single(c => c.Issuer == "GitHub"));
+        app.Message.Should().EndWith("in 120 seconds.");
+        app.ClipboardText.Should().Be("The clipboard clears in 120 s.");
+        _now += TimeSpan.FromSeconds(60);
+        app.Tick();
+        app.ClipboardFraction.Should().BeApproximately(0.5, 0.001);
+        app.IsClipboardCounting.Should().BeTrue("a minute in, two are not up");
+
+        _phone.KeepsClipboardHistory = true;
+        app.KeepsClipboardHistory.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task With_a_lock_delay_a_code_can_be_pasted_elsewhere_but_the_screen_off_locks_at_once()
     {
         var app = await NewPhoneVaultAsync();
@@ -1070,6 +1097,7 @@ public sealed class MobileTests : IDisposable
         public void Exit() => Exited = true;
 
         public string DeviceName => "Test phone";
+        public bool KeepsClipboardHistory { get; set; }
     }
 
     // Stands in for the phone's secure hardware: XOR with a key that "lives" here.
