@@ -807,8 +807,8 @@
               </Grid>
             </StackPanel>
           </Border>
-          <Button Classes="accent" Content="Read the article about MasterSafe" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                  Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static vm:MainViewModel.ArticleUrl}" />
+          <Button Classes="accent" Content="Open the MasterSafe page" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Command="{Binding OpenLinkCommand}" CommandParameter="{Binding PageUrl}" />
           <Button Content="Support MasterSafe" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                   Command="{Binding OpenLinkCommand}" CommandParameter="{x:Static vm:MainViewModel.SupportUrl}" />
           <Button Content="Source code" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"

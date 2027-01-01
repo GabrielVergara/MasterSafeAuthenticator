@@ -51,13 +51,13 @@ public sealed partial class AboutViewModel : ViewModelBase
     /// <summary>The author's web site.</summary>
     public string WebsiteUrl => AppInfo.WebsiteUrl;
 
-    /// <summary>The article about MasterSafe Authenticator.</summary>
-    public string ArticleUrl => AppInfo.ArticleUrl;
+    /// <summary>The MasterSafe page on the author's site, in the language the app shows.</summary>
+    public string PageUrl => AppInfo.PageUrl(Loc.Current);
 
     /// <summary>Where to read more and where to get help.</summary>
     public IReadOnlyList<AboutLink> Links { get; } =
     [
-        new("Article", "Why MasterSafe exists and how it works, on the author's site", AppInfo.ArticleUrl),
+        new("Technical article", "How MasterSafe came to be and how it is built", AppInfo.ArticleUrl),
         new("Manual", "How to use every part of the app, with pictures", AppInfo.ManualUrl(Loc.Current)),
         new("Website", "Gabriel Vergara Ezcurdia", AppInfo.WebsiteUrl),
         new("Source code", "The project on GitHub", AppInfo.ProjectUrl),
@@ -102,7 +102,7 @@ public sealed partial class AboutViewModel : ViewModelBase
     private void OpenWebsite() => OpenInBrowser(AppInfo.WebsiteUrl);
 
     [RelayCommand]
-    private void OpenArticle() => OpenInBrowser(AppInfo.ArticleUrl);
+    private void OpenPage() => OpenInBrowser(AppInfo.PageUrl(Loc.Current));
 
     /// <summary>Opens the donation page on the author's site. The payment itself happens on PayPal, never in the program.</summary>
     [RelayCommand]

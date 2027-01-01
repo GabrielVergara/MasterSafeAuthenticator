@@ -19,8 +19,16 @@ public static class AppInfo
     /// <summary>Project home page.</summary>
     public const string ProjectUrl = "https://github.com/GabrielVergara/MasterSafeAuthenticator";
 
-    /// <summary>The article about MasterSafe Authenticator on the author's site.</summary>
+    /// <summary>The technical article on the author's site: how MasterSafe came to be and how it is built.</summary>
     public const string ArticleUrl = "https://www.gabriel-vergara.com/articles/mastersafe-authenticator/";
+
+    /// <summary>The MasterSafe page for people who use the app, on the author's site, in the language the app shows
+    /// (English for anything else): what it does, how to install it and common questions.</summary>
+    public static string PageUrl(string language) => language switch
+    {
+        "es" or "fi" => $"https://www.gabriel-vergara.com/{language}/mastersafe/",
+        _ => "https://www.gabriel-vergara.com/mastersafe/",
+    };
 
     /// <summary>The releases (downloads and release notes).</summary>
     public const string ReleasesUrl = "https://github.com/GabrielVergara/MasterSafeAuthenticator/releases";

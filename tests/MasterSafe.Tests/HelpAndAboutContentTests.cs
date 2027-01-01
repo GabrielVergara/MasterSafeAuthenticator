@@ -64,9 +64,9 @@ public sealed class HelpAndAboutContentTests
         => HelpContent.Topics.Should().Contain(t => t.Title == title);
 
     [Fact]
-    public void TheHelpNamesTheArticle_AndNoTextContainsATypoLikePlaceholder()
+    public void TheHelpNamesThePageAndTheArticle_AndNoTextContainsATypoLikePlaceholder()
     {
-        HelpContent.Topics.Single(t => t.Title.StartsWith("About")).Body.Should().Contain(AppInfo.ArticleUrl);
+        HelpContent.Topics.Single(t => t.Title.StartsWith("About")).Body.Should().Contain(AppInfo.ArticleUrl).And.Contain(AppInfo.PageUrl("en"));
         HelpContent.Topics.Should().OnlyContain(t => !t.Body.Contains("TODO") && !t.Body.Contains("lorem", StringComparison.OrdinalIgnoreCase));
     }
 
@@ -106,30 +106,30 @@ public sealed class HelpAndAboutContentTests
     // ------------------------------------------------------------------ About
 
     [Fact]
-    public void AboutLinksTheArticleFirst_AndEverythingIsHttps()
+    public void TheAboutButtonOpensTheMasterSafePage_TheListStartsWithTheArticle_AndEverythingIsHttps()
     {
         var about = new AboutViewModel();
 
         about.Links[0].Url.Should().Be("https://www.gabriel-vergara.com/articles/mastersafe-authenticator/");
-        about.ArticleUrl.Should().Be(AppInfo.ArticleUrl);
+        about.PageUrl.Should().Be(AppInfo.PageUrl("en"));
         about.Links.Should().OnlyContain(l => l.Url.StartsWith("https://") && l.Title.Length > 0 && l.Description.Length > 0);
-        about.Links.Select(l => l.Title).Should().Contain(["Article", "Website", "Source code", "Releases", "Security policy", "Licence", "Third-party notices"]);
+        about.Links.Select(l => l.Title).Should().Contain(["Technical article", "Website", "Source code", "Releases", "Security policy", "Licence", "Third-party notices"]);
     }
 
     [Fact]
-    public void TheArticleAndTheOtherLinks_AreOpenedThroughTheBrowserHook()
+    public void TheMasterSafePageAndTheOtherLinks_AreOpenedThroughTheBrowserHook()
     {
         var about = new AboutViewModel();
         var opened = new List<string>();
         about.UrlOpener = opened.Add;
 
-        about.OpenArticleCommand.Execute(null);
+        about.OpenPageCommand.Execute(null);
         about.OpenWebsiteCommand.Execute(null);
         about.OpenProjectCommand.Execute(null);
         about.OpenLinkCommand.Execute(about.Links.Single(l => l.Title == "Releases"));
 
         opened.Should().Equal(
-            "https://www.gabriel-vergara.com/articles/mastersafe-authenticator/",
+            "https://www.gabriel-vergara.com/mastersafe/",
             "https://www.gabriel-vergara.com/",
             "https://github.com/GabrielVergara/MasterSafeAuthenticator",
             "https://github.com/GabrielVergara/MasterSafeAuthenticator/releases");

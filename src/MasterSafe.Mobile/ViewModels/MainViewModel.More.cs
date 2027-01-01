@@ -21,9 +21,18 @@ public sealed partial class MainViewModel
 {
     public const string Author = "Gabriel Vergara Ezcurdia";
     public const string WebsiteUrl = "https://www.gabriel-vergara.com/";
-    public const string ArticleUrl = "https://www.gabriel-vergara.com/articles/mastersafe-authenticator/";
     public const string ProjectUrl = "https://github.com/GabrielVergara/MasterSafeAuthenticator";
     public const string SupportUrl = "https://www.gabriel-vergara.com/support-mastersafe/";
+
+    /// <summary>The MasterSafe page on the author's site, in the language the app shows (English for anything else).</summary>
+    public static string PageUrlFor(string language) => language switch
+    {
+        "es" or "fi" => $"https://www.gabriel-vergara.com/{language}/mastersafe/",
+        _ => "https://www.gabriel-vergara.com/mastersafe/",
+    };
+
+    /// <summary>The MasterSafe page in the app's language.</summary>
+    public string PageUrl => PageUrlFor(Loc.Current);
 
     // True while the phone's own fingerprint or PIN screen is open: leaving for it must not lock the vault.
     private bool _isPrompting;
@@ -207,7 +216,7 @@ public sealed partial class MainViewModel
     [RelayCommand]
     private void OpenLink(string url)
     {
-        if (url is WebsiteUrl or ArticleUrl or ProjectUrl or SupportUrl)
+        if (url is WebsiteUrl or ProjectUrl or SupportUrl || url == PageUrl)
         {
             _platform.OpenUrl(url);
         }

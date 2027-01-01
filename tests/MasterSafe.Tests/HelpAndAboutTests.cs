@@ -92,6 +92,18 @@ public class HelpAndAboutTests
     }
 
     [Theory]
+    [InlineData("en", "https://www.gabriel-vergara.com/mastersafe/")]
+    [InlineData("es", "https://www.gabriel-vergara.com/es/mastersafe/")]
+    [InlineData("fi", "https://www.gabriel-vergara.com/fi/mastersafe/")]
+    [InlineData("xx", "https://www.gabriel-vergara.com/mastersafe/")]
+    public void ThePageOfMasterSafe_IsInTheLanguageOfTheApp_OnDesktopAndPhone(string language, string expected)
+    {
+        AppInfo.PageUrl(language).Should().Be(expected);
+        MasterSafe.Mobile.ViewModels.MainViewModel.PageUrlFor(language).Should().Be(expected);
+        AboutViewModel.IsAllowedLink(expected).Should().BeTrue();
+    }
+
+    [Theory]
     [InlineData("en", "https://www.gabriel-vergara.com/mastersafe-manual/")]
     [InlineData("es", "https://www.gabriel-vergara.com/es/mastersafe-manual/")]
     [InlineData("fi", "https://www.gabriel-vergara.com/fi/mastersafe-manual/")]
