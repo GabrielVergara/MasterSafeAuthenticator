@@ -4,6 +4,12 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 
 ## Unreleased
 
+### Changed
+- About, on the computer and on the phone: the main button opens the new MasterSafe page on the author's site, in the
+  language the app shows (what it does, how to install it, common questions). The list on the computer starts with
+  the technical article (how MasterSafe came to be and how it is built). The help's About topic links both. Before,
+  the button opened the article, in English.
+
 ### Android (test version)
 - 0.1.0-preview.23 (version code 23): the next build for Google Play's closed test, with the phone's part of 1.11,
   also published on GitHub as a pre-release with the APK.
@@ -51,12 +57,6 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   the code shown was used: the counter goes up by one and the vault is saved. It never goes back, here or in sync, so a
   used code is not shown again. In English, Spanish and Finnish, with the help topic updated. Before, the counter could
   only be changed by adding the account again with another otpauth link.
-
-### Changed
-- About, on the computer and on the phone: the main button opens the new MasterSafe page on the author's site, in the
-  language the app shows (what it does, how to install it, common questions). The list on the computer starts with
-  the technical article (how MasterSafe came to be and how it is built). The help's About topic links both. Before,
-  the button opened the article, in English.
 
 ### Fixed
 - Two texts said the opposite of what the program does. The Recovery page now says to keep the recovery key's
