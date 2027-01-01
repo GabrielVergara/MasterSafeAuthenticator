@@ -21,8 +21,8 @@ body:
 La página Códigos del autenticador lista todas las cuentas con su código actual.
 
 - Los códigos TOTP cambian con un horario fijo, normalmente cada 30 segundos. La barra y la cuenta atrás muestran cuándo llega el siguiente. Los códigos HOTP avanzan con un contador y no tienen cuenta atrás: después de usar el código que se muestra, Siguiente código pasa al siguiente. El contador nunca retrocede, así que un código usado no se vuelve a mostrar.
-- Copiar código pone el código en el portapapeles. Se quita de nuevo pasado el tiempo que eligió en Ajustes (2 minutos al principio), y copiar otro secreto reinicia esa espera.
-- Con más de tres cuentas aparecen un cuadro de búsqueda y uno de orden. La búsqueda coincide con el emisor (por ejemplo GitHub) y la etiqueta (normalmente su usuario). El orden se recuerda.
+- Copiar código pone el código en el portapapeles. Se quita de nuevo pasado el tiempo que eligió en Ajustes (2 minutos al principio), y copiar otro secreto reinicia esa espera. Una barra en la parte inferior de la ventana cuenta los segundos que quedan; Vaciar ahora quita la copia al instante.
+- Con más de tres cuentas aparecen un cuadro de búsqueda y uno de orden. La búsqueda coincide con el emisor (por ejemplo GitHub) y la etiqueta (normalmente su usuario). La x del cuadro, o Esc, lo vacía. El orden se recuerda.
 - Renombrar cambia solo el emisor y la etiqueta. El secreto y los códigos no cambian.
 - Eliminar quita una cuenta de inmediato tras una confirmación. Asegúrese antes de poder entrar a ese servicio de otra forma: sin el secreto no hay manera de recuperar los códigos, salvo desde una copia.
 
@@ -30,7 +30,7 @@ Cada cuenta muestra un cuadro de color con su primera letra, para encontrarla f�
 
 Con «Mi propio orden» elegido, Subir y Bajar mueven una cuenta. Renombrar también pone un grupo, como Trabajo; cuando hay grupos, una lista sobre los códigos muestra un grupo cada vez.
 
-En Ajustes puede ocultar los códigos hasta hacer clic en ellos, para que nadie los lea por encima de su hombro. Un código mostrado se oculta de nuevo a los 20 segundos, y Copiar código funciona sin mostrarlo.
+En Ajustes puede ocultar los códigos hasta hacer clic en ellos, para que nadie los lea por encima de su hombro. Un código mostrado se oculta de nuevo a los 20 segundos, y Copiar código funciona sin mostrarlo. En Linux viene activado, porque allí ninguna ventana puede quedar fuera de las capturas de pantalla.
 
 ### Adding and importing
 title: Añadir e importar
@@ -63,7 +63,7 @@ La página Contraseñas guarda credenciales en su bóveda cifrada.
 - La barra de fortaleza bajo el campo de contraseña estima lo difícil que es adivinarla. Es una estimación: no ve todos los patrones débiles, así que una contraseña larga y aleatoria o una frase de varias palabras sin relación es siempre la opción más segura.
 - Copiar usuario y Copiar contraseña ponen el valor en el portapapeles. Se quita de nuevo pasado el tiempo fijado en Ajustes y se mantiene fuera del historial del portapapeles de Windows (Win+V) y del portapapeles en la nube, para que no quede allí.
 - Abrir sitio abre la dirección de la entrada en su navegador. Solo se abren direcciones http y https, y una dirección http sin cifrar viene con una advertencia.
-- La búsqueda coincide con el título, el usuario, la dirección, la carpeta y las etiquetas. El cuadro de orden ordena por título, por cambios recientes o por carpeta.
+- La búsqueda coincide con el título, el usuario, la dirección, la carpeta y las etiquetas. La x del cuadro, o Esc, la vacía. El cuadro de orden ordena por título, por cambios recientes o por carpeta.
 - Marque varias entradas para eliminarlas o moverlas juntas. Cambiar la búsqueda o la carpeta quita las marcas, así que nunca se elimina por error algo que no ve.
 
 Tipo de elemento: además de inicios de sesión puede guardar notas seguras, tarjetas de pago e identidades. Cualquier elemento puede tener campos adicionales; uno oculto se tapa en pantalla y se copia como una contraseña. Las etiquetas, separadas por comas, sirven para filtrar la lista.
@@ -117,7 +117,7 @@ Ambas cosas se guardan dentro de la bóveda cifrada. Por eso las contraseñas an
 title: Salud de contraseñas
 summary: Encuentre contraseñas débiles, repetidas y antiguas.
 body:
-La parte superior de la página es una Revisión de seguridad de MasterSafe: el tiempo de bloqueo, el bloqueo con el equipo, el bloqueo de capturas de pantalla, el vaciado del portapapeles, la clave y la copia de recuperación, un segundo método de desbloqueo y la comprobación de filtraciones. Cada línea dice «Bien» o «Mejorar» y qué cambiar. No se cambia nada por usted.
+La parte superior de la página es una Revisión de seguridad de MasterSafe: el tiempo de bloqueo, el bloqueo con el equipo, el bloqueo de capturas de pantalla, el vaciado del portapapeles, la clave y la copia de recuperación, un segundo método de desbloqueo, la comprobación de filtraciones y cuánto cuesta cada intento de adivinar la contraseña maestra. En Linux, que no puede bloquear las capturas, se revisan los códigos ocultos en lugar del bloqueo de capturas. Cada línea dice «Bien» o «Mejorar» y qué cambiar. No se cambia nada por usted.
 
 Debajo, la página comprueba sus contraseñas en este equipo:
 
@@ -128,7 +128,7 @@ Debajo, la página comprueba sus contraseñas en este equipo:
 Cada línea tiene un botón Abrir que le lleva a la entrada.
 
 Comprobación opcional de filtraciones
-También puede buscar sus contraseñas en filtraciones de datos conocidas con el servicio Pwned Passwords de Have I Been Pwned (haveibeenpwned.com, de Troy Hunt). Está desactivada hasta que la permita en Ajustes. Al ejecutarla, su contraseña nunca se envía: MasterSafe calcula su hash SHA-1 en su equipo y envía solo los 5 primeros caracteres a api.pwnedpasswords.com. El servicio responde con todos los hashes que empiezan igual y la comparación se hace aquí. Una contraseña encontrada en una filtración debe cambiarse sea cual sea su fortaleza.
+También puede buscar sus contraseñas en filtraciones de datos conocidas con el servicio Pwned Passwords de Have I Been Pwned (haveibeenpwned.com, de Troy Hunt). Está desactivada hasta que la permita en Ajustes. Al ejecutarla, su contraseña nunca se envía: MasterSafe calcula su hash SHA-1 en su equipo y envía solo los 5 primeros caracteres a api.pwnedpasswords.com. El servicio responde con todos los hashes que empiezan igual y la comparación se hace aquí. Una contraseña encontrada en una filtración debe cambiarse sea cual sea su fortaleza. Mientras esté permitida, una contraseña maestra nueva (para una bóveda nueva, Cambiar la contraseña maestra o un restablecimiento con la clave de recuperación) se comprueba igual, y se rechaza si aparece en una filtración. Si no se puede contactar con el servicio, la contraseña nueva no se detiene.
 
 También lista las entradas que parecen copias entre sí (con un botón para mover una a la papelera), las direcciones que empiezan por http:// (con un botón para cambiarlas a https) y los elementos que han llegado a su fecha de caducidad.
 

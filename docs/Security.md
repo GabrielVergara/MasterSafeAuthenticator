@@ -22,7 +22,9 @@ flowchart TD
 The vault contents are encrypted with one random 256-bit **data key**. That key is stored once per unlock
 method (a "slot"), wrapped under a key that only that method can produce. Consequences:
 
-- Changing the master password, or adding or removing Windows Hello, never re-encrypts the contents.
+- Adding or removing Windows Hello or a security key never re-encrypts the contents. Changing the master password
+  does: it makes a new data key, so Windows Hello and security keys are removed and must be added again. "Test and
+  strengthen" keeps the password and the key, and so the other methods.
 - Windows Hello and FIDO2 security keys are real additional ways to unlock. Nothing stored on disk can open
   the vault without the Hello prompt or the physical key (and its PIN), and the master password always keeps working.
 - Every encryption binds the vault identifier as associated data, and every slot also binds its own id and
@@ -170,6 +172,24 @@ format 3 the next time the vault is unlocked with the master password.
   its own Keystore key and its own folder, so turning the unlock on or off, or removing a vault, never touches another.
   The vault folders come only from MasterSafe's own names (`main` or 32 hex letters), so a changed settings file cannot
   point outside the app's storage, and bringing a vault file never replaces one already there.
+- **Overlays (tapjacking) on the phone:** every MasterSafe screen (the app, the QR scanner and the autofill list) asks
+  Android to hide other apps' overlay windows while it shows (`setHideOverlayWindows`, permission `HIDE_OVERLAY_WINDOWS`,
+  Android 12 and newer, granted at install), and drops any tap Android marks as having come through another app's window
+  (`FLAG_WINDOW_IS_OBSCURED`), with a short message saying why. On Android 8 to 11, which cannot hide overlays, the
+  dropped taps are the protection. System windows such as the keyboard and the notification shade are not affected.
+- **Clipboard on the phone:** a copy is marked as sensitive (left out of previews from Android 13) and removed after 30
+  seconds, 1 or 2 minutes (Settings; 30 seconds at first), and at once when the vault locks. Samsung's One UI keeps its
+  own clipboard history at system level, whatever the keyboard, and no app can empty it: on Samsung phones MasterSafe
+  says so under the countdown and in Settings, and points to Fill with MasterSafe, which never uses the clipboard.
+
+## Added in 1.11
+
+- **New master passwords:** wherever one is chosen (a new vault, Change master password, a reset with the recovery key)
+  it must pass the same length and strength rules. While the breach check is allowed, it is also looked up in Pwned
+  Passwords (5 characters of its SHA-1 hash leave the computer) and refused when found; a failed lookup never blocks it.
+- **Check-up:** reports the Argon2id cost of the master password and, on Linux, asks for hidden codes instead of a capture
+  block. Codes are hidden at first on new Linux installs.
+- **Clipboard:** a bar counts down to the clear, with Clear now; the end says whether the copy was removed or left alone.
 
 ## Recovery
 

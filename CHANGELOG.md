@@ -4,7 +4,49 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 
 ## Unreleased
 
+### Android (test version)
+- 0.1.0-preview.23 (version code 23): the next build for Google Play's closed test, with the phone's part of 1.11,
+  also published on GitHub as a pre-release with the APK.
+  - A bar at the bottom counts down until a copy leaves the clipboard, with Clear now; the time can be chosen in
+    Settings (30 seconds, 1 or 2 minutes). On Samsung phones it says that the system keeps its own clipboard history,
+    which MasterSafe cannot empty, and points to Fill with MasterSafe.
+  - The search boxes on Codes and Passwords have an x that empties them.
+  - Protection against overlays (tapjacking): other apps' overlays are hidden on Android 12 and newer, and a tap that
+    comes through another app's window is ignored. New permission HIDE_OVERLAY_WINDOWS, granted at install without a
+    prompt.
+  - Locking no longer leaves the last message, which could name an account, on the unlock screen.
+  - The help on Locking explains the clipboard history of keyboards and of Samsung phones.
+
+## 1.11.0 (2026-12-31)
+
+### Security
+- When the breach check is allowed in Settings, a new master password (a new vault, Change master password, or a
+  reset with the recovery key) is looked up the same way as other passwords (only 5 characters of its SHA-1 hash are
+  sent) and refused if it is in known breaches. A service that cannot be reached never holds up the new password.
+- The Security check-up says how much each guess at the master password costs (Argon2id memory and passes) and points
+  to Test and strengthen when it is below the default, for example in a vault made on a phone or by an old version.
+- Change master password and the reset with the recovery key checked only the length of the new master password; they
+  now refuse one that is too easy to guess, as creating a vault always did.
+- Linux: codes are hidden until clicked on a new install, because no window can be kept out of screenshots there, and
+  the check-up asks for hidden codes instead of a screen capture block Linux cannot have.
+- Android: protection against overlays (tapjacking). On Android 12 and newer, other apps' overlay windows are hidden
+  while MasterSafe, its QR scanner or its autofill list shows; on every version, a tap that comes through another app's
+  window is ignored, with a message saying why. A new permission, HIDE_OVERLAY_WINDOWS, is granted at install without a
+  prompt. In English, Spanish and Finnish.
+- Android: locking no longer leaves the last message on the unlock screen, such as "Copied the GitHub code", which
+  named an account and said the clipboard would be cleared after it already was.
+
 ### Added
+- A bar at the bottom of the window, and of the phone's screen, counts down the seconds until a copied password or code
+  leaves the clipboard, with Clear now to remove it at once. At the end the computer says whether the clipboard was
+  cleared or left alone because it holds something else; screen readers hear only that, not every second. Windows,
+  Linux and Android, in English, Spanish and Finnish, with the help updated.
+- Every search box (codes, passwords and help on the computer; codes and passwords on the phone) has an x that empties
+  it, and Esc empties it too. In an empty box Esc still goes back or closes as before.
+- Android: choose how long a copy stays on the clipboard in Settings: 30 seconds (as before), 1 minute or 2 minutes, as
+  on the computer. On Samsung phones, whose system keeps its own clipboard history that no app can empty, whatever the
+  keyboard, the countdown and Settings say so and point to Fill with MasterSafe. In English, Spanish and Finnish, with
+  the help updated.
 - Desktop: counter-based (HOTP) accounts have a Next code button on the codes page, and show their counter. Use it after
   the code shown was used: the counter goes up by one and the vault is saved. It never goes back, here or in sync, so a
   used code is not shown again. In English, Spanish and Finnish, with the help topic updated. Before, the counter could
@@ -17,6 +59,10 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
   the button opened the article, in English.
 
 ### Fixed
+- Two texts said the opposite of what the program does. The Recovery page now says to keep the recovery key's
+  passphrase in a different place from its file, as the rest of the program does. Change master password now says that
+  Windows Hello and security keys are removed and need to be added again; it said that Windows Hello keeps working.
+  The README and docs/Security.md said the same and are corrected too.
 - The screenshots tool built again: it asked for Avalonia 12.1.6 while the app uses 12.2.2.
 - Sync: a file that another program (Syncthing, Dropbox, a slow server) was still copying when MasterSafe read it was
   marked as read and never opened again, so the changes in it could be missed until another device sent a newer file.
@@ -27,15 +73,19 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - The threat model no longer lists the Windows clipboard history both as covered and as out of scope: secret copies are
   kept out of it; other programs that read the clipboard are what is out of scope.
 - The comparison with other apps mentions the Android test version in its summary too.
+- docs/Translating.md and CONTRIBUTING.md now say that new languages and outside language files are not accepted for
+  now, because every security text must be checked and kept right by the author. The languages are built into the
+  signed program on purpose. The steps for adding a language are kept, for the maintainer and for personal builds.
+  Native-speaker reviews of the Spanish and Finnish are still welcome. CONTRIBUTING.md now names the CHANGELOG section
+  "Unreleased", as it is called.
 
 ### Help
 - Desktop: the sync topic is now "Sync between computers and phones": Add a phone, the list of devices, Remove and
   Make a new sync code. A new topic, "Key file", explains how to turn it on, sign in with it, replace it or stop using
   it, and what happens if every copy is lost. In English, Spanish and Finnish.
 - Android: a new help topic, "Key file", on signing in to a vault that uses one.
-- The fuzz tests count "this vault needs its key file" as a clean refusal of a damaged vault file (the nightly run
-  found a damaged file that gained a key file check), with a test for that case.
-- A test now checks that every text on the phone's screens has a Spanish and a Finnish translation, as on the desktop.
+- Android: the help says that a keyboard with its own clipboard history (such as Gboard) may keep a copy, and how to
+  avoid it, and that Samsung phones keep one in the system whatever the keyboard, which no app can empty.
 
 ### Android (test version)
 - 0.1.0-preview.22 (version code 22): the next build for Google Play's closed test, also published on GitHub as a pre-release with the APK.
@@ -55,6 +105,9 @@ All notable changes to MasterSafe Authenticator. The newest version is first. Da
 - 0.1.0-preview.19: the list of devices that sync shows a phone set up again only once, as on the computer.
 
 ### Build
+- The fuzz tests count "this vault needs its key file" as a clean refusal of a damaged vault file (the nightly run
+  found a damaged file that gained a key file check), with a test for that case.
+- A test now checks that every text on the phone's screens has a Spanish and a Finnish translation, as on the desktop.
 - Removed the `MasterSafe.Data` project (SQLite through Entity Framework Core), which the app never used, and its packages.
   Vaults are not affected: they never went through it.
 - Avalonia 12.2.2 on every project, Avalonia.Android too: Dependabot does not see the Android project, so its lock

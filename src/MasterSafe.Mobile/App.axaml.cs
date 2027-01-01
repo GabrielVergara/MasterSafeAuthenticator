@@ -29,6 +29,7 @@ public sealed class App : Application
         if (ApplicationLifetime is ISingleViewApplicationLifetime single && Platform is not null)
         {
             Loc.Install();
+            SearchBoxes.Install();
             var settings = MobileSettings.Read(Path.Combine(Platform.DataFolder, MobileSettings.FileName));
             Loc.Use(settings.Language, Platform.Language);
             MobileTheme.Apply(settings.Theme, settings.Colour);

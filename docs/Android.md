@@ -13,15 +13,20 @@ GitHub release page. This page explains how, step by step.
   the QR code with the phone and type the 8-digit PIN.
 - Fill passwords and sign-in codes in other apps and in Chrome (Android autofill), and save new sign-ins.
 - Unlock with a fingerprint or the phone's PIN (Android 11 or newer), after the master password.
+- Copied codes and passwords leave the clipboard after 30 seconds, 1 or 2 minutes (Settings), with a bar that counts
+  down and Clear now. Samsung phones keep their own clipboard history, which no app can empty: there, use Fill with
+  MasterSafe for passwords, or delete the copies from that history.
 - Several vaults, a lock delay, light, dark and high contrast themes in teal or blue, and English, Spanish and Finnish.
 - It asks only for the internet (sync, https only), the fingerprint (optional) and the camera (QR codes). The vault is
-  left out of Android's cloud backup, and MasterSafe's screens cannot be captured.
+  left out of Android's cloud backup, and MasterSafe's screens cannot be captured. Other apps' overlays are hidden over
+  MasterSafe (Android 12 and newer), and a tap that comes through another app's window is ignored, so a screen drawn on
+  top cannot trick you into tapping something in MasterSafe.
 
 ## Install it without Google Play
 
 1. **Download.** On the phone, open the latest Android release:
-   <https://github.com/GabrielVergara/MasterSafeAuthenticator/releases/tag/android-0.1.0-preview.22>. Under
-   **Assets**, tap `MasterSafe-Android-0.1.0-preview.22.apk`. Download only from this page.
+   <https://github.com/GabrielVergara/MasterSafeAuthenticator/releases/tag/android-0.1.0-preview.23>. Under
+   **Assets**, tap `MasterSafe-Android-0.1.0-preview.23.apk`. Download only from this page.
 2. **Open the file.** When the download ends, tap **Open**. You can also find it later in the **Files** (or **My Files**)
    app, in **Downloads**.
 3. **Allow this app to install apps.** The first time, Android says that it cannot install apps from this source. Tap
@@ -40,10 +45,10 @@ The names of the settings differ a little between phones (Samsung, Pixel, Xiaomi
 
 On a computer, the file's SHA-256 must match the `.sha256` file next to it on the release page:
 
-- Windows (PowerShell): `Get-FileHash MasterSafe-Android-0.1.0-preview.22.apk`
-- Linux: `sha256sum MasterSafe-Android-0.1.0-preview.22.apk`
+- Windows (PowerShell): `Get-FileHash MasterSafe-Android-0.1.0-preview.23.apk`
+- Linux: `sha256sum MasterSafe-Android-0.1.0-preview.23.apk`
 
-With the Android SDK, `apksigner verify --print-certs MasterSafe-Android-0.1.0-preview.22.apk` must show the certificate
+With the Android SDK, `apksigner verify --print-certs MasterSafe-Android-0.1.0-preview.23.apk` must show the certificate
 fingerprint in [signing/android-signing-cert.sha256](../signing/android-signing-cert.sha256):
 `131a73476dcfaf9f214b13034515bcb3996105dc2930047e005aa189a35a2c23`. Once MasterSafe is installed, Android only accepts
 updates signed with that same key.

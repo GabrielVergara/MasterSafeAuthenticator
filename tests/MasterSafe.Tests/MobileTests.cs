@@ -51,7 +51,9 @@ public sealed class MobileTests : IDisposable
 
     private static OtpAccount GitHub() => new() { Issuer = "GitHub", Label = "a@b.c", Secret = "JBSWY3DPEHPK3PXP" };
 
-    private MainViewModel NewApp() => new(_phone, _picker, () => Now, _ => new LocalFolderBackupProvider(_syncFolder), FastKdf);
+    private DateTimeOffset _now = Now;
+
+    private MainViewModel NewApp() => new(_phone, _picker, () => _now, _ => new LocalFolderBackupProvider(_syncFolder), FastKdf);
 
     private async Task<string> ComputerVaultAsync(KeyFile? keyFile = null)
     {
@@ -173,6 +175,45 @@ public sealed class MobileTests : IDisposable
         app.OnBackground();
         app.IsUnlocked.Should().BeFalse();
         app.Codes.Should().BeEmpty();
+        _phone.Clipboard.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task A_copy_shows_a_bar_counting_down_to_the_clear_and_Clear_now_ends_it()
+    {
+        await ComputerVaultAsync();
+        var app = NewApp();
+        await app.ImportVaultCommand.ExecuteAsync(null);
+        await UnlockedAsync(app);
+        app.ClearClipboardNowCommand.CanExecute(null).Should().BeFalse("nothing was copied");
+
+        app.CopyCommand.Execute(app.Codes.Single(c => c.Issuer == "GitHub"));
+        app.IsClipboardCounting.Should().BeTrue();
+        app.ClipboardText.Should().Be("The clipboard clears in 30 s.");
+        app.ClipboardFraction.Should().Be(1);
+
+        _now += TimeSpan.FromSeconds(12.5);
+        app.Tick();
+        app.ClipboardText.Should().Be("The clipboard clears in 18 s.", "the seconds are rounded up");
+        app.ClipboardFraction.Should().BeApproximately(17.5 / 30, 0.001);
+
+        app.ClearClipboardNowCommand.Execute(null);
+        _phone.Clipboard.Should().BeNull();
+        app.IsClipboardCounting.Should().BeFalse();
+        app.Message.Should().Be("The clipboard was cleared.");
+
+        // At the end of the wait the bar goes and says so.
+        app.CopyCommand.Execute(app.Codes.Single(c => c.Issuer == "GitHub"));
+        _now += app.ClipboardTime;
+        app.Tick();
+        app.IsClipboardCounting.Should().BeFalse();
+        app.Message.Should().Be("The clipboard was cleared.");
+
+        // Locking clears the clipboard and the bar.
+        app.CopyCommand.Execute(app.Codes.Single(c => c.Issuer == "GitHub"));
+        app.LockNow();
+        app.IsClipboardCounting.Should().BeFalse();
+        app.Message.Should().BeNullOrEmpty("the copy message would name the account on the lock screen");
         _phone.Clipboard.Should().BeNull();
     }
 
@@ -897,6 +938,33 @@ public sealed class MobileTests : IDisposable
     }
 
     [Fact]
+    public async Task The_clipboard_time_can_be_chosen_and_Samsung_phones_are_warned_about_their_history()
+    {
+        await ComputerVaultAsync();
+        var app = NewApp();
+        await app.ImportVaultCommand.ExecuteAsync(null);
+        await UnlockedAsync(app);
+        app.ClipboardSeconds.Should().Be(30, "30 seconds unless chosen");
+        app.KeepsClipboardHistory.Should().BeFalse();
+        app.ChooseClipboardTimeCommand.Execute("5");
+        app.ClipboardSeconds.Should().Be(30, "only the times offered");
+        app.ChooseClipboardTimeCommand.Execute("120");
+        app.ClipboardChoice.Should().Be("120");
+        NewApp().ClipboardSeconds.Should().Be(120, "the choice is kept");
+
+        app.CopyCommand.Execute(app.Codes.Single(c => c.Issuer == "GitHub"));
+        app.Message.Should().EndWith("in 120 seconds.");
+        app.ClipboardText.Should().Be("The clipboard clears in 120 s.");
+        _now += TimeSpan.FromSeconds(60);
+        app.Tick();
+        app.ClipboardFraction.Should().BeApproximately(0.5, 0.001);
+        app.IsClipboardCounting.Should().BeTrue("a minute in, two are not up");
+
+        _phone.KeepsClipboardHistory = true;
+        app.KeepsClipboardHistory.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task With_a_lock_delay_a_code_can_be_pasted_elsewhere_but_the_screen_off_locks_at_once()
     {
         var app = await NewPhoneVaultAsync();
@@ -1031,6 +1099,7 @@ public sealed class MobileTests : IDisposable
         public void Exit() => Exited = true;
 
         public string DeviceName => "Test phone";
+        public bool KeepsClipboardHistory { get; set; }
     }
 
     // Stands in for the phone's secure hardware: XOR with a key that "lives" here.

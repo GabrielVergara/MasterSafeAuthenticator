@@ -87,6 +87,34 @@ public sealed partial class MainViewModel
         }
     }
 
+    /// <summary>The times offered for keeping a copy on the clipboard, in seconds.</summary>
+    public static readonly IReadOnlyList<int> ClipboardTimes = [30, 60, 120];
+
+    /// <summary>How long a copy stays on the clipboard. 30 seconds unless another time was chosen.</summary>
+    public int ClipboardSeconds => ClipboardTimes.Contains(_settings.ClipboardSeconds) ? _settings.ClipboardSeconds : 30;
+
+    /// <summary>The chosen time as text, for the choice buttons.</summary>
+    public string ClipboardChoice => ClipboardSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// This phone keeps its own history of copies (Samsung's One UI does, whatever the keyboard), which MasterSafe
+    /// cannot empty: Fill with MasterSafe, which never uses the clipboard, is the safer way there.
+    /// </summary>
+    public bool KeepsClipboardHistory => _platform.KeepsClipboardHistory;
+
+    [RelayCommand]
+    private void ChooseClipboardTime(string seconds)
+    {
+        if (int.TryParse(seconds, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var s)
+            && ClipboardTimes.Contains(s))
+        {
+            _settings = _settings with { ClipboardSeconds = s };
+            SaveSettings();
+            OnPropertyChanged(nameof(ClipboardSeconds));
+            OnPropertyChanged(nameof(ClipboardChoice));
+        }
+    }
+
     /// <summary>The pages under More.</summary>
     public enum MoreScreen
     {

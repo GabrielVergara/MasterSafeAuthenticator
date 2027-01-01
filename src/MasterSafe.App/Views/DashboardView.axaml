@@ -30,7 +30,7 @@
 
     <!-- Search and order (only when there are enough accounts to need it) -->
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10" IsVisible="{Binding ShowSearch}">
-      <TextBox PlaceholderText="Search by issuer or name" Text="{Binding SearchText, Mode=TwoWay, Delay=150}" />
+      <TextBox Classes="search clearButton" PlaceholderText="Search by issuer or name" Text="{Binding SearchText, Mode=TwoWay, Delay=150}" />
       <ComboBox Grid.Column="1" Margin="8,0,0,0" MinWidth="170" ItemsSource="{Binding SortOptions}"
                 SelectedItem="{Binding SelectedSort, Mode=TwoWay}" ToolTip.Tip="Order of the list" />
     </Grid>
